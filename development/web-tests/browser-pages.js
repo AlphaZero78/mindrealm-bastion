@@ -23,7 +23,7 @@ async sourcePage => {
   await click('new');await page.locator('#seed-input').fill('release-v019');await page.locator('.modal-footer .primary').click();await idle();
   check((await state()).phase==='nexus','new game enters nexus');await page.screenshot({path:'v019-production-nexus.png'});
   await click('nexus-gift');await page.keyboard.press('Escape');await idle();check((await state()).phase==='nexus','gift cancellation preserves nexus');
-  await click('nexus-gift');await page.locator('.modal-footer .primary').click();await idle();await page.locator('.map-node.available').first().click();await page.locator('.route-commit').click();await idle();
+  await click('nexus-gift');await click('accept-gift');await idle();await page.locator('.map-node.available').first().click();await page.locator('.route-commit').click();await idle();
   check((await state()).phase==='prep','route enters preparation');await page.screenshot({path:'v019-production-prep.png'});
   await click('menu');await click('continue');check((await state()).seed==='release-v019','continue restores the isolated safe save');
   await click('start');await page.locator('.modal-footer .primary').click();await idle();await page.locator('[data-action="pause"]').waitFor();

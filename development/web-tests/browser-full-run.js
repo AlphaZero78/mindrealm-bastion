@@ -54,7 +54,7 @@ async page=>{
   await page.setViewportSize({width:1920,height:1080});
   // Only unlock the isolated QA profile; the run itself starts through the UI.
   if(pressure)await page.evaluate(pressure=>{window.__mindrealm.getProfile().unlockedPressure=pressure;},pressure);
-  await click('new');await page.locator('#seed-input').fill(seed);await page.locator('#pressure-input').selectOption(String(pressure));
+  await click('new');await page.locator('#seed-input').fill(seed);await page.locator(`[data-pressure-preview="${pressure}"]`).click();
   await capture('new-run');await approve();
   await page.evaluate(async pressure=>{const state=window.__mindrealm.getState(),{CURRENT_DIFFICULTY_REVISION}=await import('/web/core/difficulty.js');if(state.pressureLevel!==pressure||state.difficultyRevision!==CURRENT_DIFFICULTY_REVISION)throw Error('UI did not create the requested new difficulty');window.__fullRunAudit={nodes:[],battles:[],errors:[]};},pressure);
  }
@@ -67,7 +67,7 @@ async page=>{
    if(H.trimReferenceInventory(s))q.render();
   });
   if(status.phase==='interlude'){await page.locator('.act-passage-art').evaluate(image=>image.decode());const before=await page.evaluate(()=>window.__mindrealm.getState().act);await page.evaluate(()=>new Promise(resolve=>setTimeout(resolve,2400)));if(await page.evaluate(()=>window.__mindrealm.getState().phase)!=='interlude')throw Error('Chapter advanced without player entry');await capture(`full-act-${status.act+1}-passage`);await click('act-continue');if(await page.evaluate(()=>window.__mindrealm.getState().act)!==before+1)throw Error('Manual chapter entry failed');}
-  else if(status.phase==='nexus'){const id=await page.evaluate(async()=>{const H=await import('/development/web-tests/helpers/reference-strategy.mjs');return H.chooseReferenceNexus(window.__mindrealm.getState());});await capture(`act-${status.act+1}-nexus`);await page.locator(`[data-action="nexus-gift"][data-id="${id}"]`).click();await approve();}
+  else if(status.phase==='nexus'){const id=await page.evaluate(async()=>{const H=await import('/development/web-tests/helpers/reference-strategy.mjs');return H.chooseReferenceNexus(window.__mindrealm.getState());});await capture(`act-${status.act+1}-nexus`);await page.locator(`[data-action="nexus-gift"][data-id="${id}"]`).click();await click('accept-gift');}
   else if(status.phase==='map'){
    await page.evaluate(async()=>{const q=window.__mindrealm,H=await import('/development/web-tests/helpers/reference-strategy.mjs');H.referenceItems(q.getState());q.render();});
    const id=await page.evaluate(async()=>{const R=await import('/web/core/state.js'),s=window.__mindrealm.getState();const value=n=>({camp:s.spirit<s.maxSpirit*.6?120:75,treasure:100,event:85,unknown:65,shop:s.focus>240?65:15,workshop:15,battle:45,elite:s.act===0?25:40,boss:50}[n.type]||0);return [...R.availableNodes(s)].sort((a,b)=>value(b)-value(a))[0].id;});
@@ -111,6 +111,7 @@ async page=>{
     if(node.type==='event'){if(node.eventData.outcome)return{action:'event-continue'};const value=p=>!p?.canChoose?-Infinity:(p.effects.focus||0)+(p.effects.spirit||0)*(s.spirit<s.maxSpirit*.7?4:1)+(p.effects.bandwidth||0)*25+(p.effects.relic?80:0)+(p.effects.free_upgrade?80:0)+(p.effects.free_upgrades||0)*80+(p.effects.resistance||0)*5;const C=await import('/web/core/content.js');const choices=C.events[node.eventData.id].choices.map((_,index)=>({index,value:value(Run.eventPreview(s,index))}));return{action:'event-choice',index:choices.sort((a,b)=>b.value-a.value)[0].index};}
     throw Error(`Unknown service ${node.type}`);
    });
+   if(decision.action==='buy-unit'||decision.action==='buy-relic')await page.locator('[data-shelf="'+(decision.action==='buy-unit'?'units':'relics')+'"]').click();
    const attrs=['uid','id','index'].filter(k=>decision[k]!==undefined).map(k=>`[data-${k}="${decision[k]}"]`).join('');
    await page.locator(`[data-action="${decision.action}"]${['camp-upgrade','camp-repair'].includes(decision.action)?'':attrs}`).first().click();
    if(['camp-upgrade','camp-repair'].includes(decision.action))await page.locator(`[data-camp-uid="${decision.uid}"]`).click();

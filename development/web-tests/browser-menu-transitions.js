@@ -74,7 +74,7 @@ async page=>{
  check(await page.evaluate(()=>!document.querySelector('.pv-dialog')&&document.activeElement?.dataset.action==='pv'),'closing the PV restores menu focus');
  await click('[data-action="new"]');await page.locator('#seed-input').fill('menu-transition-regression');
  await page.locator('.modal-footer .primary').click();await idle();
- await click('[data-action="nexus-gift"]');await page.locator('.modal-footer .primary').click();await idle();
+ await click('[data-action="nexus-gift"]');await page.locator('[data-action="accept-gift"]').click();await idle();
  await click('.map-node.available');await click('.route-commit');await page.waitForFunction(()=>__mindrealm.field.realtime?.ready);
  const runBefore=await page.evaluate(()=>JSON.stringify(__mindrealm.getState()));
  const battle=await navigate('settings',1);

@@ -13,12 +13,14 @@ async page=>{
  await click('nexus-gift');await page.getByRole('button',{name:'接纳并进入本幕',exact:true}).click();await idle();
  check(await page.evaluate(()=>window.__mindrealm.getState().phase)==='map','confirmed nexus gift opens the route');
  if(scope==='full'){
- check(await page.locator('.map-side:not(.left)').count()===0,'route has no right sidebar');
+ const chart=await page.locator('#map-scroll').boundingBox(),reader=await page.locator('.route-inspector').boundingBox();
+ check(chart.x+chart.width<=reader.x+.5,'route reader sits outside the chart');
  await page.locator('.map-node.available').first().hover();
- check(await page.locator('#route-tooltip').isVisible()&&/风险.*收益.*连接/s.test(await page.locator('#route-tooltip').textContent()),'fixed route reader contains risks rewards connections');await shot('route-tooltip');
- const sc=await page.locator('#map-scroll').boundingBox(),scroll=await page.locator('#map-scroll').evaluate(e=>e.scrollTop);
- await page.mouse.move(sc.x+sc.width/2,sc.y+120);await page.mouse.down();await page.mouse.move(sc.x+sc.width/2,sc.y+280,{steps:12});await page.mouse.up();
- check(await page.locator('#map-scroll').evaluate(e=>e.scrollTop)<scroll,'left drag scrolls route');check(await page.evaluate(()=>window.__mindrealm.getState().phase)==='map','route drag never enters a node');
+ check(await page.locator('#route-tooltip').isVisible()&&/风险.*收益.*后续去向/s.test(await page.locator('#route-tooltip').textContent()),'fixed route reader contains risks rewards connections');await shot('route-tooltip');
+ const originLeft=await page.locator('#map-scroll').evaluate(e=>e.scrollLeft);
+ const x=chart.x+chart.width*.65,y=chart.y+chart.height*.47;
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-150,y,{steps:12});await page.mouse.up();
+ check(await page.locator('#map-scroll').evaluate(e=>e.scrollLeft)>originLeft,'horizontal drag scrolls the route');check(await page.evaluate(()=>window.__mindrealm.getState().phase)==='map','route drag never enters a node');
  await page.locator('.map-node.available').first().click();await page.locator('.route-commit').click();await idle();check(await page.evaluate(()=>window.__mindrealm.getState().phase)==='prep','confirming the pinned route enters preparation');await shot('prep-natural');
  const camera=await page.evaluate(()=>({...window.__mindrealm.field.camera})),area=await page.locator('#battlefield').boundingBox();
  await page.mouse.move(area.x+area.width/2,area.y+area.height/2);await page.mouse.down();await page.mouse.move(area.x+area.width/2+90,area.y+area.height/2+30,{steps:12});await page.mouse.up();

@@ -16,7 +16,7 @@ async page=>{
   check('browsing locked pressure leaves the selected value alone',await page.locator('#pressure-input').inputValue()==='0');
   await page.locator('[data-pressure-preview="0"]').click();await page.locator('#seed-input').fill('reference-0');await pause(500);
   await click('.modal-footer .primary');await idle();await page.locator('.nexus-cg').evaluate(img=>img.decode());
-  await pause(900);await click('[data-action="nexus-gift"]');await idle();await pause(650);await click('.modal-footer .primary');await idle();
+  await pause(900);await click('[data-action="nexus-gift"]');await idle();await pause(650);await click('[data-action="accept-gift"]');await idle();
   const fixture=await page.evaluate(async()=>{
    const q=window.__mindrealm,s=q.getState(),R=await import('/web/core/state.js');
    const [target,alternative]=R.availableNodes(s);

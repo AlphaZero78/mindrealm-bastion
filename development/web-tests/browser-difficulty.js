@@ -46,12 +46,12 @@ async page=>{
   await page.evaluate(()=>{const q=window.__mindrealm;q.getProfile().unlockedPressure=15;const saved=q.store.saveProfile(q.getProfile());if(!saved.ok)throw Error(saved.reason);q.render();});await settle();
   await click('new');
   check(await page.locator('#pressure-input option').evaluateAll(nodes=>nodes.every(n=>!n.disabled)),'隔离档案解锁 15 后全部等级可选');
-  await page.locator('#pressure-input').selectOption('15');await page.locator('#seed-input').fill('difficulty-ui-high');
+  await act(page.locator('[data-pressure-preview="15"]'));await page.locator('#seed-input').fill('difficulty-ui-high');
   check(await page.locator('[data-difficulty-summary]').innerText().then(text=>text.includes('控制压力 15')&&text.includes('本次已选')&&text.includes('14 项条件')),'选择压力 15 展示当前档及累计条件');
   await close();check(await page.evaluate(()=>window.__mindrealm.getState().seed==='difficulty-ui-standard'),'取消新远征保留原单局');
-  await click('new');await page.locator('#pressure-input').selectOption('15');await page.locator('#seed-input').fill('difficulty-ui-high');await approve();
+  await click('new');await act(page.locator('[data-pressure-preview="15"]'));await page.locator('#seed-input').fill('difficulty-ui-high');await approve();
   check(await page.evaluate(()=>{const q=window.__mindrealm,s=q.getState();return s.pressureLevel===15&&s.difficultyRevision===7&&s.spirit===92&&s.focus===99&&s.bandwidth===18&&q.store.load().state.pressureLevel===15;}),'真实菜单确认建立压力 15 新规则存档');
-  await click('nexus-gift');await approve();await page.locator('.act-entry').waitFor({state:'detached'});
+  await click('nexus-gift');await click('accept-gift');await page.locator('.act-entry').waitFor({state:'detached'});
   await page.locator('.map-node.available').first().click();await page.locator('.route-commit').click();await page.locator('.gate-toggle:visible').first().click();await page.locator('.gate-roster:visible [data-action="encounter"]').click();
   check(await page.locator('.modal-body').innerText().then(text=>text.includes('控制压力 15')&&text.includes('个计划敌人')&&text.includes('增援总预算')),'压力 15 战前情报显示同数量编队及增援预算');await close();
 

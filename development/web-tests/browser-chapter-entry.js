@@ -42,15 +42,15 @@ async page=>{
    if(!act){
     for(const [i,rx,ry] of [[0,.5,.19],[1,.9,.05],[2,.5,.94]]){
      const card=cards.nth(i),name=await card.locator('.nexus-gift-name').innerText();
-     await idle();await point(card,rx,ry);await page.locator('.modal-body h3').waitFor();
-     check(await page.locator('.modal-body h3').innerText()===name,'card hit opens correct gift '+i);
-     await click('[data-modal="close"]');await idle();
+     await idle();await point(card,rx,ry);
+     check(await card.getAttribute('aria-pressed')==='true'&&await page.locator('.gift-decision-name').innerText()===name,'card hit selects the correct gift '+i);
+     if(i===2){await page.keyboard.press('Escape');check(await page.locator('[data-action="accept-gift"]').isDisabled(),'Escape clears the pending gift');}
     }
-    check(await page.evaluate(()=>!__mindrealm.getState().nexus[0].choice),'cancelling three different cards grants nothing');
+    check(await page.evaluate(()=>!__mindrealm.getState().nexus[0].choice),'comparing gifts and cancelling grants nothing');
    }
    const gift=cards.nth(act),id=await gift.getAttribute('data-id');
    if(act===2){await gift.focus();await page.keyboard.press('Enter');}else await point(gift.locator('.nexus-gift-art'),.5,.38);
-   await click('.modal-footer .primary');
+   await click('[data-action="accept-gift"]');
    await page.waitForFunction(()=>{const s=document.querySelector('.entry-identity');return s&&Number(getComputedStyle(s).opacity)>.94;});
    chapters.push(await page.locator('#entry-title').innerText());
    const saved=await page.evaluate(({act,id})=>{const s=__mindrealm.store.load().state;return s.phase==='map'&&s.nexus[act].choice===id&&s.relics.filter(x=>x===id).length===1&&document.querySelector('#app').inert;},{act,id});
@@ -74,7 +74,7 @@ async page=>{
   check(await page.evaluate(()=>!document.querySelector('.act-entry')&&__mindrealm.getState().nexus.every(n=>n.choice)),'continue resumes chosen route without replay or duplicate gift');
   await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:960,height:540});
   await page.evaluate(s=>__mindrealm.loadState(s),firstNexus);await idle();
-  await point(page.locator('button.nexus-gift').first(),.45,.09);await click('.modal-footer .primary');await idle();
+  await point(page.locator('button.nexus-gift').first(),.45,.09);await click('[data-action="accept-gift"]');await idle();
   check(await page.evaluate(()=>__mindrealm.getState().phase==='map'&&!document.querySelector('.act-entry')),'960px upper card works and reduced motion goes directly to map');
   check(errors.length===0,'no uncaught browser errors');
   return {status:'CHAPTER_ENTRY_OK',chapters,checks,errors};

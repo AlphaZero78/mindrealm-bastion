@@ -4,6 +4,9 @@ import {makeEncounter,startBattle,stepBattle,itemPreview,useItem} from './core/b
 import {items,inventoryStatus,discardUnits,discardItem} from './core/inventory.js';
 import {inventoryBody,itemArt} from './inventory-view.js';
 import {eventEffectRows,revealEvent} from './event-view.js';
+import {controlIcon as mark} from './view/control-icons.js';
+import {selectGift} from './nexus-view.js';
+import {bindJourney} from './route-view.js';
 import {playActEntry} from './act-transition-view.js';
 import {unitEffectText} from './core/unit-details.js';
 import * as Catalog from './core/content.js';
@@ -21,7 +24,7 @@ import {MetalFlowBackground} from './view/metal-flow.js';
 import {PVPlayer,PV_ASSETS} from './pv-player.js';
 import * as Screens from './screens.js';
 import {bindEntranceMarkers,enemyBrief} from './encounter-view.js';
-import {icon,contentIcon,escapeHTML as e,labels,n,sprite,historyLabel,ROUTE_LAYER_GAP} from './ui.js';
+import {icon,contentIcon,escapeHTML as e,labels,n,sprite,historyLabel} from './ui.js';
 
 const app=document.querySelector('#app'),canvas=document.querySelector('#battlefield'),modalRoot=document.querySelector('#modal-root'),toastNode=document.querySelector('#toast'),tutorialRoot=document.querySelector('#tutorial-root');
 class MemoryStorage {data=new Map();getItem(k){return this.data.get(k)??null;}setItem(k,v){this.data.set(k,String(v));}removeItem(k){this.data.delete(k);}}
@@ -145,6 +148,7 @@ function updatePlayback(action,speed){
  }
 }
 function render(){
+ const priorRoute=routeReader?.snapshot();
  eventConfirmation=null;
  finishActEntry?.(false);
  const showChapter=enteringAct&&screen==='run'&&state?.phase==='map';
@@ -160,7 +164,10 @@ function render(){
  app.querySelector('[data-menu-film]')?.pause();
  if(!changing)transitions.finish('refresh');else{clearTimeout(toastTimer);toastNode.className='';}
  renderedScene=nextScene;
- if(screen==='menu')app.innerHTML=Screens.menu(store.has(),{...profile,maxPressure:profile.unlockedPressure});
+ if(screen==='menu'){
+  const saved=store.load();
+  app.innerHTML=Screens.menu(saved.ok,{...profile,maxPressure:profile.unlockedPressure},saved.state);
+ }
  else if(screen==='codex')app.innerHTML=Screens.codexScreen(profile,ctx.codexTab);
  else if(screen==='settings')app.innerHTML=Screens.settingsScreen({...settings,sfx:settings.effects,scale:settings.uiScale,practice:!!tutorialSession});
  else if(screen==='help')app.innerHTML=Screens.helpScreen();
@@ -169,7 +176,7 @@ function render(){
   if(state.phase==='map')app.innerHTML=Screens.mapScreen(state,ctx.mapHover,!!tutorialSession);
   else if(['prep','battle'].includes(state.phase))app.innerHTML=Screens.battleScreen(state,{...ctx,encounter,guidedTutorial:!!tutorialSession});
   else if(state.phase==='reward')app.innerHTML=Screens.rewardScreen(state,!!tutorialSession);
-  else if(state.phase==='node')app.innerHTML=Screens.nodeScreen(state);
+  else if(state.phase==='node')app.innerHTML=Screens.nodeScreen(state,ctx.shopShelf);
   else if(state.phase==='nexus')app.innerHTML=Screens.nexusScreen(state);
   else if(state.phase==='interlude')app.innerHTML=Screens.actTransitionScreen(state,settings.reducedMotion);
   else app.innerHTML=Screens.summaryScreen(state,profile);
@@ -185,8 +192,7 @@ function render(){
  updateInteraction();
  audio.setScene(screen==='run'?state.phase:screen);audio.update({danger:state?.battle?.danger||0,boss:state?.currentNode?.type==='boss',paused:state?.phase==='battle'&&(ctx.paused||screen!=='run')});
  applyScale();
- routeReader=state?.phase==='map'&&screen==='run'?bindRouteMap(changing?null:routeReader?.selectedId):null;
- if(routeReader){const sc=document.querySelector('#map-scroll'),node=Run.availableNodes(state)[0];if(sc)sc.scrollTop=Math.max(0,sc.scrollHeight-160-(node?.floor||0)*ROUTE_LAYER_GAP-sc.clientHeight*.6);}
+ routeReader=state?.phase==='map'&&screen==='run'?bindJourney(app,state,changing?null:priorRoute):null;
  updateHud();updatePlacementStatus();
  field.render(performance.now());entranceIntel?.position();
  transitions.commit(ticket);
@@ -208,30 +214,20 @@ function applyScale(){
  modalRoot.style.zoom=scale;
  // Commit the viewport before accepting pointer input; a deferred resize could
  // reinterpret a drag against the preceding menu or window dimensions.
- if(visibleBattle()){const area=document.querySelector('#battle-viewport').getBoundingClientRect();modalRoot.style.setProperty('--preview-width',`${area.left/scale-12}px`);const sidebar=document.querySelector('.battle-sidebar').getBoundingClientRect();document.documentElement.style.setProperty('--battle-toast-top',`${sidebar.top+8}px`);document.documentElement.style.setProperty('--battle-toast-width',`${sidebar.width-16}px`);Object.assign(canvas.style,{left:`${area.left}px`,top:`${area.top}px`,width:`${area.width}px`,height:`${area.height}px`,right:'auto',bottom:'auto'});}else Object.assign(canvas.style,{left:'0',top:'0',width:'100%',height:'100%',right:'auto',bottom:'auto'});
- fitNodeSheet();
- if(screen==='run'&&state?.phase==='map'){
-  const sc=app.querySelector('#map-scroll'),next=sc?.querySelector('.map-node.available');
-  if(next){const view=sc.getBoundingClientRect(),node=next.getBoundingClientRect();if(node.top<view.top+20||node.bottom>view.bottom-20)sc.scrollTop=next.offsetTop-sc.clientHeight*.55;}
- }
+ if(visibleBattle()){const area=document.querySelector('#battle-viewport').getBoundingClientRect();modalRoot.style.setProperty('--preview-width',`${area.left/scale-12}px`);const sidebar=document.querySelector('.battle-sidebar').getBoundingClientRect();document.documentElement.style.setProperty('--battle-toast-top',`${sidebar.width?sidebar.top+8:area.top+8}px`);document.documentElement.style.setProperty('--battle-toast-width',`${sidebar.width?sidebar.width-16:250}px`);Object.assign(canvas.style,{left:`${area.left}px`,top:`${area.top}px`,width:`${area.width}px`,height:`${area.height}px`,right:'auto',bottom:'auto'});}else Object.assign(canvas.style,{left:'0',top:'0',width:'100%',height:'100%',right:'auto',bottom:'auto'});
  field.setResolution(settings.resolution);field.resize();updateResolutionInfo();
  if(tutorialSession&&screen==='run')updateTutorialTargets(tutorialRoot,tutorialSession,state,ctx,field,performance.now(),true);
 }
-function fitNodeSheet(){
- const frame=app.querySelector('.node-fit'),sheet=frame?.querySelector('.node-sheet');if(!sheet)return;
- if(frame.closest('.service-screen')){sheet.style.zoom=1;sheet.style.width='100%';sheet.style.maxWidth='none';sheet.dataset.fitScale='1';return;}
- sheet.style.zoom=1;sheet.style.width='100%';sheet.style.maxWidth='1450px';
- const style=getComputedStyle(frame),height=frame.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom),width=frame.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
- let scale=1;
- const size=value=>{sheet.style.zoom=value;sheet.style.maxWidth='none';sheet.style.width=`${width/value}px`;return sheet.scrollHeight*value;};
- if(sheet.scrollHeight>height){
-  let low=.1,high=1;
-  // Reflow can remove whole text lines. Search the largest fitting size so a
-  // first conservative shrink cannot leave the room unnecessarily tiny.
-  for(let i=0;i<12;i++){const candidate=(low+high)/2;if(size(candidate)<=height)low=candidate;else high=candidate;}
-  scale=low;size(scale);
+ function filterCodex(){
+ const search=app.querySelector('[data-codex-search]');if(!search)return;
+ const query=search.value.trim().toLocaleLowerCase(),known=app.querySelector('[data-codex-known]').checked;
+ let count=0;
+ for(const entry of app.querySelectorAll('.codex-entry')){
+  const matches=(!known||entry.dataset.known==='true')&&(entry.textContent+' '+entry.dataset.keywords).toLocaleLowerCase().includes(query);
+  entry.hidden=!matches;if(matches)count++;
  }
- sheet.dataset.fitScale=scale.toFixed(3);
+ app.querySelector('[data-codex-count]').textContent=count+' 项';
+ app.querySelector('.archive-empty').hidden=count!==0;
 }
 function updateResolutionInfo(){const output=document.querySelector('#resolution-status');if(output)output.textContent=`当前画面 ${canvas.width} × ${canvas.height} · 界面文字保持清晰`;}
 function closeDialog(){pendingDialogFocus=dialogFocus;dialogFocus=null;if(transitions.active){dialogs.finish();modalRoot.replaceChildren();}else dialogs.close();dialogCallbacks.clear();field.setSelection(visibleBattle()?activeSelection():{});updateInteraction();}
@@ -240,7 +236,7 @@ function modal(title,body,buttons=[{text:'关闭'}],wide=false){
  if(!modalRoot.contains(document.activeElement))dialogFocus=document.activeElement;
  dialogCallbacks.clear();
  const footer=buttons.map((b,i)=>{const id=`dialog-${i}`;if(b.run)dialogCallbacks.set(id,b.run);return `<button class="btn ${b.primary?'primary':''} ${b.danger?'danger':''}" data-modal="${id}" ${b.disabled?'disabled':''}>${b.text}</button>`;}).join('');
- modalRoot.innerHTML=`<div class="modal-backdrop ${visibleBattle()&&ctx.preview?'field-preview-modal':''}"><section class="modal panel ${wide?'wide-modal':''}" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="modal-head"><h2 id="dialog-title">${title}</h2><button class="icon-btn" data-modal="close" aria-label="取消并关闭">${icon('close')}</button></div><div class="modal-body">${body}</div><div class="modal-footer">${footer}</div></section></div>`;
+ modalRoot.innerHTML=`<div class="modal-backdrop ${visibleBattle()&&ctx.preview?'field-preview-modal':''}"><section class="modal panel ${wide?'wide-modal':''}" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="modal-head"><h2 id="dialog-title">${title}</h2><button class="icon-btn" data-modal="close" aria-label="取消并关闭">${mark('close')}</button></div><div class="modal-body">${body}</div><div class="modal-footer">${footer}</div></section></div>`;
  const pressureInput=modalRoot.querySelector('#pressure-input');
  if(pressureInput){
   const detail=modalRoot.querySelector('.difficulty-preview-info'),steps=[...modalRoot.querySelectorAll('[data-pressure-preview]')];
@@ -252,6 +248,7 @@ function modal(title,body,buttons=[{text:'关闭'}],wide=false){
   const update=(center=true)=>{
    const selected=Number(pressureInput.value),rules=difficultyProfile(selected);
    modalRoot.querySelector('[data-pressure-value]').textContent=pressureInput.value.padStart(2,'0');
+   modalRoot.querySelector('.modal-footer .primary').textContent=`以压力 ${selected} 开始`;
    modalRoot.querySelector('.setup-resources').textContent=`开局拥有 ${rules.startingSpirit} 精神稳定、99 专注和 ${rules.startingBandwidth} 带宽。`;
    for(const step of steps){
     const active=step.dataset.pressurePreview===pressureInput.value;
@@ -261,14 +258,19 @@ function modal(title,body,buttons=[{text:'关闭'}],wide=false){
    explain(selected);
    if(center){const row=steps.find(step=>Number(step.dataset.pressurePreview)===selected),rail=row.parentElement;rail.scrollTop=row.offsetTop-(rail.clientHeight-row.offsetHeight)/2;}
   };
-  pressureInput.addEventListener('change',update);update();
+  pressureInput.addEventListener('change',()=>update());update();
+  modalRoot.querySelector('.pressure-steps').addEventListener('keydown',event=>{
+   const index=steps.indexOf(event.target);if(index<0)return;
+   const next={ArrowDown:index+1,ArrowUp:index-1,Home:0,End:steps.length-1}[event.key];
+   if(next===undefined)return;event.preventDefault();steps[Math.max(0,Math.min(steps.length-1,next))].focus();
+  });
   for(const step of steps){
    const level=Number(step.dataset.pressurePreview);
    for(const type of ['pointerenter','focus'])step.addEventListener(type,()=>explain(level));
    step.addEventListener('click',()=>{if(pressureInput.options[level].disabled)explain(level);else{pressureInput.value=String(level);update(false);}});
   }
  }
- field.setSelection(visibleBattle()?activeSelection():{});dialogs.open();updateInteraction();syncSceneMotion();const dialog=modalRoot.querySelector('.modal');requestAnimationFrame(()=>{if(!dialog?.isConnected)return;dialog.scrollTop=0;dialog.querySelector('input, select')?.focus({preventScroll:true});if(!dialog.contains(document.activeElement))dialog.querySelector('[data-modal="close"]')?.focus({preventScroll:true});});
+ field.setSelection(visibleBattle()?activeSelection():{});dialogs.open();updateInteraction();syncSceneMotion();const dialog=modalRoot.querySelector('.modal');requestAnimationFrame(()=>{if(!dialog?.isConnected)return;dialog.scrollTop=0;(dialog.querySelector('[data-pressure-preview][aria-pressed="true"]')||dialog.querySelector('input:not([type="hidden"]):not([hidden]), select:not([hidden])'))?.focus({preventScroll:true});if(!dialog.contains(document.activeElement))dialog.querySelector('[data-modal="close"]')?.focus({preventScroll:true});});
 }
 function confirm(title,body,run,text='确认'){modal(title,body,[{text:'取消'},{text,primary:true,run}]);}
 function upgradeTarget(u){return `<div class="upgrade-target ${Rules.onField(u)?'is-deployed':''}">${sprite(u.type,'towers','small',u)}<div><span class="tag gold">当前选中 · ${Rules.onField(u)?'已部署':'仓库'}</span><h3>${Catalog.towers[u.type].name} T${u.tier}${u.branch||''}</h3><small>${u.uid}${Rules.onField(u)?` · 位置 ${u.x}, ${u.z}`:''} · 耐久 ${n(u.hp)}</small></div></div>`;}
@@ -323,13 +325,13 @@ function inventoryAction(action,d){
  if(action==='item-skip'){confirm('放弃本次道具',`<p>保留当前道具，继续处理后续奖励。</p>`,()=>complete(Run.chooseReward(state,'skip')),'放弃');return true;}
  return false;
 }
-function clearInput(){ctx.terrainCommands=[];ctx.terrainBatch=null;ctx.terrainArea=null;ctx.deployRotation=0;ctx.deployUid=null;ctx.terrainTool=null;ctx.hover=null;ctx.preview=null;ctx.selectedUid=null;field.setSelection({});updatePlacementStatus();}
-function cancelSelection(){if(modalRoot.children.length){closeDialog();return;}const hadDraft=!!ctx.terrainBatch;clearTimeout(toastTimer);toastNode.className='';clearInput();if(visibleBattle()){if(hadDraft)render();else document.querySelector('#inspector').innerHTML='';}audio.play('cancel');}
+function clearInput(){ctx.shopShelf='units';ctx.terrainCommands=[];ctx.terrainBatch=null;ctx.terrainArea=null;ctx.deployRotation=0;ctx.deployUid=null;ctx.terrainTool=null;ctx.hover=null;ctx.preview=null;ctx.selectedUid=null;field.setSelection({});updatePlacementStatus();}
+function cancelSelection(){if(modalRoot.children.length){closeDialog();return;}const hadDraft=!!ctx.terrainBatch;clearTimeout(toastTimer);toastNode.className='';clearInput();if(visibleBattle()){if(hadDraft)render();else{document.querySelector('#inspector').innerHTML='';if(state.phase==='battle')applyScale();}}audio.play('cancel');}
 function startNew(){
- modal('开始新的远征',`<div class="expedition-setup"><div class="setup-level"><output data-pressure-value aria-hidden="true">00</output><label><span>本次远征的控制压力</span><select id="pressure-input">${Screens.pressureOptions(profile.unlockedPressure)}</select></label></div><p class="setup-resources"></p>${Screens.pressurePreviewLevels(profile.unlockedPressure)}<div class="field"><label for="seed-input">远征种子</label><div class="seed-entry"><input id="seed-input" maxlength="64" value="${createRunSeed()}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="seed-help"><button type="button" class="btn" data-random-seed>重新随机</button></div><small id="seed-help">可输入自己的种子，相同种子与规则会生成相同的战场和路线。</small></div>${store.has()?'<div class="danger-line">开始后将替换当前远征。图鉴、碎片和已解锁的难度会保留。</div>':''}</div>`,[{text:'取消'},{text:'建立清醒信号',primary:true,run:()=>{const seed=document.querySelector('#seed-input').value.trim()||createRunSeed(),pressure=normalizeDifficulty(Number(document.querySelector('#pressure-input').value));if(pressure>normalizeDifficulty(profile.unlockedPressure)){toast('请先通关已开放的压力等级。',true);return false;}state=Run.newRun(seed,pressure,profile);clearInput();ctx.paused=false;ctx.speed=1;ctx.mapHover=null;screen='run';save();render();}}]);
+ modal('开始新的远征',`<div class="expedition-setup"><div class="setup-level"><output data-pressure-value aria-hidden="true">00</output><div><span>本次远征</span><h3>控制压力</h3></div><select id="pressure-input" aria-label="控制压力" hidden>${Screens.pressureOptions(profile.unlockedPressure)}</select></div><p class="setup-resources"></p>${Screens.pressurePreviewLevels(profile.unlockedPressure)}<div class="field"><label for="seed-input">远征种子</label><div class="seed-entry"><input id="seed-input" maxlength="64" value="${createRunSeed()}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="seed-help"><button type="button" class="btn" data-random-seed>重新随机</button></div><small id="seed-help">可输入自己的种子，相同种子与规则会生成相同的战场和路线。</small></div>${store.has()?'<div class="danger-line">开始后将替换当前远征。图鉴、碎片和已解锁的难度会保留。</div>':''}</div>`,[{text:'取消'},{text:'开始远征',primary:true,run:()=>{const seed=document.querySelector('#seed-input').value.trim()||createRunSeed(),pressure=normalizeDifficulty(Number(document.querySelector('#pressure-input').value));if(pressure>normalizeDifficulty(profile.unlockedPressure)){toast('请先通关已开放的压力等级。',true);return false;}state=Run.newRun(seed,pressure,profile);clearInput();ctx.paused=false;ctx.speed=1;ctx.mapHover=null;screen='run';save();render();}}]);
  modalRoot.querySelector('[data-random-seed]').addEventListener('click',()=>{const input=modalRoot.querySelector('#seed-input');input.value=createRunSeed();input.focus();input.select();});
 }
-function selectUnit(uid,move=false){if(!tutorialPermit('select-unit',{uid}))return;const u=state?.units.find(x=>x.uid===uid);if(!u)return;if(ctx.terrainBatch){toast('先确认或取消地形草稿，再选择构造。',true);return;}ctx.selectedUid=uid;ctx.deployRotation=u.rotation||0;ctx.terrainTool=null;ctx.toolTab='units';ctx.deployUid=state.phase==='prep'&&u.hp>0&&(u.x===null||move)?uid:null;ctx.preview=null;if(visibleBattle()){document.querySelector('#inspector').innerHTML=Screens.inspector(state,ctx);field.setSelection(activeSelection());for(const card of app.querySelectorAll('.unit-card'))card.classList.toggle('selected',card.dataset.uid===uid);}updatePlacementStatus();audio.play('select');}
+function selectUnit(uid,move=false){if(!tutorialPermit('select-unit',{uid}))return;const u=state?.units.find(x=>x.uid===uid);if(!u)return;if(ctx.terrainBatch){toast('先确认或取消地形草稿，再选择构造。',true);return;}ctx.selectedUid=uid;ctx.deployRotation=u.rotation||0;ctx.terrainTool=null;ctx.toolTab='units';ctx.deployUid=state.phase==='prep'&&u.hp>0&&(u.x===null||move)?uid:null;ctx.preview=null;if(visibleBattle()){document.querySelector('#inspector').innerHTML=Screens.inspector(state,ctx);if(state.phase==='battle')applyScale();field.setSelection(activeSelection());for(const card of app.querySelectorAll('.unit-card'))card.classList.toggle('selected',card.dataset.uid===uid);}updatePlacementStatus();audio.play('select');}
 // Keep explanations outside the playfield; selection never changes its geometry.
 const placementMarkup=new WeakMap();
 function updatePlacementStatus(){
@@ -375,78 +377,6 @@ function setTerrainDraft(commands){
  const batch=commands.length?Rules.previewTerrainBatch(state,commands):null;
  if(batch&&!batch.ok){toast(batch.reason,true);audio.play('error');return false;}
  ctx.terrainCommands=commands;ctx.terrainBatch=batch;ctx.preview=null;render();return true;
-}
-function bindRouteMap(selectedId){
- const sc=app.querySelector('#map-scroll'),tip=app.querySelector('#route-tooltip');if(!sc||!tip)return;
- const nodes=state.maps[state.act].nodes;
- const buttons=new Map([...sc.querySelectorAll('.map-node')].map(button=>[button.dataset.id,button]));
- const edges=[...sc.querySelectorAll('.route-edge')];
- let drag=null,suppress=false,inspected=null,pinned=null,pointerNode=null,highlighted=[];
- function hide(){
-  tip.hidden=true;
-  tip.replaceChildren();
-  pinned?.classList.remove('is-pinned');pinned?.setAttribute('aria-pressed','false');pinned=null;
-  inspected?.classList.remove('is-inspected');
-  inspected=null;
-  for(const element of highlighted)element.classList.remove('is-linked');
-  highlighted=[];
- }
- function show(button,pin=false){
-  if(!button||drag||!pin&&(pinned||inspected===button))return;
-  hide();
-  inspected=button;
-  if(pin){pinned=button;button.classList.add('is-pinned');button.setAttribute('aria-pressed','true');}
-  button.classList.add('is-inspected');
-  const id=button.dataset.id;
-  for(const edge of edges){
-   const {from,to}=edge.dataset;
-   if(from!==id&&to!==id)continue;
-   highlighted.push(edge);
-   const neighbor=buttons.get(from===id?to:from);
-   if(neighbor)highlighted.push(neighbor);
-  }
-  for(const element of highlighted)element.classList.add('is-linked');
-  tip.innerHTML=Screens.mapDetail(state,id,pin);
-  tip.hidden=false;
-  tip.scrollTop=0;
- }
- sc.addEventListener('pointerover',event=>{
-  const button=event.target.closest('.map-node');
-  // Changing the highlight can retarget the pointer to another SVG path
-  // inside the same button. Escape stays dismissed until the node changes.
-  if(button===pointerNode)return;
-  pointerNode=button;
-  if(button)show(button);
- });
- sc.addEventListener('pointerleave',()=>{pointerNode=null;});
- sc.addEventListener('focusin',event=>show(event.target.closest('.map-node')));
- sc.addEventListener('keydown',event=>{
-  const current=nodes.find(node=>buttons.get(node.id)===event.target);
-  if(!current)return;
-  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
-  event.preventDefault();
-  let candidates;
-  if(event.key==='ArrowUp')candidates=nodes.filter(node=>current.next.includes(node.id));
-  else if(event.key==='ArrowDown')candidates=nodes.filter(node=>node.next.includes(current.id));
-  else candidates=nodes.filter(node=>node.floor===current.floor&&(event.key==='ArrowLeft'?node.lane<current.lane:node.lane>current.lane));
-  candidates.sort((a,b)=>Math.abs(a.lane-current.lane)-Math.abs(b.lane-current.lane));
-  if(candidates.length){hide();buttons.get(candidates[0].id).focus();}
- });
- sc.addEventListener('pointerdown',event=>{if(![0,2].includes(event.button))return;if(event.button===2)event.preventDefault();drag={x:event.clientX,y:event.clientY,left:sc.scrollLeft,top:sc.scrollTop,pointer:event.pointerId,moved:false};suppress=false;});
- sc.addEventListener('pointermove',event=>{if(!drag)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(drag.moved||Math.hypot(dx,dy)>5){drag.moved=true;hide();sc.setPointerCapture(event.pointerId);sc.scrollLeft=drag.left-dx;sc.scrollTop=drag.top-dy;sc.classList.add('dragging');}});
- sc.addEventListener('pointerup',event=>{if(!drag)return;suppress=drag.moved;drag=null;sc.classList.remove('dragging');if(sc.hasPointerCapture(event.pointerId))sc.releasePointerCapture(event.pointerId);});
- sc.addEventListener('pointercancel',()=>{drag=null;suppress=true;sc.classList.remove('dragging');});
- sc.addEventListener('contextmenu',event=>event.preventDefault());
- sc.addEventListener('click',event=>{if(suppress){event.preventDefault();event.stopPropagation();suppress=false;}else if(!event.target.closest('.map-node'))hide();},true);
- if(selectedId)show(buttons.get(selectedId),true);
- return {get selectedId(){return pinned?.dataset.id;},select(button){
-  show(button,true);tip.querySelector('.route-commit')?.focus({preventScroll:true});
- },dismiss(){
-  if(tip.hidden)return false;
-  if(tip.contains(document.activeElement))inspected?.focus({preventScroll:true});
-  hide();
-  return true;
- }};
 }
 function unitDialog(uid){const u=state.units.find(u=>u.uid===uid);if(!u)return;const t=Catalog.towers[u.type],s=Rules.unitStats(state,u);modal(`${t.name} · T${u.tier}${u.branch||''}`,`${sprite(u.type,'towers','big',u)}<p>${e(unitEffectText(state,u))}</p><div class="stats-grid"><div>耐久 ${n(u.hp)} / ${n(s.maxHp)}</div><div>攻击 ${n(s.attack)}</div><div>射程 ${n(s.range)}</div><div>带宽 ${s.bandwidth}</div></div><small>${u.branch?'当前分支：'+t.branches[u.branch].name:'T1 · 尚未选择分支'}</small>`);}
 function upgradeDialog(uid,{free=false,fusion=false}={}){const u=state.units.find(u=>u.uid===uid);if(!u)return;const t=Catalog.towers[u.type];if(u.tier>=3){toast('该构造已达到最高阶。',true);return;}const materials=fusion?state.units.filter(x=>x.uid!==uid&&x.type===u.type&&x.tier===u.tier&&(u.tier===1||x.branch===u.branch)).slice(0,2):[];if(fusion&&materials.length<2){toast('融合需要另外两个同类型、同阶、同分支构造。',true);return;}
@@ -495,7 +425,7 @@ async function dispatch(action,target){
  if(action==='catalog-info'){catalogInfo(d.kind,d.id);return;}
  if(action==='enemy-info'){catalogInfo('enemies',d.id,d.bossPreview?{...state,floor:Catalog.acts[state.act].floors-1}:state);return;}
  if(action==='unit-info'){unitDialog(d.uid);return;}
- if(action==='map-node'){routeReader?.select(target);return;}
+ if(action==='map-node'){routeReader?.select(target,target.matches(':focus-visible'));return;}
  if(action==='enter'){if(routeReader?.selectedId!==d.id)return;clearInput();const result=Run.enterNode(state,d.id);if(result.ok){ctx.mapHover=null;ctx.footerCollapsed=false;ctx.warehouseTab='stored';ctx.toolTab='units';field.setState(state);field.frameBoard();}complete(result,'');return;}
  if(action==='select-unit'){selectUnit(d.uid);return;}
  if(action==='clear-selection'){cancelSelection();return;}
@@ -514,13 +444,27 @@ async function dispatch(action,target){
  if(action==='camera'){if(d.dir==='focus')field.focus();else if(d.dir==='left'||d.dir==='right')field.rotate?.((d.dir==='left'?-1:1)*Math.PI/4);else field.zoom?.(d.dir);return;}
  if(action==='enemy-intel'){entranceIntel?.toggle(target);if(state.phase==='battle')entranceIntel?.updateClock(state.battle);return;}
  if(action==='encounter'){openEncounter();return;}
- if(action==='start'){if(ctx.terrainBatch){toast('先确认或取消地形草稿，再开始战斗。',true);return;}const live=state.units.filter(u=>u.x!==null&&u.hp>0),bw=Rules.bandwidthState(state);confirm('锁定防线并开始战斗',`<p>${live.length} 个构造已部署，带宽 ${bw.used} / ${bw.cap}。</p>${live.length?'':'<div class="danger-line">当前没有部署任何构造，敌人将直接威胁火种。</div>'}<p>战斗中可暂停和调整速度。部署、维修、成长与地形在本场锁定。</p>`,()=>{clearInput();if(!save())return;const result=tutorialSession?Tutorial.startTutorialBattle(state):startBattle(state);if(result.ok){ctx.paused=false;ctx.footerCollapsed=true;ctx.toolTab='units';save();render();audio.play('heavy');}else toast(result.reason,true);},'开始战斗');return;}
+ if(action==='start'){if(ctx.terrainBatch){toast('先确认或取消地形草稿，再开始战斗。',true);return;}const live=state.units.filter(u=>u.x!==null&&u.hp>0),bw=Rules.bandwidthState(state);confirm('锁定防线并开始战斗',`<p>${live.length} 个构造已部署，带宽 ${bw.used} / ${bw.cap}。</p>${live.length?'':'<div class="danger-line">当前没有部署任何构造，敌人将直接威胁火种。</div>'}<p>战斗中可暂停和调整速度。部署、维修、成长与地形在本场锁定。</p>`,()=>{clearInput();if(!save())return;const result=tutorialSession?Tutorial.startTutorialBattle(state):startBattle(state);if(result.ok){ctx.paused=false;ctx.footerCollapsed=true;ctx.toolTab='units';ctx.warehouseTab='deployed';save();render();audio.play('heavy');}else toast(result.reason,true);},'开始战斗');return;}
  if(action==='pause'||action==='speed'){updatePlayback(action,Number(d.speed));return;}
  if(action==='skip-tutorial'){settings.tutorial=false;persistSettings();render();return;}
- if(action==='nexus-gift'){const gift=Catalog.relics[d.id];confirm('接纳枢纽赠礼',`${contentIcon('relics',d.id,'sticker-large')}<h3>${gift.name}</h3><p>${e(gift.description)}</p><small>确认后开启本幕路线，其余两件赠礼留给下一次相遇。</small>`,()=>completeActEntry(Run.chooseNexus(state,d.id)),'接纳并进入本幕');return;}
+ if(action==='nexus-gift'){
+  const room=target.closest('.nexus-room');if(state.phase==='nexus'&&room)selectGift(room,d.id);return;
+ }
+ if(action==='accept-gift'){
+  const selected=app.querySelector('.nexus-gift[aria-pressed="true"]');
+  if(state.phase==='nexus'&&selected&&selected.dataset.id===d.id)completeActEntry(Run.chooseNexus(state,d.id));
+  return;
+ }
  if(action==='reward'){clearInput();complete(Run.chooseReward(state,d.id));return;}
  if(action==='camp-heal'){confirm('在营地休息','<p>恢复精神后会离开营地，本节点其他服务不再可用。</p>',()=>complete(Run.nodeAction(state,'heal')),'休息并离开');return;}
  if(action==='camp-repair'||action==='camp-upgrade'){campPick(action==='camp-repair'?'repair':'upgrade');return;}
+ if(action==='shop-shelf'){
+  const catalog=target.closest('.node-shop');if(!catalog)return;
+  ctx.shopShelf=d.shelf;
+  for(const tab of catalog.querySelectorAll('[data-shelf]'))tab.setAttribute('aria-pressed',String(tab===target));
+  for(const panel of catalog.querySelectorAll('[data-shelf-panel]'))panel.hidden=panel.dataset.shelfPanel!==ctx.shopShelf;
+  return;
+ }
  if(action==='node-leave'){complete(Run.nodeAction(state,'leave'));return;}
  if(['buy-unit','buy-relic','buy-item'].includes(action)){buyDialog(action,d.id);return;}
  if(action==='treasure'){confirm('选择这件收藏品',`${contentIcon('relics',d.id,'sticker-large')}<p>${Catalog.relics[d.id].name}</p><p>${Catalog.relics[d.id].description}</p><small>带走后离开宝库。</small>`,()=>complete(Run.nodeAction(state,'treasure',{id:d.id})),'带走并离开');return;}
@@ -566,7 +510,7 @@ app.addEventListener('change',event=>{const t=event.target,d=t.dataset;try{
  else if(d.action==='resolution-setting'){const draft={...settings,resolution:normalizeResolution(t.value)},result=tutorialSession?{ok:true}:store.saveSettings(draft);if(result.ok){settings=draft;applyScale();field.render(performance.now());}else{t.value=settings.resolution;toast(result.reason,true);}}
  else if(d.action==='ui-scale'){settings.uiScale=Number(t.value);persistSettings();applyScale();}
  }catch(error){reportError(error);}});
-app.addEventListener('input',event=>{const t=event.target,d=t.dataset;if(d.action==='volume'){const key=d.key==='sfx'?'effects':d.key;settings[key]=Number(t.value)/100;document.querySelector(`#value-${d.key}`).textContent=`${t.value}%`;audio.setVolumes({master:settings.master,music:settings.music,sfx:settings.effects,ui:settings.ui});persistSettings();}});
+app.addEventListener('input',event=>{const t=event.target,d=t.dataset;if(t.matches('[data-codex-search],[data-codex-known]')){filterCodex();return;}if(d.action==='volume'){const key=d.key==='sfx'?'effects':d.key;settings[key]=Number(t.value)/100;document.querySelector(`#value-${d.key}`).textContent=`${t.value}%`;audio.setVolumes({master:settings.master,music:settings.music,sfx:settings.effects,ui:settings.ui});persistSettings();}});
 
 app.addEventListener('dragstart',event=>{const card=event.target.closest('.unit-card');if(interactionLocked()||!card||state?.phase!=='prep'){event.preventDefault();return;}if(!tutorialPermit('select-unit',{uid:card.dataset.uid})){event.preventDefault();return;}selectUnit(card.dataset.uid,true);event.dataTransfer.setData('text/plain',card.dataset.uid);event.dataTransfer.effectAllowed='move';event.dataTransfer.setDragImage(dragImage,0,0);});
 // Native HTML dragging can suspend requestAnimationFrame in Chromium. Draw the
@@ -584,6 +528,10 @@ document.addEventListener('keydown',event=>{
  }
  const editing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
  if(event.repeat&&document.activeElement?.matches('[data-action="event-choice"],[data-action="event-confirm"],[data-action="enter"]')){event.preventDefault();return;}
+ if(event.key==='Escape'&&!modalRoot.children.length&&screen==='run'&&state?.phase==='nexus'){
+  const chosen=app.querySelector('.nexus-gift[aria-pressed="true"]');
+  if(chosen){selectGift(chosen.closest('.nexus-room'),null);chosen.focus({preventScroll:true});event.preventDefault();return;}
+ }
  if(event.key==='Escape'){transitions.finish('escape');dialogs.finish();if(modalRoot.children.length)closeDialog();else if(entranceIntel?.close(true)||routeReader?.dismiss()||finishReading?.(true))event.preventDefault();else if(eventConfirmation){event.preventDefault();setEventConfirmation();}else if(visibleBattle())cancelSelection();else if(tutorialSession&&screen==='run')leaveTutorial();else if(screen!=='menu'){screen=navigation.pop()||'menu';render();}return;}
  if(interactionLocked())return;
  if(modalRoot.children.length){if(event.key==='Tab'){const focusable=[...modalRoot.querySelectorAll('button:not(:disabled),input,select,a,[tabindex="0"]')],first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}return;}
