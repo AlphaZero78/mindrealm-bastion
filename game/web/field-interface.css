@@ -245,7 +245,11 @@ body.has-metal-flow .node-shop .shop-product{position:relative;display:flex;flex
 .node-shop .shop-product.sold{opacity:.58}.node-shop .shop-product-heading{display:flex;align-items:center;gap:7px}
 .node-shop .shop-product-heading h3{color:#23342e;font:700 17px/1.35 var(--display-face);margin:0}.node-shop .shop-product-heading small,.node-shop .shop-product p,.node-shop .shop-purchase small{font:12px/1.55 var(--interface-face);color:#45574d}
 .node-shop .shop-product-heading .icon,.node-shop .shop-product-heading .sprite{width:42px;height:43px}.node-shop .shop-purchase{margin-top:auto}
-body.has-metal-flow .node-shop .shop-product .btn{position:static;min-height:33px;background:#344b40;color:#f4efdc;border:0}.shop-product .shop-purchase button::after,.reward-screen .choice-card>.btn::after,.node-treasure .choice-card>.btn::after{content:"";position:absolute;inset:0;cursor:pointer}.shop-product .shop-purchase button:disabled::after{cursor:not-allowed}
+body.has-metal-flow .node-shop .shop-product .btn{position:static;min-height:33px;background:#344b40;color:#f4efdc;border:0}
+/* Pressing a stretched button must keep its hit area anchored to the card. */
+.shop-product .shop-purchase button,.reward-screen .choice-grid .choice-card>.btn,.node-treasure .choice-card>.btn{transform:none}
+.shop-product .shop-purchase button::after,.reward-screen .choice-grid .choice-card>.btn::after,.node-treasure .choice-card>.btn::after{content:"";position:absolute;inset:0;cursor:pointer}
+.shop-product .shop-purchase button:disabled::after{cursor:not-allowed}
 body.has-metal-flow .node-shop .shop-services:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;align-content:start;flex:1}
 .node-shop .shop-service{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:18px;min-height:130px}
 .service-screen .node-footer{margin-top:auto;padding:12px 0 0;border-top:1px solid var(--rule);flex:none;gap:12px}
