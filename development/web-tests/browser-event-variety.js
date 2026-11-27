@@ -23,7 +23,7 @@ async page=>{
  const before=await page.evaluate(()=>JSON.stringify(__mindrealm.getState()));
  const choice=page.locator('[data-action="event-choice"][data-index="1"]');await choice.click();await page.keyboard.press('Escape');
  if(await page.evaluate(()=>JSON.stringify(__mindrealm.getState()))!==before)throw Error('Cancelling event confirmation changed state');
- await choice.click();await choice.click();await page.locator('[data-action="event-continue"]').waitFor();
+ await choice.click();await page.locator('[data-action="event-confirm"][data-index="1"]').click();await page.locator('[data-action="event-continue"]').waitFor();
  const chosen=await page.evaluate(()=>({id:__mindrealm.getState().currentNode.eventData.id,outcome:__mindrealm.getState().currentNode.eventData.outcome,loaded:__mindrealm.store.load().state?.currentNode.eventData.outcome}));if(JSON.stringify(chosen.outcome)!==JSON.stringify(chosen.loaded))throw Error('Event outcome was not saved');
  await page.locator('[data-action="event-continue"]').click();await idle();
  await load('control_key');await idle();const resources=await page.evaluate(()=>{const s=__mindrealm.getState();return JSON.stringify([s.focus,s.spirit,s.maxSpirit,s.units,s.inventory,s.relics]);});await page.locator('[data-action="event-decline"]').click();await idle();

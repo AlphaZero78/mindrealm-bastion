@@ -24,7 +24,7 @@ async page=>{
    for(const size of [{width:1920,height:1080},{width:1440,height:900},{width:960,height:540}])for(const scale of [1,1.25,1.5]){
     await page.setViewportSize(size);await page.evaluate(scale=>{const q=window.__mindrealm;q.getSettings().uiScale=scale;q.render();},scale);await idle();
     const layout=await page.evaluate(()=>{
-     const room=document.querySelector('.node-screen'),nodes=[...document.querySelectorAll('.nexus-gift,.nexus-gift p,.nexus-gift button,.messenger-caption,.nexus-cg')];
+     const room=document.querySelector('.node-screen'),nodes=[...document.querySelectorAll('.nexus-gift,.nexus-gift-desc,.nexus-gift-cta,.messenger-caption,.nexus-cg')];
      return{gifts:document.querySelectorAll('.nexus-gift').length,scroll:room.scrollHeight-room.clientHeight,outside:nodes.filter(el=>{const r=el.getBoundingClientRect();return r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5||el.scrollHeight>el.clientHeight+2;}).map(el=>el.className)};
     });
     if(layout.gifts!==3||layout.scroll>1||layout.outside.length)throw Error(JSON.stringify({id,half,size,scale,layout}));

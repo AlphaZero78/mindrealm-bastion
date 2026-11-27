@@ -27,7 +27,7 @@ test('all 84 branches persist applied outcomes and block rerolls, premature rewa
  for(const event of Object.values(events))for(let index=0;index<event.choices.length;index++){
   const state=encounter(event.id),before=Run.cloneState(state),store=createSaveStore(new MemoryStorage(),`story.${event.id}.${index}`);
   for(const [action,payload] of [['cancel',{}],['leave',{}],['event-continue',{}],['event',{index:'1'}]]){const result=Run.nodeAction(state,action,payload);assert.equal(result.ok,action==='cancel');assert.deepEqual(state,before);}
-  const preview=Run.eventPreview(state,index);assert.equal(preview.canChoose,true);assert.equal(Run.nodeAction(state,'event',{index}).ok,true);
+  const preview=Run.eventPreview(state,index,{}, {resolveRisk:true});assert.equal(preview.canChoose,true);assert.equal(Run.nodeAction(state,'event',{index}).ok,true);
   assert.equal(state.phase,'node');assert.equal(state.stats.completedNodes,before.stats.completedNodes);assert.deepEqual(state.currentNode.eventData.outcome.details,preview.details);
   const applied=Run.cloneState(state);assert.equal(Run.nodeAction(state,'event',{index}).ok,false);assert.deepEqual(state,applied);assert.equal(Run.nodeAction(state,'leave').ok,false);
   assert.equal(store.save(state).ok,true,`${event.id}:${index} save`);const loaded=store.load();assert.equal(loaded.ok,true);const restored=loaded.state;assert.deepEqual(restored.currentNode.eventData.outcome,applied.currentNode.eventData.outcome);

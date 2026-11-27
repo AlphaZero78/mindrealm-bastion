@@ -301,8 +301,8 @@ test('shops retain sold shelves at exhaustion and unknown nodes keep one map ico
   }
 });
 
-test('new pressure tiers leave opening resources, camp recovery and all service prices unchanged', () => {
-  assert.equal(pressureLevels.length, 11);
+test('current pressure tiers adjust starting resources and revision two retains its service prices', () => {
+  assert.equal(pressureLevels.length, 16);
   const baseline=service('workshop');baseline.units[0].hp=unitStats(baseline,baseline.units[0]).maxHp/2;
   const repair=repairCost(baseline,baseline.units[0]),upgrade=upgradeCost(baseline,baseline.units[0]);
   for (let level = 0; level <= 10; level++) {
@@ -310,7 +310,7 @@ test('new pressure tiers leave opening resources, camp recovery and all service 
     assert.equal(nodeAction(s, 'heal').ok, true); assert.equal(s.spirit, 31);
     assert.equal(servicePrice(s, 80), 80); assert.equal(servicePrice(s, 120), 120);
     baseline.pressureLevel=level;assert.equal(repairCost(baseline,baseline.units[0]),repair);assert.equal(upgradeCost(baseline,baseline.units[0]),upgrade);
-    const fresh = newRun('pressure-open', level); assert.deepEqual([fresh.spirit, fresh.focus, fresh.bandwidth, fresh.depth], [100, 99, 20, 1]);
+    const fresh = newRun('pressure-open', level); assert.deepEqual([fresh.spirit, fresh.focus, fresh.bandwidth, fresh.depth], [level>=2?92:100, 99, level>=9?18:20, 1]);
     assert.equal(fresh.difficultyRevision,CURRENT_DIFFICULTY_REVISION);
   }
   assert.equal(newRun('nan', NaN).pressureLevel, 0); assert.equal(newRun('infinite', Infinity).pressureLevel, 0);
@@ -431,11 +431,11 @@ test('v2 development notice is shown once and never deletes older or unrelated p
   assert.equal(memory.getItem('mindrealm.web.v1.run'), 'old-run-preserved'); assert.equal(memory.getItem('mindrealm.web.v1.profile'), 'old-profile-preserved'); assert.equal(memory.getItem('foreign-player.save'), 'preserved');
 });
 
-test('failed runs earn node and elite fragments once; successive victories unlock all ten pressures', () => {
+test('failed runs earn node and elite fragments once; successive victories unlock all fifteen pressures', () => {
   const store = createSaveStore(new MemoryStorage()), failed = service('battle', 'failed-meta'); failed.runId = 'failed-meta'; failed.stats.completedNodes = 4; failed.stats.elites = 2; failed.spirit = 0; finishBattle(failed, { won:false });
   let profile = settleProfile(store.loadProfile(), failed); assert.equal(profile.fragments, 18); assert.equal(profile.wins, 0); assert.equal(profile.unlockedPressure, 0); assert.deepEqual(settleProfile(profile, failed), profile);
-  for (let pressure = 0; pressure <= 10; pressure++) { const s = service('boss', `victory-${pressure}`, 2); s.runId = `pressure-${pressure}`; s.pressureLevel = pressure; finishBattle(s, { won:true }); profile = settleProfile(profile, s); assert.equal(profile.unlockedPressure, Math.min(10, pressure + 1)); }
-  assert.equal(profile.wins, 11); assert.equal(profile.runs, 12); assert.equal(store.saveProfile(profile).ok, true);
+  for (let pressure = 0; pressure <= 15; pressure++) { const s = service('boss', `victory-${pressure}`, 2); s.difficultyRevision=CURRENT_DIFFICULTY_REVISION;s.runId = `pressure-${pressure}`; s.pressureLevel = pressure; finishBattle(s, { won:true }); profile = settleProfile(profile, s); assert.equal(profile.unlockedPressure, Math.min(15, pressure + 1)); }
+  assert.equal(profile.wins, 16); assert.equal(profile.runs, 17); assert.equal(store.saveProfile(profile).ok, true);
 });
 
 test('post-battle effects target the largest actual loss and ignore expired enemy interference', () => {

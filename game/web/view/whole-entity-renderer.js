@@ -22,6 +22,41 @@ function yawOffset(definition) {
   return definition.forward === '+z' ? 0 : Math.PI;
 }
 
+// The foundation follows the placed footprint. Only the authored turntable
+// and its attached effects follow a combat target.
+const AIM_ASSEMBLIES = {
+  anchor_bulwark: /^bulwark_slew$/,
+  phase_blade: /^phase_slew$/,
+  boundary_riveter: /^riveter_carriage$/,
+  resonance_guard: /^guard_body$/,
+  pulse_array: /^pulse_turret$/,
+  focus_rail: /^(Yaw_cradle|Azimuth_ring)$/,
+  arc_mortar: /^(Yaw_cradle|Echo_projectile|Echo_spread_projectile_\d+|Reverberation_wave)$/,
+  drone_loom: /^loom_body$/,
+};
+
+function attachAimPivot(type, root) {
+  const pattern = AIM_ASSEMBLIES[type];
+  if (!pattern) return null;
+  const pieces = [];
+  root.traverse(node => { if (pattern.test(node.name)) pieces.push(node); });
+  if (!pieces.length) return null;
+  const pivot = new THREE.Group();
+  pivot.name = 'Placement_aim';
+  pieces[0].parent.add(pivot);
+  pivot.add(...pieces);
+  return pivot;
+}
+
+function energyGain(pose, reducedMotion) {
+  const progress = clamp(finite(pose.progress));
+  if (pose.action === 'cast' && pose.stage === 'windup') return reducedMotion ? 1.45 : 1.25 + 1.4 * progress;
+  if (pose.action === 'cast' || pose.action === 'release' || pose.action === 'attack') {
+    return reducedMotion ? 1.4 : 1 + 1.8 * (1 - progress) ** 2;
+  }
+  return 1;
+}
+
 export class WholeEntityRenderer {
   constructor({ onError = () => {}, canvas = document.createElement('canvas'), preload = 'all' } = {}) {
     this.canvas = canvas;
@@ -261,6 +296,11 @@ export class WholeEntityRenderer {
   begin(camera, terrain, width, height) {
     if (!this.ready) return;
     this.view = camera;
+    // Keep close-ups detailed. As the battlefield fills, reserve full meshes
+    // for subjects large enough on screen for the extra detail to be legible.
+    const crowd = clamp((this.frames.length - 40) / 120);
+    this.detailPixels = 54 + crowd * 96;
+    this.partPixels = 0.06 + crowd * 0.68;
     this.iconMode = false;
     this.frameSerial++;
     this.frames = [];
@@ -325,10 +365,14 @@ export class WholeEntityRenderer {
       root,
       alignment,
       model,
+      aimPivot: attachAimPivot(type, model.root),
       meshes,
       farNodes,
       legacyScene,
-      animation: createEntityMixer(model.root, asset.animations, { stride: definition.stride || 1.5 }),
+      animation: createEntityMixer(model.root, asset.animations, {
+        stride: definition.stride || 1.5,
+        grounded: !['air', 'hover'].includes(definition.locomotion),
+      }),
       meshCount: model.meshCount,
       style: null,
       styleSignature: '',
@@ -355,14 +399,15 @@ export class WholeEntityRenderer {
     const alpha = clamp(finite(opacity, 1)) * (ghost ? 0.44 : 1) * (1 - spawn * 0.65);
     const transparent = ghost || dying || alpha < 0.999;
     instance.style = { alpha, brightness: shade * (1 + hit * 0.75), transparent };
-    const signature = `${alpha}:${shade}:${hit}:${ghost}:${dying}`;
+    const signature = `${alpha}:${shade}:${hit}:${ghost}:${dying}:${instance.legacyScene ? instance.powerGain : 1}`;
     if (signature === instance.styleSignature) return instance.style;
     instance.styleSignature = signature;
     const brightness = instance.style.brightness;
     for (const base of instance.model.materials) {
       const material = base.material;
-      if (base.color && material.color) material.color.copy(base.color).multiplyScalar(brightness);
-      if (base.emissive && material.emissive) material.emissive.copy(base.emissive).multiplyScalar(brightness);
+      const gain = brightness * (instance.legacyScene && base.powerSurface ? instance.powerGain : 1);
+      if (base.color && material.color) material.color.copy(base.color).multiplyScalar(gain);
+      if (base.emissive && material.emissive) material.emissive.copy(base.emissive).multiplyScalar(gain);
       if ('emissiveIntensity' in material) material.emissiveIntensity = base.emissiveIntensity;
       material.opacity = base.opacity * alpha;
       const nextTransparent = base.transparent || transparent;
@@ -384,27 +429,24 @@ export class WholeEntityRenderer {
   submitInstance(instance, level) {
     if (instance.legacyScene) return;
     const far = level === 1;
+    const threshold = this.iconMode ? 0.02 : this.partPixels;
+    const submission = { ...instance.style, shadow: !far, owner: instance.root.uuid, part: '' };
     for (const node of far ? instance.farNodes : instance.meshes) {
       if (!node.visible) continue;
       const source = instance.model.sources.get(node);
       if (!source) throw new Error(`实例缺少几何来源：${instance.type}/${node.name}`);
       const renderSource = far ? source.far : source;
       const elements = node.matrixWorld.elements;
-      const scale = Math.max(
-        Math.hypot(elements[0], elements[1], elements[2]),
-        Math.hypot(elements[4], elements[5], elements[6]),
-        Math.hypot(elements[8], elements[9], elements[10]),
+      const scaleSq = Math.max(
+        elements[0] ** 2 + elements[1] ** 2 + elements[2] ** 2,
+        elements[4] ** 2 + elements[5] ** 2 + elements[6] ** 2,
+        elements[8] ** 2 + elements[9] ** 2 + elements[10] ** 2,
       );
-      if (!Number.isFinite(scale) || scale <= 0) continue;
-      const pixelRadius = renderSource.radius * scale * this.view.scale;
-      const threshold = this.iconMode ? 0.02 : 0.06;
-      if (pixelRadius < threshold) continue;
-      this.batchPool.add(renderSource, node.matrixWorld, {
-        ...instance.style,
-        shadow: !far,
-        owner: instance.root.uuid,
-        part: node.uuid,
-      });
+      const projectedRadius = renderSource.radius * this.view.scale;
+      if (!Number.isFinite(scaleSq) || projectedRadius ** 2 * scaleSq < threshold ** 2) continue;
+      submission.brightness = instance.style.brightness * (source.powerSurface ? instance.powerGain : 1);
+      submission.part = node.uuid;
+      this.batchPool.add(renderSource, node.matrixWorld, submission);
     }
   }
 
@@ -448,27 +490,41 @@ export class WholeEntityRenderer {
     if (!enemy && !this.iconMode) size = Math.min(size, Math.max(...fp) * 1.18 / Math.max(bounds[0], bounds[2], 0.000001));
     size *= 1 - spawn * 0.15;
     const apparent = Math.max(...bounds) * size * this.view.scale;
-    const level = this.iconMode || apparent >= 54 ? 0 : 1;
+    const level = this.iconMode || apparent >= this.detailPixels ? 0 : 1;
 
     let facing = finite(pose.facing);
+    let bank = 0;
     const turn = this.turns.get(key);
     const rewound = turn && clock < turn.clock;
     if (turn && !rewound && !ghost && !this.iconMode && !reducedMotion) {
       const delta = ((facing - turn.angle + Math.PI) % TAU + TAU) % TAU - Math.PI;
-      const step = clamp((clock - turn.clock) / 1000, 0, 0.1) * 18;
+      const dt = clamp((clock - turn.clock) / 1000, 0, 0.1);
+      const step = dt * 18;
       facing = turn.angle + clamp(delta, -step, step);
+      if (enemy && pose.air && pose.moving && pose.action !== 'death') {
+        // Ease into and out of turns on simulation time so pausing freezes the bank.
+        const target = dt ? clamp((facing - turn.angle) / dt * 0.045, -0.26, 0.26) : turn.bank;
+        bank = turn.bank + (target - turn.bank) * (1 - Math.exp(-dt * 10));
+      }
     }
-    this.turns.set(key, { angle: facing, clock });
+    this.turns.set(key, { angle: facing, clock, bank });
     this.present.add(key);
 
-    const sample = instance.animation.sample({ ...pose, clock }, { reducedMotion });
     const falling = pose.action === 'death' ? clamp(finite(pose.progress)) : 0;
+    const baseFacing = finite(pose.baseFacing, facing);
+    if (instance.aimPivot) instance.aimPivot.rotation.y = facing - baseFacing;
+    const shutdownProgress = pose.action === 'death' && Number.isFinite(pose.deathStartClock)
+      ? reducedMotion ? 1 : Math.min(1, falling / 0.74)
+      : pose.shutdownProgress;
+    const sample = instance.animation.sample({ ...pose, clock, shutdownProgress }, { reducedMotion });
     const flightDrop = enemy && pose.air && pose.action === 'death'
       ? 1.3 * 0.95 * Math.min(1, ((reducedMotion ? 1 : falling) / 0.74) ** 2)
       : 0;
     instance.root.position.set(g.x, g.h * 0.95 + 0.025 - flightDrop, g.z);
-    instance.root.rotation.set(0, facing + yawOffset(definition), 0);
+    const alignmentYaw = yawOffset(definition);
+    instance.root.rotation.set(0, baseFacing + alignmentYaw, -Math.cos(alignmentYaw) * bank);
     instance.root.scale.setScalar(size);
+    instance.powerGain = energyGain(pose, reducedMotion);
     this.applyStyle(instance, pose, { opacity, ghost, wreck, spawn });
     instance.root.updateMatrixWorld(true);
     this.submitInstance(instance, level);
@@ -477,7 +533,7 @@ export class WholeEntityRenderer {
     if (!ghost) {
       this.shadowParts.push([
         key, variant, g.x, g.z, g.h, size, facing, sample.clip, sample.time,
-        falling, flightDrop, instance.styleSignature, level,
+        baseFacing, bank, falling, flightDrop, instance.styleSignature, level,
       ].join(':'));
     }
     this.frames.push({

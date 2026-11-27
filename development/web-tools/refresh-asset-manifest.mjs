@@ -8,6 +8,7 @@ import { ENTITY_ART } from '../../game/web/view/entity-art.js';
 import { MODEL_PORTRAITS } from '../../game/web/view/model-portraits.js';
 import { NEXUS_ART } from '../../game/web/view/nexus-art.js';
 import { PV_ASSETS } from '../../game/web/pv-player.js';
+import { BOULDER_MODEL,ROCK_MAPS } from '../../game/web/view/relief-surface.js';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const manifestPath = 'development/assets/ASSET_MANIFEST.sha256';
@@ -49,7 +50,9 @@ async function walk(root, folder) {
 
 /** Actual browser loads: catalog-backed sprites, the audio registry and CSS URLs. */
 export async function runtimeAssetPaths(root = projectRoot) {
-  const css = await readFile(inside(root, 'game/web/style.css'), 'utf8');
+  const web=inside(root,'game/web');
+  const styles=(await readdir(web)).filter(name=>name.endsWith('.css'));
+  const css=(await Promise.all(styles.map(name=>readFile(resolve(web,name),'utf8')))).join('\n');
   const models=JSON.parse(await readFile(inside(root,'game/assets/game/models/models.json'),'utf8'));
   if(models.format!==2||!models.entities||Array.isArray(models.entities))throw Error('Whole entity assets require the format 2 model manifest');
   const modelAssets=[];
@@ -67,6 +70,7 @@ export async function runtimeAssetPaths(root = projectRoot) {
     ...Object.values(ENTITY_ART).filter(art => art.deathPath).map(art => art.deathPath.slice(1)),
     ...Object.values(AUDIO_FILES).map(path => path.replace(/^\//, '')),
     ...Object.values(PV_ASSETS).map(path => path.slice(1)),
+    ...[BOULDER_MODEL,...Object.values(ROCK_MAPS)].map(path=>path.slice(1)),
     ...cssAssets,
     ...Object.values(messengers).map(m=>`assets/third_party/game-icons/${m.art}.svg`),
     ...Object.keys(events).map(id=>`assets/game/events/${id}.png`),

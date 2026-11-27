@@ -49,8 +49,8 @@ async page=>{
   await click('[data-action="build"]');
   await art('.modal-body [data-sticker-key^="relics:"]','relics',3);await art('.modal-body [data-sticker-key^="talents:"]','talents',2);
   await click('[data-modal="close"]');await click('[data-action="menu"]');await page.setViewportSize({width:960,height:540});
-  const menu=await page.locator('.menu-actions .btn,.menu-links .btn').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{label:node.textContent.trim(),visible:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};}));
-  check(menu.every(item=>item.visible),'all menu actions including tutorial fit the small window');await capture('menu-960');
+  const menu=await page.locator('.expedition-home button').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{label:node.textContent.trim(),visible:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth};}));
+  check(menu.length>=7&&menu.every(item=>item.visible),'all menu actions including tutorial fit the small window');await capture('menu-960');
   await page.evaluate(()=>{window.__mindrealm.getSettings().reducedMotion=false;window.__mindrealm.render();});
   check(errors.length===0,'refreshed screens have no page errors');
   return{status:'VISUAL_REFRESH_BROWSER_OK',checks,surfaces,menu,errors};

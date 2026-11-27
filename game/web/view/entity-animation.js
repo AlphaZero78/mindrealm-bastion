@@ -16,7 +16,7 @@ function loopingTime(duration, cycles) {
 }
 
 export function resolveEntityAnimation(pose, animations, { reducedMotion = false, stride = 1.5 } = {}) {
-  const clips = clipMap(animations);
+  const clips = animations instanceof Map ? animations : clipMap(animations);
   const action = pose?.action || 'idle';
   const progress = clamp01(finite(pose?.progress));
   const clock = Math.max(0, finite(pose?.clock)) / 1000;

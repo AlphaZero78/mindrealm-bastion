@@ -57,14 +57,27 @@ test('hidden views and modals release camera/canvas input; buttons retain rotate
   }finally{field.destroy();dom.restore();}
 });
 test('live state contract renders airborne string IDs and six bosses, caches paths across camera movement, refreshes broken terrain',()=>{
-  const dom=mockDOM(),canvas=new Surface(),field=new Battlefield(canvas);try{
+  const dom=mockDOM(),canvas=new Surface(),hoverUpdates=[];
+  const field=new Battlefield(canvas,{onEnemyHover:enemy=>hoverUpdates.push([enemy?.phase??0,!!enemy?.pressureMarked])});try{
     const state=newRun('view-contract');state.phase='prep';field.setState(state);const encounter=makeEncounter(state);field.setEncounter(encounter);field.render(100);
     assert.equal(field.tiles.length,41*41);assert.equal(Rules.entriesOf(state).filter(e=>field.entryStatus(e).active).length,1);const paths=field.paths;
     field.rotate(.1);field.render(116);assert.equal(field.paths,paths,'camera rotation must not recalculate navigation');
     state.terrain.cells[10*41+10].h=0;state.terrain.revision++;field.render(132);assert.notEqual(field.paths,paths);assert.equal(field.tiles.find(t=>t.x===10&&t.z===10).h,0);
     state.phase='battle';state.battle={time:1,entries:Rules.entriesOf(state),enemies:Object.values(enemies).filter(e=>e.air||e.kind==='boss').map((e,i)=>({...e,id:`e${i+1}`,type:e.id,x:8+i,z:18,maxHp:e.hp,warningUntil:2,pressureMarked:true}))};field.hover={x:8,z:18};field.render(148);
     assert.equal(Rules.entriesOf(state).filter(e=>field.entryStatus(e).active).length,3);const draws=canvas.ctx.calls.filter(c=>c.method==='drawImage');assert.ok(draws.length>6,'actual sprite atlas frames were drawn');assert.ok([...canvas.ctx.calls,...(field.entityLayer?.ctx.calls||[])].some(c=>c.method==='fillText'&&String(c.args[0]).includes('能力蓄力')));
-    assert.ok([...canvas.ctx.calls,...(field.entityLayer?.ctx.calls||[])].some(c=>c.method==='fillText'&&String(c.args[0]).includes('高压力目标')));field.setInteractive(true);field.keys.add('e');field.render(180);assert.equal(field.fastTerrain,true);field.keys.clear();field.render(212);assert.equal(field.fastTerrain,false,'decorative grid must return after camera movement stops');
+    field.setInteractive(true);
+    const front=field.entityBoxes.findLast(box=>box.enemy);
+    field.pointer={x:(front.left+front.right)/2,y:(front.top+front.bottom)/2};
+    field.updateHoveredEnemy();
+    assert.equal(field.hoveredEnemy,front.enemy,'pressure target is available to the fixed HUD');
+    const updates=hoverUpdates.length;
+    field.updateHoveredEnemy();assert.equal(hoverUpdates.length,updates);
+    front.enemy.phase=2;field.updateHoveredEnemy();
+    front.enemy.pressureMarked=false;field.updateHoveredEnemy();
+    assert.deepEqual(hoverUpdates.slice(updates),[[2,true],[2,false]],'the fixed portrait and pressure label follow the same target');
+    assert.ok(![...canvas.ctx.calls,...(field.entityLayer?.ctx.calls||[])].some(c=>c.method==='fillText'&&String(c.args[0]).includes('高压力目标')));
+    field.pointer=null;field.updateHoveredEnemy();assert.equal(field.hoveredEnemy,null);
+    field.keys.add('e');field.render(180);assert.equal(field.fastTerrain,true);field.keys.clear();field.render(212);assert.equal(field.fastTerrain,false,'decorative grid must return after camera movement stops');
   }finally{field.destroy();dom.restore();}
 });
 test('all 49 entities have transparent eight-direction models and complete authored pose and variant sheets',async()=>{

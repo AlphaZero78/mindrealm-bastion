@@ -5,6 +5,8 @@ async page=>{
   const q=__mindrealm,R=await import('/web/core/state.js'),Rules=await import('/web/core/rules.js'),s=R.newRun('ground-overlays');R.chooseNexus(s,s.nexus[0].options[0]);R.enterNode(s,s.nextNodes[0]);s.units=[];s.nexus.forEach(n=>{n.choice=null;n.skipped=true;});s.relics=[];s.focus=99;
   for(const c of s.terrain.cells){c.h=0;c.ramp=-1;}const paint=(a,b,c,d,h)=>{for(let z=b;z<=d;z++)for(let x=a;x<=c;x++)s.terrain.cells[z*s.terrain.size+x].h=h;};
   paint(15,10,25,19,1);paint(16,11,24,18,2);paint(17,14,23,16,3);
+  // A two-level cut has a cliff face. The one-level contours above form traversable slopes.
+  paint(27,18,30,20,3);
   const rail=R.addUnit(s,'focus_rail');if(!Rules.deploy(s,rail.uid,18,11).ok)throw Error('Rail fixture failed');
   const medic=R.addUnit(s,'memory_mechanic');if(!Rules.deploy(s,medic.uid,27,15).ok)throw Error('Support fixture failed');R.addUnit(s,'anchor_bulwark');
   s.terrain.revision++;q.getSettings().tutorial=false;q.getSettings().reducedMotion=true;q.loadState(s);q.transitions.finish();

@@ -217,7 +217,7 @@ async function renderPortraits(renderer, job) {
       const variant = variants[variantIndex];
       STATUS.textContent = `${job.id}: portrait ${variant}, pass ${pass + 1}`;
       const source = renderPose(renderer, job, variant, camera, cell, {
-        action: 'idle', progress: 0, facing: CAMERA_YAW,
+        action: 'idle', progress: 0, facing: job.kind === 'enemies' ? 0 : CAMERA_YAW,
       }, { icon: true, span: camera.span, key: `icon:${variant}` });
       const info = readRenderedCell(source, scratch, cell);
       clipped ||= info.touches;

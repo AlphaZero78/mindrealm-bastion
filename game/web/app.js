@@ -3,6 +3,8 @@ import * as Rules from './core/rules.js';
 import {makeEncounter,startBattle,stepBattle,itemPreview,useItem} from './core/battle.js';
 import {items,inventoryStatus,discardUnits,discardItem} from './core/inventory.js';
 import {inventoryBody,itemArt} from './inventory-view.js';
+import {eventEffectRows,revealEvent} from './event-view.js';
+import {playActEntry} from './act-transition-view.js';
 import {unitEffectText} from './core/unit-details.js';
 import * as Catalog from './core/content.js';
 import * as Saves from './core/save.js';
@@ -16,8 +18,9 @@ import {createRunSeed} from './run-seed.js';
 import * as Tutorial from './core/tutorial.js';
 import {renderTutorialGuide,updateTutorialTargets} from './tutorial-view.js';
 import {MetalFlowBackground} from './view/metal-flow.js';
-import {PVPlayer} from './pv-player.js';
+import {PVPlayer,PV_ASSETS} from './pv-player.js';
 import * as Screens from './screens.js';
+import {bindEntranceMarkers,enemyBrief} from './encounter-view.js';
 import {icon,contentIcon,escapeHTML as e,labels,n,sprite,historyLabel,ROUTE_LAYER_GAP} from './ui.js';
 
 const app=document.querySelector('#app'),canvas=document.querySelector('#battlefield'),modalRoot=document.querySelector('#modal-root'),toastNode=document.querySelector('#toast'),tutorialRoot=document.querySelector('#tutorial-root');
@@ -31,11 +34,12 @@ let tutorialSession=null,tutorialReturn=null;
 const metalFlow=new MetalFlowBackground(document.querySelector('#metal-background'),{reducedMotion:settings.reducedMotion});
 let dialogCallbacks=new Map(),dialogFocus=null,pendingDialogFocus=null,eventConfirmation=null,toastTimer,lastTime=0,accumulator=0,lastHud=0;
 const navigation=[];
-const ctx={selectedUid:null,deployUid:null,warehouseTab:'stored',toolTab:'units',terrainTool:null,terrainArea:null,terrainCommands:[],terrainBatch:null,deployRotation:0,footerCollapsed:false,brush:'box',direction:0,hover:null,preview:null,speed:1,paused:false,threatOpen:true,tutorial:settings.tutorial,codexTab:'towers'};
+const ctx={selectedUid:null,deployUid:null,warehouseTab:'stored',toolTab:'units',terrainTool:null,terrainArea:null,terrainCommands:[],terrainBatch:null,deployRotation:0,footerCollapsed:false,brush:'box',direction:0,hover:null,preview:null,speed:1,paused:false,tutorial:settings.tutorial,codexTab:'towers'};
 const audio=new AudioDirector({onError:message=>toast(message,true)});
-const pvPlayer=new PVPlayer({volume:()=>settings.master,onOpenChange:active=>{audio.setMediaFocus(active);metalFlow.setReducedMotion(active||settings.reducedMotion);}});
-const field=new Battlefield(canvas,{onCell:cell=>cellClick(cell),onHover:cell=>hoverCell(cell),onAreaPreview:area=>previewTerrainArea(area),onArea:area=>commitTerrainArea(area),onCancel:()=>cancelSelection(),onError:message=>toast(message,true)});
-let renderedScene=null;
+const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+const pvPlayer=new PVPlayer({volume:()=>settings.master,onOpenChange:active=>{audio.setMediaFocus(active);syncSceneMotion();}});
+const field=new Battlefield(canvas,{onCell:cell=>cellClick(cell),onHover:cell=>hoverCell(cell),onEnemyHover:()=>updatePlacementStatus(),onAreaPreview:area=>previewTerrainArea(area),onArea:area=>commitTerrainArea(area),onCancel:()=>cancelSelection(),onError:message=>toast(message,true)});
+let renderedScene=null,routeReader=null,entranceIntel=null,finishReading=null,finishActEntry=null,enteringAct=false;
 const transitions=new ScreenTransitions({app,canvas,modalRoot,onActiveChange:()=>updateInteraction()});
 const dialogs=new DialogTransitions({root:modalRoot,reducedMotion:()=>settings.reducedMotion,onActiveChange:()=>updateInteraction()});
 audio.setVolumes({master:settings.master,music:settings.music,sfx:settings.effects,ui:settings.ui});
@@ -49,7 +53,11 @@ function save(){if(!state||tutorialSession)return true;const result=store.save(s
 function persistSettings(){if(tutorialSession)return true;const result=store.saveSettings(settings);if(!result.ok)toast(result.reason,true);return result.ok;}
 function settle(){if(!tutorialSession&&state&&['won','lost'].includes(state.phase)){profile=Saves.settleProfile(profile,state);const result=store.saveProfile(profile);if(!result.ok)toast(result.reason,true);}}
 function sync(message){settle();save();render();if(message)toast(message);}
-function complete(result,message,sound='confirm'){if(!result?.ok){toast(result?.reason||'操作未完成',true);audio.play('error');return false;}if(sound)audio.play(sound);ctx.preview=null;sync(message||result.reason);return true;}
+function complete(result,message,sound='confirm'){if(!result?.ok){toast(result?.reason||'操作未完成',true);audio.play('error');return false;}if(sound)audio.play(sound);ctx.preview=null;sync(message??result.reason);return true;}
+function completeActEntry(result){
+ enteringAct=!!result.ok&&state.phase==='map';
+ return complete(result,enteringAct?'':undefined);
+}
 function visibleBattle(){return screen==='run'&&state&&['prep','battle'].includes(state.phase);}
 function currentEncounter(){return state?.phase==='battle'?state.battle:tutorialSession?Tutorial.tutorialEncounter(state):makeEncounter(state,state.currentNode);}
 function tutorialPermit(action,payload={}){
@@ -94,25 +102,63 @@ function leaveTutorial(){
  audio.setVolumes({master:settings.master,music:settings.music,sfx:settings.effects,ui:settings.ui});
  tutorialRoot.innerHTML='';render();app.querySelector('[data-action="tutorial"]')?.focus({preventScroll:true});
 }
-function interactionLocked(){return transitions.active||dialogs.active;}
-function updateInteraction(){const locked=interactionLocked();app.inert=locked;modalRoot.inert=transitions.active;field.setInteractive(!!visibleBattle()&&!modalRoot.children.length&&!locked);if(!locked&&pendingDialogFocus){const target=pendingDialogFocus;pendingDialogFocus=null;if(target.isConnected)target.focus?.({preventScroll:true});}}
+function interactionLocked(){return transitions.active||dialogs.active||!!finishActEntry;}
+function syncSceneMotion(){
+ const reduced=!!settings.reducedMotion||motionPreference.matches;
+ if(reduced)finishActEntry?.();
+ app.classList.toggle('reduce-motion',reduced);document.body.classList.toggle('reduce-motion',reduced);
+ if(reduced||document.hidden)finishReading?.(true);
+ const film=app.querySelector('[data-menu-film]');
+ metalFlow.setReducedMotion(reduced||pvPlayer.isOpen||!!film||!!app.querySelector('.event-stage,.map-screen,.node-nexus'));
+ if(!film)return;
+ if(reduced||document.hidden||pvPlayer.isOpen||modalRoot.children.length){film.pause();film.classList.remove('is-playing');return;}
+ if(!film.hasAttribute('src'))film.src=PV_ASSETS.menuLoop;
+ if(film.paused)film.play().then(()=>{if(film.isConnected&&!film.paused)film.classList.add('is-playing');}).catch(()=>{});
+}
+motionPreference.addEventListener('change',syncSceneMotion);
+function updateInteraction(){const locked=interactionLocked();app.inert=locked||modalRoot.children.length>0;modalRoot.inert=transitions.active||!!finishActEntry;field.setInteractive(!!visibleBattle()&&!modalRoot.children.length&&!locked);if(!locked&&pendingDialogFocus){const target=pendingDialogFocus;pendingDialogFocus=null;if(target.isConnected)target.focus?.({preventScroll:true});}if(screen==='menu')syncSceneMotion();}
 function sceneIdentity(){
  if(screen!=='run')return screen==='codex'?`${screen}:${ctx.codexTab}`:screen;
- const reward=state?.rewardQueue?.[0];
- return JSON.stringify([screen,state?.seed,state?.phase,state?.act,state?.currentNode?.id,state?.stats.completedNodes,state?.phase==='reward'?[state.rewardQueue.length,reward?.kind,reward?.options]:null]);
+ const reward=state?.rewardQueue?.[0],event=state?.phase==='node'?state.currentNode?.eventData:null;
+ return JSON.stringify([screen,state?.seed,state?.phase,state?.act,state?.currentNode?.id,state?.stats.completedNodes,state?.phase==='reward'?[state.rewardQueue.length,reward?.kind,reward?.options]:null,event?[event.id,event.outcome?.index??null]:null]);
 }
 function deploymentUnit(){const u=state?.units.find(u=>u.uid===ctx.deployUid);return u?{...u,rotation:ctx.deployRotation}:null;}
 function displayState(){return ctx.terrainBatch?.trial||state;}
 function activeSelection(){return {unit:deploymentUnit(),selectedUid:ctx.selectedUid,terrainTool:ctx.terrainTool,brush:ctx.brush,direction:ctx.direction,preview:ctx.preview,previewOrigin:modalRoot.children.length?ctx.hover:null,reducedMotion:settings.reducedMotion};}
+function updatePlayback(action,speed){
+ if(action==='pause'){
+  ctx.paused=!ctx.paused;
+  const button=app.querySelector('[data-action="pause"]');
+  if(button)button.innerHTML=`${icon(ctx.paused?'play':'pause')} ${ctx.paused?'继续战斗':'暂停战斗'}`;
+ }else{
+  ctx.speed=speed;
+  for(const button of app.querySelectorAll('[data-action="speed"]')){
+   const active=Number(button.dataset.speed)===speed;
+   button.classList.toggle('active',active);
+   button.setAttribute('aria-pressed',String(active));
+  }
+ }
+ updateHud();
+ if(tutorialSession){
+  if(progressTutorial(action))render();
+  else showTutorialGuide();
+ }
+}
 function render(){
  eventConfirmation=null;
+ finishActEntry?.(false);
+ const showChapter=enteringAct&&screen==='run'&&state?.phase==='map';
+ enteringAct=false;
+ finishReading?.(true);finishReading=null;
  if(tutorialSession&&screen==='run')progressTutorial();
  ctx.tutorial=settings.tutorial&&!tutorialSession;
  if(screen==='run'&&!state)screen='menu';
+ const encounter=visibleBattle()?currentEncounter():null;
  const nextScene=sceneIdentity(),changing=renderedScene!==null&&nextScene!==renderedScene;
  dialogs.finish();
- const ticket=changing?transitions.capture({reducedMotion:settings.reducedMotion}):null;
- if(!changing)transitions.finish('refresh');
+ const ticket=changing&&!showChapter?transitions.capture({reducedMotion:settings.reducedMotion}):null;
+ app.querySelector('[data-menu-film]')?.pause();
+ if(!changing)transitions.finish('refresh');else{clearTimeout(toastTimer);toastNode.className='';}
  renderedScene=nextScene;
  if(screen==='menu')app.innerHTML=Screens.menu(store.has(),{...profile,maxPressure:profile.unlockedPressure});
  else if(screen==='codex')app.innerHTML=Screens.codexScreen(profile,ctx.codexTab);
@@ -121,7 +167,7 @@ function render(){
  else if(screen==='credits')app.innerHTML=Screens.creditsScreen();
  else if(screen==='run'){
   if(state.phase==='map')app.innerHTML=Screens.mapScreen(state,ctx.mapHover,!!tutorialSession);
-  else if(['prep','battle'].includes(state.phase))app.innerHTML=Screens.battleScreen(state,{...ctx,encounter:currentEncounter(),guidedTutorial:!!tutorialSession});
+  else if(['prep','battle'].includes(state.phase))app.innerHTML=Screens.battleScreen(state,{...ctx,encounter,guidedTutorial:!!tutorialSession});
   else if(state.phase==='reward')app.innerHTML=Screens.rewardScreen(state,!!tutorialSession);
   else if(state.phase==='node')app.innerHTML=Screens.nodeScreen(state);
   else if(state.phase==='nexus')app.innerHTML=Screens.nexusScreen(state);
@@ -132,16 +178,27 @@ function render(){
  const battle=visibleBattle();
  document.body.dataset.screen=battle?'battle':screen;
  field.setState(battle?displayState():demo);
- field.setEncounter?.(battle?currentEncounter():null);
+ field.setEncounter?.(encounter);
+ entranceIntel=bindEntranceMarkers(app.querySelector('.gate-markers'),field,changing?null:entranceIntel?.openId);
+ field.hasEntranceMarkers=!!entranceIntel;
  field.setSelection(battle?activeSelection():{});
  updateInteraction();
  audio.setScene(screen==='run'?state.phase:screen);audio.update({danger:state?.battle?.danger||0,boss:state?.currentNode?.type==='boss',paused:state?.phase==='battle'&&(ctx.paused||screen!=='run')});
  applyScale();
- if(state?.phase==='map'&&screen==='run'){bindRouteMap();const sc=document.querySelector('#map-scroll'),node=Run.availableNodes(state)[0];if(sc)sc.scrollTop=Math.max(0,sc.scrollHeight-160-(node?.floor||0)*ROUTE_LAYER_GAP-sc.clientHeight*.6);}
+ routeReader=state?.phase==='map'&&screen==='run'?bindRouteMap(changing?null:routeReader?.selectedId):null;
+ if(routeReader){const sc=document.querySelector('#map-scroll'),node=Run.availableNodes(state)[0];if(sc)sc.scrollTop=Math.max(0,sc.scrollHeight-160-(node?.floor||0)*ROUTE_LAYER_GAP-sc.clientHeight*.6);}
  updateHud();updatePlacementStatus();
- field.render(performance.now());
+ field.render(performance.now());entranceIntel?.position();
  transitions.commit(ticket);
- metalFlow.setMode(battle?'battle':screen==='run'?state.phase:screen);metalFlow.setReducedMotion(settings.reducedMotion);
+ metalFlow.setMode(battle?'battle':screen==='run'?state.phase:screen);syncSceneMotion();
+ if(showChapter&&!app.classList.contains('reduce-motion')&&!document.hidden){
+  finishActEntry=playActEntry(state,app.querySelector('.map-screen'),()=>{finishActEntry=null;updateInteraction();});
+  updateInteraction();
+ }
+ const stage=app.querySelector('.event-stage');
+ if(stage&&changing&&!app.classList.contains('reduce-motion')&&!document.hidden){
+  stage.classList.add('play-entrance');finishReading=revealEvent(stage);
+ }
  showTutorialGuide();
 }
 function applyScale(){
@@ -152,23 +209,13 @@ function applyScale(){
  // Commit the viewport before accepting pointer input; a deferred resize could
  // reinterpret a drag against the preceding menu or window dimensions.
  if(visibleBattle()){const area=document.querySelector('#battle-viewport').getBoundingClientRect();modalRoot.style.setProperty('--preview-width',`${area.left/scale-12}px`);const sidebar=document.querySelector('.battle-sidebar').getBoundingClientRect();document.documentElement.style.setProperty('--battle-toast-top',`${sidebar.top+8}px`);document.documentElement.style.setProperty('--battle-toast-width',`${sidebar.width-16}px`);Object.assign(canvas.style,{left:`${area.left}px`,top:`${area.top}px`,width:`${area.width}px`,height:`${area.height}px`,right:'auto',bottom:'auto'});}else Object.assign(canvas.style,{left:'0',top:'0',width:'100%',height:'100%',right:'auto',bottom:'auto'});
- fitNodeSheet();fitEventPanels();
+ fitNodeSheet();
  if(screen==='run'&&state?.phase==='map'){
   const sc=app.querySelector('#map-scroll'),next=sc?.querySelector('.map-node.available');
   if(next){const view=sc.getBoundingClientRect(),node=next.getBoundingClientRect();if(node.top<view.top+20||node.bottom>view.bottom-20)sc.scrollTop=next.offsetTop-sc.clientHeight*.55;}
  }
  field.setResolution(settings.resolution);field.resize();updateResolutionInfo();
  if(tutorialSession&&screen==='run')updateTutorialTargets(tutorialRoot,tutorialSession,state,ctx,field,performance.now(),true);
-}
-function fitEventPanels(){
- for(const panel of app.querySelectorAll('.event-story,.event-options')){
-  panel.style.minHeight='0px';
-  const limit=panel.parentElement.getBoundingClientRect().height,width=panel.parentElement.clientWidth;
-  const fits=scale=>{panel.style.zoom=scale;panel.style.width=`${width/scale}px`;return panel.getBoundingClientRect().height<=limit+.5;};
-  if(!fits(1)){let low=.4,high=1;for(let i=0;i<12;i++){const mid=(low+high)/2;if(fits(mid))low=mid;else high=mid;}fits(low);}
-  // Keep the reserved confirmation line in the panel height during its reveal.
-  if(panel.classList.contains('event-options'))panel.style.minHeight=getComputedStyle(panel).height;
- }
 }
 function fitNodeSheet(){
  const frame=app.querySelector('.node-fit'),sheet=frame?.querySelector('.node-sheet');if(!sheet)return;
@@ -189,11 +236,39 @@ function fitNodeSheet(){
 function updateResolutionInfo(){const output=document.querySelector('#resolution-status');if(output)output.textContent=`当前画面 ${canvas.width} × ${canvas.height} · 界面文字保持清晰`;}
 function closeDialog(){pendingDialogFocus=dialogFocus;dialogFocus=null;if(transitions.active){dialogs.finish();modalRoot.replaceChildren();}else dialogs.close();dialogCallbacks.clear();field.setSelection(visibleBattle()?activeSelection():{});updateInteraction();}
 function modal(title,body,buttons=[{text:'关闭'}],wide=false){
- pendingDialogFocus=null;dialogFocus=document.activeElement;dialogCallbacks.clear();
+ pendingDialogFocus=null;
+ if(!modalRoot.contains(document.activeElement))dialogFocus=document.activeElement;
+ dialogCallbacks.clear();
  const footer=buttons.map((b,i)=>{const id=`dialog-${i}`;if(b.run)dialogCallbacks.set(id,b.run);return `<button class="btn ${b.primary?'primary':''} ${b.danger?'danger':''}" data-modal="${id}" ${b.disabled?'disabled':''}>${b.text}</button>`;}).join('');
  modalRoot.innerHTML=`<div class="modal-backdrop ${visibleBattle()&&ctx.preview?'field-preview-modal':''}"><section class="modal panel ${wide?'wide-modal':''}" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="modal-head"><h2 id="dialog-title">${title}</h2><button class="icon-btn" data-modal="close" aria-label="取消并关闭">${icon('close')}</button></div><div class="modal-body">${body}</div><div class="modal-footer">${footer}</div></section></div>`;
- const pressureInput=modalRoot.querySelector('#pressure-input');if(pressureInput){const detail=document.createElement('div');detail.className='difficulty-preview-info';detail.tabIndex=0;detail.setAttribute('aria-label','难度效果说明，可滚动查看');detail.setAttribute('aria-live','polite');pressureInput.parentElement.after(detail);const explain=(level,preview=false)=>{detail.innerHTML=Screens.difficultyDetails(level,preview)||'<div class="cost-line"><strong>控制压力 0 · 标准难度</strong><br>敌人使用当前幕的基础属性与能力，适合熟悉地形、防线和构筑。</div>';detail.classList.toggle('is-standard',level===0);};const update=()=>explain(Number(pressureInput.value));pressureInput.addEventListener('change',update);for(const preview of modalRoot.querySelectorAll('[data-pressure-preview]')){const show=()=>explain(Number(preview.dataset.pressurePreview),true);preview.addEventListener('pointerenter',show);preview.addEventListener('focus',show);preview.addEventListener('pointerleave',()=>{if(document.activeElement!==preview)update();});preview.addEventListener('blur',update);}update();}
- field.setSelection(visibleBattle()?activeSelection():{});field.setInteractive?.(false);dialogs.open();const dialog=modalRoot.querySelector('.modal');requestAnimationFrame(()=>{if(!dialog?.isConnected)return;dialog.scrollTop=0;dialog.querySelector('input, select')?.focus({preventScroll:true});if(!dialog.contains(document.activeElement))dialog.querySelector('[data-modal="close"]')?.focus({preventScroll:true});});
+ const pressureInput=modalRoot.querySelector('#pressure-input');
+ if(pressureInput){
+  const detail=modalRoot.querySelector('.difficulty-preview-info'),steps=[...modalRoot.querySelectorAll('[data-pressure-preview]')];
+  const explain=level=>{
+   detail.innerHTML=Screens.pressurePreview(level,normalizeDifficulty(profile.unlockedPressure),Number(pressureInput.value));
+   detail.scrollTop=0;
+   for(const step of steps)step.classList.toggle('previewing',Number(step.dataset.pressurePreview)===level);
+  };
+  const update=(center=true)=>{
+   const selected=Number(pressureInput.value),rules=difficultyProfile(selected);
+   modalRoot.querySelector('[data-pressure-value]').textContent=pressureInput.value.padStart(2,'0');
+   modalRoot.querySelector('.setup-resources').textContent=`开局拥有 ${rules.startingSpirit} 精神稳定、99 专注和 ${rules.startingBandwidth} 带宽。`;
+   for(const step of steps){
+    const active=step.dataset.pressurePreview===pressureInput.value;
+    step.setAttribute('aria-pressed',String(active));
+    step.querySelector('.pressure-row-state').textContent=active?'已选':step.dataset.locked==='true'?'未解锁':'选择';
+   }
+   explain(selected);
+   if(center){const row=steps.find(step=>Number(step.dataset.pressurePreview)===selected),rail=row.parentElement;rail.scrollTop=row.offsetTop-(rail.clientHeight-row.offsetHeight)/2;}
+  };
+  pressureInput.addEventListener('change',update);update();
+  for(const step of steps){
+   const level=Number(step.dataset.pressurePreview);
+   for(const type of ['pointerenter','focus'])step.addEventListener(type,()=>explain(level));
+   step.addEventListener('click',()=>{if(pressureInput.options[level].disabled)explain(level);else{pressureInput.value=String(level);update(false);}});
+  }
+ }
+ field.setSelection(visibleBattle()?activeSelection():{});dialogs.open();updateInteraction();syncSceneMotion();const dialog=modalRoot.querySelector('.modal');requestAnimationFrame(()=>{if(!dialog?.isConnected)return;dialog.scrollTop=0;dialog.querySelector('input, select')?.focus({preventScroll:true});if(!dialog.contains(document.activeElement))dialog.querySelector('[data-modal="close"]')?.focus({preventScroll:true});});
 }
 function confirm(title,body,run,text='确认'){modal(title,body,[{text:'取消'},{text,primary:true,run}]);}
 function upgradeTarget(u){return `<div class="upgrade-target ${Rules.onField(u)?'is-deployed':''}">${sprite(u.type,'towers','small',u)}<div><span class="tag gold">当前选中 · ${Rules.onField(u)?'已部署':'仓库'}</span><h3>${Catalog.towers[u.type].name} T${u.tier}${u.branch||''}</h3><small>${u.uid}${Rules.onField(u)?` · 位置 ${u.x}, ${u.z}`:''} · 耐久 ${n(u.hp)}</small></div></div>`;}
@@ -203,17 +278,17 @@ function setEventConfirmation(payload=null){
  eventConfirmation=payload;
  for(const card of app.querySelectorAll('.event-choice')){
   const armed=payload?.index===Number(card.dataset.eventCard),button=card.querySelector('[data-action="event-choice"]'),hint=card.querySelector('.event-confirmation');
-  hint.getAnimations().forEach(animation=>animation.cancel());
+  if(!armed&&document.activeElement===hint)button.focus({preventScroll:true});
   card.classList.toggle('is-armed',armed);button.setAttribute('aria-expanded',String(armed));hint.hidden=!armed;
  }
- if(payload&&!settings.reducedMotion){const hint=app.querySelector('.event-choice.is-armed .event-confirmation');hint.animate([{clipPath:'inset(0 0 100% 0)',opacity:0},{clipPath:'inset(0)',opacity:1}],{duration:180,easing:'cubic-bezier(.2,.7,.3,1)'});}
+
 }
-function chooseEvent(index){
+function chooseEvent(index,confirmChoice=false){
  const payload=eventPayload(index),preview=Run.eventPreview(state,index,payload);
  if(!preview?.canChoose){setEventConfirmation();render();toast('当前条件不足，请查看选项中的实际得失。',true);return;}
  const selection={...payload,preview:preview.details.join('\n')};
- if(JSON.stringify(eventConfirmation)!==JSON.stringify(selection)){setEventConfirmation(selection);return;}
- setEventConfirmation();complete(Run.nodeAction(state,'event',payload));
+ if(!confirmChoice||JSON.stringify(eventConfirmation)!==JSON.stringify(selection)){setEventConfirmation(selection);return;}
+ setEventConfirmation();complete(Run.nodeAction(state,'event',payload),'');
 }
 function useItemDialog(uid){
  const entry=state.inventory?.items.find(item=>item.uid===uid),item=items[entry?.type];if(!item)return;
@@ -251,25 +326,39 @@ function inventoryAction(action,d){
 function clearInput(){ctx.terrainCommands=[];ctx.terrainBatch=null;ctx.terrainArea=null;ctx.deployRotation=0;ctx.deployUid=null;ctx.terrainTool=null;ctx.hover=null;ctx.preview=null;ctx.selectedUid=null;field.setSelection({});updatePlacementStatus();}
 function cancelSelection(){if(modalRoot.children.length){closeDialog();return;}const hadDraft=!!ctx.terrainBatch;clearTimeout(toastTimer);toastNode.className='';clearInput();if(visibleBattle()){if(hadDraft)render();else document.querySelector('#inspector').innerHTML='';}audio.play('cancel');}
 function startNew(){
- modal('开始新的远征',`<p>控制压力通过敌人强度和机制提升挑战；敌群数量、奖励、开局资源和服务费用不随等级改变。通关当前压力后解锁下一级。</p><p class="muted">相同种子、内容池与难度规则会产生相同的战场、路线和奖励。</p>${store.has()?'<div class="danger-line">确认后将替换当前浏览器中的单局进度。图鉴、碎片与已解锁内容会保留。</div>':''}<div class="field"><label for="seed-input">远征种子</label><div class="seed-entry"><input id="seed-input" maxlength="64" value="${createRunSeed()}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="seed-help"><button class="btn" type="button" data-random-seed>重新随机</button></div><small id="seed-help">自动生成 16 位字母与数字；可输入自己的种子，留空时重新随机。</small></div><label class="field">控制压力<select id="pressure-input">${Screens.pressureOptions(profile.unlockedPressure)}</select></label>${Screens.pressurePreviewLevels(profile.unlockedPressure)}<small>开局：100 精神稳定 · 99 专注 · 20 带宽<br>仓库：3 近战 · 3 远程 · 1 支援</small>`,[{text:'取消'},{text:'建立清醒信号',primary:true,run:()=>{const seed=document.querySelector('#seed-input').value.trim()||createRunSeed(),pressure=normalizeDifficulty(Number(document.querySelector('#pressure-input').value));if(pressure>normalizeDifficulty(profile.unlockedPressure)){toast('请先通关已开放的压力等级。',true);return false;}state=Run.newRun(seed,pressure,profile);clearInput();ctx.paused=false;ctx.speed=1;ctx.mapHover=null;screen='run';save();render();}}]);
+ modal('开始新的远征',`<div class="expedition-setup"><div class="setup-level"><output data-pressure-value aria-hidden="true">00</output><label><span>本次远征的控制压力</span><select id="pressure-input">${Screens.pressureOptions(profile.unlockedPressure)}</select></label></div><p class="setup-resources"></p>${Screens.pressurePreviewLevels(profile.unlockedPressure)}<div class="field"><label for="seed-input">远征种子</label><div class="seed-entry"><input id="seed-input" maxlength="64" value="${createRunSeed()}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="seed-help"><button type="button" class="btn" data-random-seed>重新随机</button></div><small id="seed-help">可输入自己的种子，相同种子与规则会生成相同的战场和路线。</small></div>${store.has()?'<div class="danger-line">开始后将替换当前远征。图鉴、碎片和已解锁的难度会保留。</div>':''}</div>`,[{text:'取消'},{text:'建立清醒信号',primary:true,run:()=>{const seed=document.querySelector('#seed-input').value.trim()||createRunSeed(),pressure=normalizeDifficulty(Number(document.querySelector('#pressure-input').value));if(pressure>normalizeDifficulty(profile.unlockedPressure)){toast('请先通关已开放的压力等级。',true);return false;}state=Run.newRun(seed,pressure,profile);clearInput();ctx.paused=false;ctx.speed=1;ctx.mapHover=null;screen='run';save();render();}}]);
  modalRoot.querySelector('[data-random-seed]').addEventListener('click',()=>{const input=modalRoot.querySelector('#seed-input');input.value=createRunSeed();input.focus();input.select();});
 }
 function selectUnit(uid,move=false){if(!tutorialPermit('select-unit',{uid}))return;const u=state?.units.find(x=>x.uid===uid);if(!u)return;if(ctx.terrainBatch){toast('先确认或取消地形草稿，再选择构造。',true);return;}ctx.selectedUid=uid;ctx.deployRotation=u.rotation||0;ctx.terrainTool=null;ctx.toolTab='units';ctx.deployUid=state.phase==='prep'&&u.hp>0&&(u.x===null||move)?uid:null;ctx.preview=null;if(visibleBattle()){document.querySelector('#inspector').innerHTML=Screens.inspector(state,ctx);field.setSelection(activeSelection());for(const card of app.querySelectorAll('.unit-card'))card.classList.toggle('selected',card.dataset.uid===uid);}updatePlacementStatus();audio.play('select');}
 // Keep explanations outside the playfield; selection never changes its geometry.
+const placementMarkup=new WeakMap();
 function updatePlacementStatus(){
  const status=document.querySelector('#placement-status');if(!status||!visibleBattle())return;
  document.querySelector('.battle-screen').dataset.placing=String(!!(ctx.deployUid||ctx.terrainTool));
  const unit=state.units.find(u=>u.uid===(ctx.deployUid||ctx.selectedUid)),p=ctx.preview;
- let detail=state.phase==='battle'?'战斗中防线已锁定 · 点击构造查看射程与状态':'选择构造或拖到战场 · 滚轮缩放 · 右键单击 / Esc 取消';
+ const pointed=state.phase==='battle'?field.hoveredEnemy:null;
+ let portrait='',enemyName='';
+ let detail=state.phase==='battle'?'防线已锁定 · 指向敌人查看能力，点击构造查看射程':'选择构造或拖到战场 · 滚轮缩放 · 右键单击 / Esc 取消';
  if(ctx.deployUid&&unit){const stats=Rules.unitStats(state,deploymentUnit()||unit);detail=p?`${Catalog.towers[unit.type].name} · ${p.reason} · 带宽 ${p.used??Rules.bandwidthState(state).used}/${p.cap??Rules.bandwidthState(state).cap}`:`${Catalog.towers[unit.type].name} · ${stats.footprint.join('×')} 占地 · 需要 ${stats.bandwidth} 带宽 · ${Catalog.towers[unit.type].role==='ranged'?'放在等高高台':Catalog.towers[unit.type].role==='melee'?'放在等高地面':'放在等高空地'}`;}
  else if(ctx.terrainTool)detail=`${ctx.terrainBatch?`草稿 ${ctx.terrainCommands.length} 笔 / ${ctx.terrainBatch.cost} 专注 · `:''}${p?p.reason:ctx.brush==='box'?'左键拖动框选 · 右键拖动视角':'点击连续改造 · 右键拖动视角'} · 确认全部后支付`;
+ else if(pointed){
+  const spec=Catalog.enemies[pointed.type];
+  portrait=sprite(pointed.type,'enemies','hover-portrait',pointed);
+  enemyName=spec.name;
+  const feature=pointed.tactics?.guard&&pointed.shield<=0?'护盾已破，恢复正常索敌':enemyBrief(spec,state).feature;
+  detail=`${feature}${pointed.pressureMarked?' · 高压力目标':''}`;
+ }
  else if(unit)detail=`${Catalog.towers[unit.type].name} · 已显示实际覆盖范围 · 详细属性与操作在左栏`;
  if(ctx.deployUid&&unit&&Catalog.towers[unit.type].footprint[0]!==Catalog.towers[unit.type].footprint[1])detail+=` · R 转向 ${ctx.deployRotation*90}°`;
- const auras=unit?Rules.unitAuras(state,unit):[];if(auras.length)detail+=' · '+auras.map(a=>`${a.label}${a.radius==null?'：全场':`：${n(a.radius)} 格`}`).join(' / ');
+ const auras=unit&&!pointed?Rules.unitAuras(state,unit):[];if(auras.length)detail+=' · '+auras.map(a=>`${a.label}${a.radius==null?'：全场':`：${n(a.radius)} 格`}`).join(' / ');
 
- const showRange=!!unit&&(unit.x!==null||ctx.hover);
- const html=`<div class="placement-status ${p&&!p.ok?'invalid':''}">${icon(p?(p.ok?'check':'close'):unit?'range':'info')}<span>${e(detail)}</span>${showRange?`<span class="range-legend"><i></i>攻击：青色实线 · 遮挡：橙色斜纹${auras.some(a=>a.radius!=null)?' · 光环：带名称虚线':''}</span>`:''}</div>`;
- if(status.innerHTML!==html)status.innerHTML=html;
+ const showRange=!pointed&&!!unit&&(unit.x!==null||ctx.hover);
+ const name=enemyName?`<strong class="hover-name">${e(enemyName)}</strong> `:'';
+ const html=`<div class="placement-status ${p&&!p.ok?'invalid':''}">${portrait||icon(p?(p.ok?'check':'close'):unit?'range':'info')}<span>${name}${e(detail)}</span>${showRange?`<span class="range-legend"><i></i>攻击：青色实线 · 遮挡：橙色斜纹${auras.some(a=>a.radius!=null)?' · 光环：带名称虚线':''}</span>`:''}</div>`;
+ if(placementMarkup.get(status)!==html){
+  status.innerHTML=html;
+  placementMarkup.set(status,html);
+ }
 }
 const dragImage=document.createElement('canvas');dragImage.width=dragImage.height=1;dragImage.setAttribute('aria-hidden','true');Object.assign(dragImage.style,{position:'fixed',left:'-10px',top:'0',pointerEvents:'none'});document.body.append(dragImage);
 function hoverCell(cell){if(modalRoot.children.length&&!cell)return;ctx.hover=cell;if(!visibleBattle())return;let p=null;if(cell&&state.phase==='prep'){
@@ -287,21 +376,77 @@ function setTerrainDraft(commands){
  if(batch&&!batch.ok){toast(batch.reason,true);audio.play('error');return false;}
  ctx.terrainCommands=commands;ctx.terrainBatch=batch;ctx.preview=null;render();return true;
 }
-function bindRouteMap(){
+function bindRouteMap(selectedId){
  const sc=app.querySelector('#map-scroll'),tip=app.querySelector('#route-tooltip');if(!sc||!tip)return;
- let drag=null,suppress=false;
- const hide=()=>{tip.hidden=true;};
- const show=node=>{if(!node||drag)return;tip.innerHTML=Screens.mapDetail(state,node.dataset.id);tip.hidden=false;const rect=node.getBoundingClientRect(),scale=app.getBoundingClientRect().width/app.offsetWidth,box=tip.getBoundingClientRect(),left=Math.min(innerWidth-box.width-14,Math.max(14,rect.right+14)),top=Math.max(12,Math.min(innerHeight-box.height-12,rect.top-box.height/2+rect.height/2));tip.style.left=`${left/scale}px`;tip.style.top=`${top/scale}px`;};
- sc.addEventListener('pointerover',event=>show(event.target.closest('.map-node')));
- sc.addEventListener('pointerout',event=>{if(event.target.closest('.map-node')!==event.relatedTarget?.closest?.('.map-node'))hide();});
- sc.addEventListener('focusin',event=>show(event.target.closest('.map-node')));sc.addEventListener('focusout',hide);
- sc.addEventListener('scroll',()=>{if(drag){hide();return;}const node=sc.querySelector('.map-node:hover')||sc.querySelector('.map-node:focus-visible');if(node)show(node);else hide();});
+ const nodes=state.maps[state.act].nodes;
+ const buttons=new Map([...sc.querySelectorAll('.map-node')].map(button=>[button.dataset.id,button]));
+ const edges=[...sc.querySelectorAll('.route-edge')];
+ let drag=null,suppress=false,inspected=null,pinned=null,pointerNode=null,highlighted=[];
+ function hide(){
+  tip.hidden=true;
+  tip.replaceChildren();
+  pinned?.classList.remove('is-pinned');pinned?.setAttribute('aria-pressed','false');pinned=null;
+  inspected?.classList.remove('is-inspected');
+  inspected=null;
+  for(const element of highlighted)element.classList.remove('is-linked');
+  highlighted=[];
+ }
+ function show(button,pin=false){
+  if(!button||drag||!pin&&(pinned||inspected===button))return;
+  hide();
+  inspected=button;
+  if(pin){pinned=button;button.classList.add('is-pinned');button.setAttribute('aria-pressed','true');}
+  button.classList.add('is-inspected');
+  const id=button.dataset.id;
+  for(const edge of edges){
+   const {from,to}=edge.dataset;
+   if(from!==id&&to!==id)continue;
+   highlighted.push(edge);
+   const neighbor=buttons.get(from===id?to:from);
+   if(neighbor)highlighted.push(neighbor);
+  }
+  for(const element of highlighted)element.classList.add('is-linked');
+  tip.innerHTML=Screens.mapDetail(state,id,pin);
+  tip.hidden=false;
+  tip.scrollTop=0;
+ }
+ sc.addEventListener('pointerover',event=>{
+  const button=event.target.closest('.map-node');
+  // Changing the highlight can retarget the pointer to another SVG path
+  // inside the same button. Escape stays dismissed until the node changes.
+  if(button===pointerNode)return;
+  pointerNode=button;
+  if(button)show(button);
+ });
+ sc.addEventListener('pointerleave',()=>{pointerNode=null;});
+ sc.addEventListener('focusin',event=>show(event.target.closest('.map-node')));
+ sc.addEventListener('keydown',event=>{
+  const current=nodes.find(node=>buttons.get(node.id)===event.target);
+  if(!current)return;
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+  event.preventDefault();
+  let candidates;
+  if(event.key==='ArrowUp')candidates=nodes.filter(node=>current.next.includes(node.id));
+  else if(event.key==='ArrowDown')candidates=nodes.filter(node=>node.next.includes(current.id));
+  else candidates=nodes.filter(node=>node.floor===current.floor&&(event.key==='ArrowLeft'?node.lane<current.lane:node.lane>current.lane));
+  candidates.sort((a,b)=>Math.abs(a.lane-current.lane)-Math.abs(b.lane-current.lane));
+  if(candidates.length){hide();buttons.get(candidates[0].id).focus();}
+ });
  sc.addEventListener('pointerdown',event=>{if(![0,2].includes(event.button))return;if(event.button===2)event.preventDefault();drag={x:event.clientX,y:event.clientY,left:sc.scrollLeft,top:sc.scrollTop,pointer:event.pointerId,moved:false};suppress=false;});
  sc.addEventListener('pointermove',event=>{if(!drag)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(drag.moved||Math.hypot(dx,dy)>5){drag.moved=true;hide();sc.setPointerCapture(event.pointerId);sc.scrollLeft=drag.left-dx;sc.scrollTop=drag.top-dy;sc.classList.add('dragging');}});
  sc.addEventListener('pointerup',event=>{if(!drag)return;suppress=drag.moved;drag=null;sc.classList.remove('dragging');if(sc.hasPointerCapture(event.pointerId))sc.releasePointerCapture(event.pointerId);});
  sc.addEventListener('pointercancel',()=>{drag=null;suppress=true;sc.classList.remove('dragging');});
  sc.addEventListener('contextmenu',event=>event.preventDefault());
- sc.addEventListener('click',event=>{if(suppress){event.preventDefault();event.stopPropagation();suppress=false;}},true);
+ sc.addEventListener('click',event=>{if(suppress){event.preventDefault();event.stopPropagation();suppress=false;}else if(!event.target.closest('.map-node'))hide();},true);
+ if(selectedId)show(buttons.get(selectedId),true);
+ return {get selectedId(){return pinned?.dataset.id;},select(button){
+  show(button,true);tip.querySelector('.route-commit')?.focus({preventScroll:true});
+ },dismiss(){
+  if(tip.hidden)return false;
+  if(tip.contains(document.activeElement))inspected?.focus({preventScroll:true});
+  hide();
+  return true;
+ }};
 }
 function unitDialog(uid){const u=state.units.find(u=>u.uid===uid);if(!u)return;const t=Catalog.towers[u.type],s=Rules.unitStats(state,u);modal(`${t.name} · T${u.tier}${u.branch||''}`,`${sprite(u.type,'towers','big',u)}<p>${e(unitEffectText(state,u))}</p><div class="stats-grid"><div>耐久 ${n(u.hp)} / ${n(s.maxHp)}</div><div>攻击 ${n(s.attack)}</div><div>射程 ${n(s.range)}</div><div>带宽 ${s.bandwidth}</div></div><small>${u.branch?'当前分支：'+t.branches[u.branch].name:'T1 · 尚未选择分支'}</small>`);}
 function upgradeDialog(uid,{free=false,fusion=false}={}){const u=state.units.find(u=>u.uid===uid);if(!u)return;const t=Catalog.towers[u.type];if(u.tier>=3){toast('该构造已达到最高阶。',true);return;}const materials=fusion?state.units.filter(x=>x.uid!==uid&&x.type===u.type&&x.tier===u.tier&&(u.tier===1||x.branch===u.branch)).slice(0,2):[];if(fusion&&materials.length<2){toast('融合需要另外两个同类型、同阶、同分支构造。',true);return;}
@@ -350,7 +495,8 @@ async function dispatch(action,target){
  if(action==='catalog-info'){catalogInfo(d.kind,d.id);return;}
  if(action==='enemy-info'){catalogInfo('enemies',d.id,d.bossPreview?{...state,floor:Catalog.acts[state.act].floors-1}:state);return;}
  if(action==='unit-info'){unitDialog(d.uid);return;}
- if(action==='map-node'||action==='enter'){clearInput();const result=Run.enterNode(state,d.id);if(result.ok){ctx.mapHover=null;ctx.footerCollapsed=false;ctx.warehouseTab='stored';ctx.toolTab='units';ctx.threatOpen=true;field.setState(state);field.frameBoard();}complete(result);return;}
+ if(action==='map-node'){routeReader?.select(target);return;}
+ if(action==='enter'){if(routeReader?.selectedId!==d.id)return;clearInput();const result=Run.enterNode(state,d.id);if(result.ok){ctx.mapHover=null;ctx.footerCollapsed=false;ctx.warehouseTab='stored';ctx.toolTab='units';field.setState(state);field.frameBoard();}complete(result,'');return;}
  if(action==='select-unit'){selectUnit(d.uid);return;}
  if(action==='clear-selection'){cancelSelection();return;}
  if(action==='move'){selectUnit(d.uid,true);return;}
@@ -366,12 +512,12 @@ async function dispatch(action,target){
  if(action==='terrain-commit'){const batch=Rules.previewTerrainBatch(state,ctx.terrainCommands);if(!batch.ok){toast(batch.reason,true);return;}const commands=ctx.terrainCommands.map(c=>({...c}));confirm('确认整批地形改造',`<p>${commands.length} 笔 · ${batch.count} 格次，合并修改 ${batch.cells.length} 格。</p><div class="cost-line">合计 ${batch.cost} 专注 · 确认后剩余 ${n(state.focus-batch.cost)}<br>本场累计 ${batch.trial.terrainEdits} 格次 · 下一格 ${Rules.terrainCost(batch.trial,1)} 专注</div><p>草稿中的地形与路径将一次生效。返回后可继续编辑。</p>`,()=>{const result=Rules.applyTerrainBatch(state,commands);if(result.ok){ctx.terrainCommands=[];ctx.terrainBatch=null;ctx.preview=null;}complete(result,'整批地形已确认。','terrain');},'支付并确认全部');return;}
  if(action==='toggle-footer'){ctx.footerCollapsed=!ctx.footerCollapsed;render();return;}
  if(action==='camera'){if(d.dir==='focus')field.focus();else if(d.dir==='left'||d.dir==='right')field.rotate?.((d.dir==='left'?-1:1)*Math.PI/4);else field.zoom?.(d.dir);return;}
+ if(action==='enemy-intel'){entranceIntel?.toggle(target);if(state.phase==='battle')entranceIntel?.updateClock(state.battle);return;}
  if(action==='encounter'){openEncounter();return;}
  if(action==='start'){if(ctx.terrainBatch){toast('先确认或取消地形草稿，再开始战斗。',true);return;}const live=state.units.filter(u=>u.x!==null&&u.hp>0),bw=Rules.bandwidthState(state);confirm('锁定防线并开始战斗',`<p>${live.length} 个构造已部署，带宽 ${bw.used} / ${bw.cap}。</p>${live.length?'':'<div class="danger-line">当前没有部署任何构造，敌人将直接威胁火种。</div>'}<p>战斗中可暂停和调整速度。部署、维修、成长与地形在本场锁定。</p>`,()=>{clearInput();if(!save())return;const result=tutorialSession?Tutorial.startTutorialBattle(state):startBattle(state);if(result.ok){ctx.paused=false;ctx.footerCollapsed=true;ctx.toolTab='units';save();render();audio.play('heavy');}else toast(result.reason,true);},'开始战斗');return;}
- if(action==='pause'){ctx.paused=!ctx.paused;progressTutorial('pause');render();return;}
- if(action==='speed'){ctx.speed=Number(d.speed);progressTutorial('speed');render();return;}
+ if(action==='pause'||action==='speed'){updatePlayback(action,Number(d.speed));return;}
  if(action==='skip-tutorial'){settings.tutorial=false;persistSettings();render();return;}
- if(action==='nexus-gift'){const gift=Catalog.relics[d.id];confirm('接纳枢纽赠礼',`${contentIcon('relics',d.id,'sticker-large')}<h3>${gift.name}</h3><p>${e(gift.description)}</p><small>确认后开启本幕路线，其余两件赠礼留给下一次相遇。</small>`,()=>complete(Run.chooseNexus(state,d.id)),'接纳并进入本幕');return;}
+ if(action==='nexus-gift'){const gift=Catalog.relics[d.id];confirm('接纳枢纽赠礼',`${contentIcon('relics',d.id,'sticker-large')}<h3>${gift.name}</h3><p>${e(gift.description)}</p><small>确认后开启本幕路线，其余两件赠礼留给下一次相遇。</small>`,()=>completeActEntry(Run.chooseNexus(state,d.id)),'接纳并进入本幕');return;}
  if(action==='reward'){clearInput();complete(Run.chooseReward(state,d.id));return;}
  if(action==='camp-heal'){confirm('在营地休息','<p>恢复精神后会离开营地，本节点其他服务不再可用。</p>',()=>complete(Run.nodeAction(state,'heal')),'休息并离开');return;}
  if(action==='camp-repair'||action==='camp-upgrade'){campPick(action==='camp-repair'?'repair':'upgrade');return;}
@@ -380,9 +526,11 @@ async function dispatch(action,target){
  if(action==='treasure'){confirm('选择这件收藏品',`${contentIcon('relics',d.id,'sticker-large')}<p>${Catalog.relics[d.id].name}</p><p>${Catalog.relics[d.id].description}</p><small>带走后离开宝库。</small>`,()=>complete(Run.nodeAction(state,'treasure',{id:d.id})),'带走并离开');return;}
  if(action==='empty-treasure'){complete(Run.nodeAction(state,'treasure'));return;}
  if(action==='event-choice'){chooseEvent(Number(d.index));return;}
+ if(action==='event-confirm'){chooseEvent(Number(d.index),true);return;}
+ if(action==='event-skip'){finishReading?.(true);return;}
  if(action==='event-decline'){complete(Run.nodeAction(state,'event-decline'));return;}
- if(action==='event-continue'){complete(Run.nodeAction(state,'event-continue'));return;}
- if(action==='act-continue'){complete(Run.continueAct(state));return;}
+ if(action==='event-continue'){complete(Run.nodeAction(state,'event-continue'),'');return;}
+ if(action==='act-continue'){completeActEntry(Run.continueAct(state));return;}
  if(action==='fullscreen'){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast('浏览器未允许全屏，可使用 F11。',true);}return;}
  if(action==='unlock-content'){const draft=Run.cloneState(profile),result=Saves.unlockContent(draft,d.id);if(result.ok){const saved=store.saveProfile(draft);if(saved.ok){profile=draft;render();toast(result.reason);}else toast(saved.reason,true);}else toast(result.reason,true);return;}
 }
@@ -394,20 +542,31 @@ tutorialRoot.addEventListener('click',event=>{
  else if(button.dataset.tutorialAction==='restart')beginTutorial();
  else if(button.dataset.tutorialAction==='next'){progressTutorial('next');render();}
 });
-app.addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(eventConfirmation&&button?.dataset.action!=='event-choice')setEventConfirmation();if(interactionLocked()||!button||button.disabled||button.tagName==='SELECT'||button.tagName==='INPUT')return;audio.unlock();if(!['select-unit','move','clear-selection','enter','reward','undo','node-leave','empty-treasure'].includes(button.dataset.action))audio.play('click');Promise.resolve(dispatch(button.dataset.action,button)).catch(reportError);});
-app.addEventListener('toggle',event=>{if(event.target.matches?.('.enemy-intel')&&app.contains(event.target))ctx.threatOpen=event.target.open;},true);
+app.addEventListener('click',event=>{
+ const button=event.target.closest('[data-action]'),action=button?.dataset.action;
+ if(eventConfirmation&&!['event-choice','event-confirm'].includes(action))setEventConfirmation();
+ if(!button&&event.target.closest('.event-stage'))finishReading?.(true);
+ if(interactionLocked()||!button||button.disabled||button.tagName==='SELECT'||button.tagName==='INPUT')return;
+ audio.unlock();if(!['select-unit','move','clear-selection','enter','reward','undo','node-leave','empty-treasure'].includes(action))audio.play('click');
+ dispatch(action,button).then(()=>{
+  if(action==='event-choice'&&event.detail===0)button.closest('.is-armed')?.querySelector('.event-confirmation')?.focus({preventScroll:true});
+ }).catch(reportError);
+});
+// Start the title score and load the click sample on the first deliberate input.
+for(const name of ['pointerdown','keydown'])document.addEventListener(name,()=>audio.unlock(),{capture:true,once:true});
+document.addEventListener('pointerdown',event=>{if(!modalRoot.children.length&&!event.target.closest?.('.entry-intel'))entranceIntel?.close();},true);
 app.addEventListener('change',event=>{const t=event.target,d=t.dataset;try{
  if(d.action&&!tutorialPermit(d.action,{...d,value:t.value})){render();return;}
- if(d.eventUnit!==undefined||d.eventItem!==undefined){setEventConfirmation();const index=Number(d.eventUnit??d.eventItem),payload=eventPayload(index),preview=Run.eventPreview(state,index,payload),card=t.closest('[data-event-card]');card.querySelector('.event-result').innerHTML=preview.details.map(e).join('<br>');card.querySelector('[data-action=event-choice]').disabled=!preview.canChoose;card.classList.toggle('unavailable',!preview.canChoose);card.querySelector('.event-choice-hint').hidden=preview.canChoose;fitEventPanels();return;}
+ if(d.eventUnit!==undefined||d.eventItem!==undefined){setEventConfirmation();const index=Number(d.eventUnit??d.eventItem),payload=eventPayload(index),preview=Run.eventPreview(state,index,payload),card=t.closest('[data-event-card]');card.querySelector('.event-result').innerHTML=eventEffectRows(preview.details,preview.failures);card.querySelector('[data-action=event-choice]').disabled=!preview.canChoose;card.classList.toggle('unavailable',!preview.canChoose);card.querySelector('.event-choice-hint').hidden=preview.canChoose;return;}
  if(d.action==='priority')complete(Rules.setPriority(state,d.uid,t.value));
  else if(d.action==='brush'){ctx.brush=t.value;ctx.preview=null;field.setSelection(activeSelection());}
  else if(d.action==='direction'){ctx.direction=Number(t.value);ctx.preview=null;field.setSelection(activeSelection());}
  else if(d.action==='tutorial-setting'){settings.tutorial=t.checked;persistSettings();}
- else if(d.action==='motion-setting'){settings.reducedMotion=t.checked;persistSettings();if(settings.reducedMotion){transitions.finish('reduced-motion');dialogs.finish();}field.setSelection(activeSelection());metalFlow.setReducedMotion(settings.reducedMotion);}
+ else if(d.action==='motion-setting'){settings.reducedMotion=t.checked;persistSettings();if(settings.reducedMotion){transitions.finish('reduced-motion');dialogs.finish();}field.setSelection(activeSelection());syncSceneMotion();}
  else if(d.action==='resolution-setting'){const draft={...settings,resolution:normalizeResolution(t.value)},result=tutorialSession?{ok:true}:store.saveSettings(draft);if(result.ok){settings=draft;applyScale();field.render(performance.now());}else{t.value=settings.resolution;toast(result.reason,true);}}
  else if(d.action==='ui-scale'){settings.uiScale=Number(t.value);persistSettings();applyScale();}
  }catch(error){reportError(error);}});
-app.addEventListener('input',event=>{const t=event.target,d=t.dataset;if(d.action==='volume'){const key=d.key==='sfx'?'effects':d.key;settings[key]=Number(t.value)/100;document.querySelector(`#value-${d.key}`).textContent=t.value;audio.setVolumes({master:settings.master,music:settings.music,sfx:settings.effects,ui:settings.ui});persistSettings();}});
+app.addEventListener('input',event=>{const t=event.target,d=t.dataset;if(d.action==='volume'){const key=d.key==='sfx'?'effects':d.key;settings[key]=Number(t.value)/100;document.querySelector(`#value-${d.key}`).textContent=`${t.value}%`;audio.setVolumes({master:settings.master,music:settings.music,sfx:settings.effects,ui:settings.ui});persistSettings();}});
 
 app.addEventListener('dragstart',event=>{const card=event.target.closest('.unit-card');if(interactionLocked()||!card||state?.phase!=='prep'){event.preventDefault();return;}if(!tutorialPermit('select-unit',{uid:card.dataset.uid})){event.preventDefault();return;}selectUnit(card.dataset.uid,true);event.dataTransfer.setData('text/plain',card.dataset.uid);event.dataTransfer.effectAllowed='move';event.dataTransfer.setDragImage(dragImage,0,0);});
 // Native HTML dragging can suspend requestAnimationFrame in Chromium. Draw the
@@ -418,29 +577,84 @@ app.addEventListener('dragend',()=>{if(ctx.deployUid&&!modalRoot.children.length
 modalRoot.addEventListener('click',event=>{const action=event.target.closest('[data-action]');if(action&&!interactionLocked()){Promise.resolve(dispatch(action.dataset.action,action)).catch(reportError);return;}const t=event.target.closest('[data-modal]');if(transitions.active||!t)return;const callback=dialogCallbacks.get(t.dataset.modal);if(callback){const result=callback();if(result!==false)closeDialog();}else closeDialog();});
 document.addEventListener('keydown',event=>{
  if(pvPlayer.isOpen)return;
+ if(finishActEntry){
+  if(event.key==='Escape'){event.preventDefault();finishActEntry();}
+  if(event.key==='Tab'){event.preventDefault();document.querySelector('.entry-skip')?.focus();}
+  return;
+ }
  const editing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
- if(event.repeat&&document.activeElement?.matches('[data-action="event-choice"]')){event.preventDefault();return;}
- if(event.key==='Escape'){transitions.finish('escape');dialogs.finish();if(modalRoot.children.length)closeDialog();else if(eventConfirmation){event.preventDefault();setEventConfirmation();}else if(visibleBattle())cancelSelection();else if(tutorialSession&&screen==='run')leaveTutorial();else if(screen!=='menu'){screen=navigation.pop()||'menu';render();}return;}
+ if(event.repeat&&document.activeElement?.matches('[data-action="event-choice"],[data-action="event-confirm"],[data-action="enter"]')){event.preventDefault();return;}
+ if(event.key==='Escape'){transitions.finish('escape');dialogs.finish();if(modalRoot.children.length)closeDialog();else if(entranceIntel?.close(true)||routeReader?.dismiss()||finishReading?.(true))event.preventDefault();else if(eventConfirmation){event.preventDefault();setEventConfirmation();}else if(visibleBattle())cancelSelection();else if(tutorialSession&&screen==='run')leaveTutorial();else if(screen!=='menu'){screen=navigation.pop()||'menu';render();}return;}
  if(interactionLocked())return;
  if(modalRoot.children.length){if(event.key==='Tab'){const focusable=[...modalRoot.querySelectorAll('button:not(:disabled),input,select,a,[tabindex="0"]')],first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}return;}
- if(editing)return;if(visibleBattle()&&state.phase==='prep'&&event.key.toLowerCase()==='r'&&(ctx.deployUid||ctx.selectedUid)){event.preventDefault();const selected=state.units.find(u=>u.uid===(ctx.deployUid||ctx.selectedUid));if(ctx.terrainBatch){toast('先确认或取消地形草稿。',true);return;}if(!selected||selected.hp<=0||Catalog.towers[selected.type].footprint[0]===Catalog.towers[selected.type].footprint[1])return;if(!ctx.deployUid)selectUnit(selected.uid,true);const u=deploymentUnit(),fp=Catalog.towers[u.type].footprint;if(fp[0]!==fp[1]){ctx.deployRotation=(ctx.deployRotation+1)%4;ctx.preview=null;field.setSelection(activeSelection());if(ctx.hover)hoverCell(ctx.hover);field.render(performance.now());}return;}if(visibleBattle()&&state.phase==='battle'&&event.code==='Space'){event.preventDefault();ctx.paused=!ctx.paused;progressTutorial('pause');render();}else if(visibleBattle()&&state.phase==='battle'&&['1','2','3'].includes(event.key)){ctx.speed=Number(event.key);progressTutorial('speed');render();}
+ if(editing||event.target.closest?.('.gate-markers')&&(event.code==='Space'||event.key==='Enter'))return;if(visibleBattle()&&state.phase==='prep'&&event.key.toLowerCase()==='r'&&(ctx.deployUid||ctx.selectedUid)){event.preventDefault();const selected=state.units.find(u=>u.uid===(ctx.deployUid||ctx.selectedUid));if(ctx.terrainBatch){toast('先确认或取消地形草稿。',true);return;}if(!selected||selected.hp<=0||Catalog.towers[selected.type].footprint[0]===Catalog.towers[selected.type].footprint[1])return;if(!ctx.deployUid)selectUnit(selected.uid,true);const u=deploymentUnit(),fp=Catalog.towers[u.type].footprint;if(fp[0]!==fp[1]){ctx.deployRotation=(ctx.deployRotation+1)%4;ctx.preview=null;field.setSelection(activeSelection());if(ctx.hover)hoverCell(ctx.hover);field.render(performance.now());}return;}if(visibleBattle()&&state.phase==='battle'&&event.code==='Space'){event.preventDefault();if(!event.repeat)updatePlayback('pause');}else if(visibleBattle()&&state.phase==='battle'&&['1','2','3'].includes(event.key)){updatePlayback('speed',Number(event.key));}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state?.phase==='battle'){ctx.paused=true;save();if(visibleBattle())render();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishActEntry?.(false);syncSceneMotion();if(document.hidden&&state?.phase==='battle'){ctx.paused=true;save();if(visibleBattle())render();}});
 window.addEventListener('beforeunload',()=>save());
-window.addEventListener('pagehide',()=>{pvPlayer.close({restoreFocus:false});transitions.finish('pagehide');dialogs.finish();metalFlow.setReducedMotion(true);});
-window.addEventListener('pageshow',()=>metalFlow.setReducedMotion(settings.reducedMotion));
+window.addEventListener('pagehide',()=>{finishActEntry?.(false);pvPlayer.close({restoreFocus:false});transitions.finish('pagehide');dialogs.finish();metalFlow.setReducedMotion(true);app.querySelector('[data-menu-film]')?.pause();});
+window.addEventListener('pageshow',syncSceneMotion);
 window.addEventListener('resize',()=>applyScale());
+function setHudText(id,value){
+ const node=document.getElementById(id),text=String(value);
+ if(node&&node.textContent!==text)node.textContent=text;
+}
+
 function updateHud(){
- const xpBar=document.querySelector('#hud-xp-bar');if(xpBar&&state){const max=state.depth>=12,needed=xpRequirement(state);xpBar.max=max?1:needed;xpBar.value=max?1:Math.min(state.xp,needed);xpBar.setAttribute('aria-valuetext',max?'已达最高深度':`${n(state.xp)} / ${needed} 经验`);document.querySelector('#hud-xp-value').textContent=max?'已满级':`${n(state.xp)} / ${needed}`;}
- const itemStatus=document.querySelector('#item-status');if(itemStatus&&state?.phase==='battle'){const b=state.battle;itemStatus.textContent=[...(b.itemBuffs||[]).map(buff=>`${items[buff.type].name} ${Math.ceil(Math.max(0,buff.until-b.time))} 秒`),...(b.itemShield>0?[`火种护膜 ${n(b.itemShield)}`]:[]),...(b.nexusShield>0?[`枢纽屏障 ${n(b.nexusShield)}`]:[])].join(' · ');}if(!visibleBattle())return;const el=id=>document.getElementById(id),bw=Rules.bandwidthState(state);if(el('hud-spirit'))el('hud-spirit').innerHTML=`${n(state.spirit)} <small>/ ${n(state.maxSpirit)}</small>`;if(el('hud-spirit-bar'))el('hud-spirit-bar').style.width=`${100*state.spirit/state.maxSpirit}%`;if(el('hud-focus'))el('hud-focus').textContent=n(state.focus);if(el('hud-bandwidth'))el('hud-bandwidth').innerHTML=`${bw.used} <small>/ ${bw.cap}</small>`;if(el('hud-depth'))el('hud-depth').innerHTML=`${state.depth}<small> / 12</small>`;
- const b=state.battle;if(state.phase==='battle'&&b){if(el('hud-time'))el('hud-time').textContent=`${n(b.time)} 秒`;if(el('hud-enemies'))el('hud-enemies').textContent=`${b.enemies.filter(x=>!x.dead).length} 活动 / ${b.total-b.spawned} 待到达`;if(el('hud-wave')){el('hud-wave').hidden=!b.bossKilled;el('hud-wave').textContent=b.bossKilled?'首领已击败 · 清理余敌':'';}}
- const overload=el('overload');if(overload)overload.innerHTML=bw.disabled.length?`<div class="overload-banner">⚠ ${e(bw.sources.join(' / '))} · 需恢复 ${bw.shortfall} 带宽<br>已禁用：${bw.disabled.map(uid=>Catalog.towers[state.units.find(u=>u.uid===uid).type].name).join('、')}</div>`:'';
- const u=state.units.find(u=>u.uid===ctx.selectedUid);if(u&&el('selected-hp'))el('selected-hp').textContent=`${n(u.hp)} / ${n(Rules.unitStats(state,u).maxHp)}`;
+ if(!visibleBattle())return;
+ const byId=id=>document.getElementById(id);
+ const maxDepth=state.depth>=12,needed=maxDepth?1:xpRequirement(state);
+ const progress=byId('hud-xp-bar'),xp=maxDepth?1:Math.min(state.xp,needed);
+ const xpText=maxDepth?'已满级':`${n(state.xp)} / ${needed}`;
+ if(progress){
+  if(progress.max!==needed)progress.max=needed;
+  if(progress.value!==xp)progress.value=xp;
+  const description=maxDepth?'已达最高深度':`${xpText} 经验`;
+  if(progress.getAttribute('aria-valuetext')!==description)progress.setAttribute('aria-valuetext',description);
+ }
+ setHudText('hud-xp-value',xpText);
+ setHudText('depth-current',state.depth);
+ setHudText('spirit-current',n(state.spirit));
+ setHudText('spirit-max',n(state.maxSpirit));
+ const spiritBar=byId('hud-spirit-bar'),spiritWidth=`${Math.min(100,Math.max(0,100*state.spirit/state.maxSpirit)).toFixed(1)}%`;
+ if(spiritBar&&parseFloat(spiritBar.style.width)!==parseFloat(spiritWidth))spiritBar.style.width=spiritWidth;
+ setHudText('hud-focus',n(state.focus));
+ const bw=Rules.bandwidthState(state);
+ setHudText('bandwidth-used',bw.used);
+ setHudText('bandwidth-cap',bw.cap);
+ const overload=byId('overload')?.firstElementChild;
+ if(overload){
+  const disabled=bw.disabled.length>0;
+  if(overload.hidden===disabled)overload.hidden=!disabled;
+  if(disabled){
+   const names=bw.disabled.map(uid=>Catalog.towers[state.units.find(unit=>unit.uid===uid).type].name);
+   const message=`⚠ ${bw.sources.join(' / ')} · 需恢复 ${bw.shortfall} 带宽\n已禁用：${names.join('、')}`;
+   if(overload.textContent!==message)overload.textContent=message;
+  }
+ }
+ const selected=state.units.find(unit=>unit.uid===ctx.selectedUid);
+ if(selected)setHudText('selected-hp',`${n(selected.hp)} / ${n(Rules.unitStats(state,selected).maxHp)}`);
+ if(state.phase!=='battle')return;
+ const b=state.battle;
+ const buffs=(b.itemBuffs||[]).map(buff=>`${items[buff.type].name} ${Math.ceil(Math.max(0,buff.until-b.time))} 秒`);
+ if(b.itemShield>0)buffs.push(`火种护膜 ${n(b.itemShield)}`);
+ if(b.nexusShield>0)buffs.push(`枢纽屏障 ${n(b.nexusShield)}`);
+ setHudText('item-status',buffs.join(' · '));
+ setHudText('hud-time',`${n(b.time)} 秒`);
+ setHudText('hud-enemies',`${b.enemies.filter(enemy=>!enemy.dead).length} 活动 / ${Math.max(0,b.total-b.spawned)} 待到达`);
+ const arrivals=byId('arrival-progress');
+ if(arrivals){
+  if(arrivals.value!==b.spawned)arrivals.value=b.spawned;
+  setHudText('arrival-count',`${b.spawned} / ${b.queue.length}`);
+  entranceIntel?.updateClock(b);
+ }
+ const wave=byId('hud-wave');
+ if(wave&&wave.hidden===!!b.bossKilled)wave.hidden=!b.bossKilled;
+ setHudText('hud-wave',b.bossKilled?'首领已击败 · 清理余敌':'');
 }
 function frame(time){const dt=Math.min(.1,(time-lastTime)/1000||0);lastTime=time;let events=[];
  try{if(screen==='run'&&state?.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&!interactionLocked()){accumulator+=dt*ctx.speed;let steps=0;while(accumulator>=.05&&steps++<12){accumulator-=.05;const result=stepBattle(state,.05);events.push(...(result.events||[]));if(result.finished){Run.finishBattle(state,{won:result.finished==='won'});clearInput();settle();save();render();audio.play(state.phase==='lost'?'defeat':'victory');break;}}}else if(state?.phase!=='battle')accumulator=0;
  if(visibleBattle()&&state.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&!interactionLocked())field.setInterpolation(accumulator/.05);
- if(visibleBattle())field.render(time,events);if(tutorialSession&&screen==='run')updateTutorialTargets(tutorialRoot,tutorialSession,state,ctx,field,time);for(const event of events)audio.play(event.type);audio.update({danger:state?.battle?.danger||0,boss:state?.currentNode?.type==='boss',paused:state?.phase==='battle'&&(ctx.paused||screen!=='run'||!!modalRoot.children.length||interactionLocked())});if(time-lastHud>200){lastHud=time;updateHud();}
+ if(visibleBattle()){field.render(time,events);entranceIntel?.position();}if(tutorialSession&&screen==='run')updateTutorialTargets(tutorialRoot,tutorialSession,state,ctx,field,time);for(const event of events)audio.play(event);audio.update({danger:state?.battle?.danger||0,boss:state?.currentNode?.type==='boss',paused:state?.phase==='battle'&&(ctx.paused||screen!=='run'||!!modalRoot.children.length||interactionLocked())});if(visibleBattle()&&state.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&time-lastHud>200){lastHud=time;updateHud();}
  }catch(error){ctx.paused=true;reportError(error);}requestAnimationFrame(frame);}
 let lastError='';function reportError(error){const message=error?.stack||String(error);if(lastError===message)return;lastError=message;console.error(error);toast(`游戏运行遇到问题：${error?.message||error}。当前安全存档仍保留。`,true);}
 window.addEventListener('error',event=>reportError(event.error||event.message));

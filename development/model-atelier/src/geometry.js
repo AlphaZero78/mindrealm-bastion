@@ -16,10 +16,12 @@ export function palette(faction = 'enemy', warm = false) {
     return material;
   };
   return {
-    hull: make('Hull', hostile ? 0x45434f : 0x48656a, 0.82, 0.3),
+    // The cast housing has a broader reflection than the machined rim.
+    // A matte finish inside vents keeps the opening readable at board scale.
+    hull: make('Hull', hostile ? 0x45434f : 0x48656a, 0.82, hostile ? 0.46 : 0.3, { clearcoat: hostile ? 0.13 : 0.26 }),
     armor: make('Armor', hostile ? 0x77717e : 0xa9c0bd, 0.73, 0.3),
     edge: make('Machined edges', hostile ? 0xb0a9b3 : 0xd4e4dc, 0.9, 0.22),
-    dark: make('Recesses', hostile ? 0x191923 : 0x173137, 0.76, 0.37),
+    dark: make('Recesses', hostile ? 0x191923 : 0x173137, hostile ? 0.58 : 0.76, hostile ? 0.64 : 0.37, { clearcoat: hostile ? 0.04 : 0.26 }),
     gold: make('Resonator alloy', hostile ? 0x9d7c73 : 0xbba16d, 0.82, 0.26),
     accent: make('Signal enamel', hostile ? 0xc86566 : 0x229f98, 0.52, 0.27, { emissive, emissiveIntensity: 0.24 }),
     energy: make('Energy', energy, 0.22, 0.22, { emissive, emissiveIntensity: 2.15 }),
@@ -140,7 +142,7 @@ export function box(parent, name, size, position, material, rotation = [0, 0, 0]
   return mesh(parent, name, roundedBoxGeometry(size, Math.min(bevel, Math.min(...size) * 0.23)), material, position, rotation);
 }
 
-export function panel(parent, name, points, depth, position, material, rotation = [Math.PI / 2, 0, 0], bevel = 0.018, cornerRadius = 0) {
+export function panel(parent, name, points, depth, position, material, rotation = [Math.PI / 2, 0, 0], bevel = 0.018, cornerRadius = 0, openings = []) {
   const shape = new THREE.Shape();
   if (cornerRadius > 0) {
     for (let i = 0; i < points.length; i++) {
@@ -157,6 +159,11 @@ export function panel(parent, name, points, depth, position, material, rotation 
     }
   } else points.forEach(([x, y], index) => index ? shape.lineTo(x, y) : shape.moveTo(x, y));
   shape.closePath();
+  for (const contour of openings) {
+    const hole = new THREE.Path(contour.map(([x, y]) => new THREE.Vector2(x, y)));
+    hole.closePath();
+    shape.holes.push(hole);
+  }
   const b = Math.min(bevel, depth * 0.22);
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: Math.max(0.001, depth - b * 2), bevelEnabled: b > 0,

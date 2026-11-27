@@ -12,3 +12,15 @@ Author: Rob Tuytel / Poly Haven
 Source: https://polyhaven.com/a/blue_metal_plate
 License: Creative Commons CC0 1.0 Universal (same legalcode above)
 Use in this game: subtle surface wear and varying metal roughness, shared by models.
+
+Rocky Terrain 02, original 1K diffuse and OpenGL normal maps
+Author: Amal Kumar / Poly Haven
+Source: https://polyhaven.com/a/rocky_terrain_02
+License: Creative Commons CC0 1.0 Universal (same legalcode above)
+Use: rock grain and relief lighting on the generated battlefield.
+
+Boulder 01, vertex-coloured field LOD
+Author: Rico Cilliers / Poly Haven
+Source: https://polyhaven.com/a/boulder_01
+License: Creative Commons CC0 1.0 Universal (same legalcode above)
+Use: the source scan was simplified and its diffuse colours baked into the mesh.

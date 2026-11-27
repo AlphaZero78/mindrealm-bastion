@@ -308,6 +308,19 @@ function buildSiegeRam() {
     { z: -1.34, w: 0.91, h: 0.58 },
   ], m.armor);
   box(ram, 'ram_impact_face', [0.96, 0.61, 0.13], [0, 0, -1.35], m.dark, [0, 0, 0], 0.055);
+  // Two wear plates share the existing six studs. The centre joint exposes
+  // the dark backing plate as the head extends along the guide rails.
+  const liners = group(ram, 'ram_impact_liners', [0, 0, -1.424]);
+  const linerOutline = [
+    [-0.454, -0.109], [-0.417, -0.142], [0.417, -0.142], [0.454, -0.109],
+    [0.454, 0.100], [0.416, 0.134], [-0.416, 0.134], [-0.454, 0.100],
+  ];
+  const studBores = [-0.30, 0, 0.30].map(x => Array.from({ length: 16 }, (_, i) => {
+    const angle = i * TAU / 16;
+    return [x + 0.102 * Math.cos(angle), 0.012 + 0.102 * Math.sin(angle)];
+  }));
+  panel(liners, 'ram_upper_impact_liner', linerOutline, 0.036, [0, 0.158, 0], m.armor, [0, 0, 0], 0.004, 0, studBores);
+  panel(liners, 'ram_lower_impact_liner', linerOutline, 0.036, [0, -0.158, 0], m.armor, [0, 0, Math.PI], 0.004, 0, studBores);
   for (const x of [-0.30, 0, 0.30]) {
     for (const y of [-0.17, 0.17]) {
       cylinder(ram, `ram_impact_stud_${x}_${y}`, 0.075, 0.095, 0.15, [x, y, -1.46], m.edge, [Math.PI / 2, 0, 0], 12);
@@ -571,6 +584,17 @@ function buildBandwidthJammer() {
     torus(mast, `jammer_induction_coil_${i}`, 0.19 + i * 0.025, 0.025, [0, y, 0], i === 1 ? m.energy : m.armor, [Math.PI / 2, 0, 0]);
     cylinder(mast, `jammer_coil_hub_${i}`, 0.10, 0.10, 0.12, [0, y, 0], m.dark, [0, 0, 0], 24);
   }
+  // Each stamped reflector spans the existing rails behind its six dipoles.
+  // Two dipoles remain visible across each of the three open windows.
+  const reflectorOutline = [
+    [-0.217, -0.365], [-0.178, -0.418], [0.178, -0.418], [0.217, -0.365],
+    [0.217, 0.365], [0.178, 0.418], [-0.178, 0.418], [-0.217, 0.365],
+  ];
+  const slotOutline = [
+    [-0.166, -0.071], [-0.140, -0.100], [0.140, -0.100], [0.166, -0.071],
+    [0.166, 0.071], [0.140, 0.100], [-0.140, 0.100], [-0.166, 0.071],
+  ];
+  const slots = [-0.28, 0, 0.28].map(y => slotOutline.map(([sx, sy]) => [sx, y + sy]));
   for (const side of [-1, 1]) {
     const label = side < 0 ? 'L' : 'R';
     const panelJoint = joint(mast, joints, `panel${label}`, [side * 0.15, 0.74, 0], [0, side * 0.10, 0]);
@@ -583,6 +607,8 @@ function buildBandwidthJammer() {
       sphere(panelJoint, `jammer_dipole_tip_${label}_${i}`, 0.026, [side * (0.43 + (i % 2) * 0.09), y, -0.015], m.accent);
     }
     rod(panelJoint, `jammer_panel_diagonal_${label}`, [0, -0.40, 0.04], [side * 0.54, 0.40, 0.04], 0.018, m.hull, 10);
+    const reflector = group(panelJoint, `jammer_reflector_${label}`, [side * 0.335, 0, 0.027]);
+    panel(reflector, `jammer_slotted_sheet_${label}`, reflectorOutline, 0.030, [0, 0, 0], m.hull, [0, 0, 0], 0.003, 0, slots);
   }
   const crown = joint(mast, joints, 'crown', [0, 1.38, 0]);
   torus(crown, 'jammer_crown_loop', 0.27, 0.030, [0, 0, 0], m.armor, [Math.PI / 2, 0, 0]);

@@ -371,6 +371,12 @@ function buildMirror(variant) {
     rod(mirror, `mirror_primary_coral_split_${tag}`, [0, -0.72, -0.17], [side * 1.04, 0.22, -0.17], 0.035, m.accent);
     rod(mirror, `mirror_primary_facet_${tag}`, [side * 1.04, 0.22, -0.17], [side * 0.58, 0.9, -0.17], 0.025, m.gold);
     bearing(mirror, `mirror_primary_axis_${tag}`, 0.16, 0.55, [0, 0.75 * side, 0], m, 'y');
+    const lensSeat = group(mirror, `mirror_lens_seat_${tag}`);
+    // The retaining lip follows the glass perimeter and leaves the central split clear.
+    const outside = points.map(([x, y]) => [x * 0.962, y * 0.962]);
+    const inside = points.map(([x, y]) => [x * 0.865, y * 0.865]).reverse();
+    panel(lensSeat, `mirror_lens_bezel_${tag}`, [...outside, ...inside],
+      0.074, [0, 0, -0.132], m.edge, [0, 0, 0], 0.014);
   }
   const scanner = joint(body, joints, 'scanner', 'mirror_scanning_bar', [0, 2.43, -2.18]);
   box(scanner, 'mirror_scanner_crossbar', [2.2, 0.065, 0.075], [0, 0, 0], m.energy, [0, 0, 0], 0.018);
@@ -594,6 +600,15 @@ function buildReforger(variant) {
     frame(gate, `reforger_gate_frame_${tag}`, points, -0.12, m.edge, 0.045);
     for (const y of [-0.42, 0, 0.42]) rod(gate, `reforger_gate_rib_${tag}_${y}`, [0, y, -0.13], [-side * 0.65, y * 0.75, -0.13], 0.045, m.gold);
     bearing(gate, `reforger_gate_axis_${tag}`, 0.17, 0.65, [0, 0, 0.06], m, 'y');
+    const liner = group(gate, `reforger_gate_liner_${tag}`);
+    // Two raised facing plates share the existing ribs, leaving a dark expansion joint around each.
+    const tile = [[0.16, 0.115], [0.23, 0.065], [0.73, 0.065], [0.73, 0.205],
+      [0.64, 0.255], [0.235, 0.326], [0.16, 0.285]];
+    for (const direction of SIDES) {
+      panel(liner, `reforger_gate_facing_${tag}_${direction < 0 ? 'lower' : 'upper'}`,
+        tile.map(([x, y]) => [-side * x, direction * y]),
+        0.06, [0, 0, -0.116], m.armor, [0, 0, 0], 0.013);
+    }
   }
   const hammer = joint(body, joints, 'hammer', 'reforger_press_hammer', [0, 3.55, -2.62]);
   for (const side of SIDES) rod(body, `reforger_press_gantry_${side}`, [side * 0.82, 3.22, -1.30], [side * 0.82, 4.20, -2.62], 0.13, m.hull);

@@ -10,6 +10,7 @@
 
 | 文件 | 用途 |
 | --- | --- |
+| [build-expedition-art.py](../../web-tools/build-expedition-art.py) | 从 11c 制作主菜单静帧和 4 秒无声循环，并生成事件插画蒙版。`--chapter-clips` 从原镜头 03 第 6 秒、05 第 4 秒取出噪声边境和记忆工厂的背景。统御核心沿用 11c 的静帧。 |
 | `creative-brief.json`、`shotlist.json` | 世界观、画面和叙事时间安排。 |
 | `narration.zh-CN.txt` | 便于阅读和修改的完整旁白。 |
 | `cloud-shots.json` | 14 段源镜头的生成提示词和剪辑位置。 |

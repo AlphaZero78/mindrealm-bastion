@@ -16,3 +16,27 @@ export const frontlineByAct=[
  ['memory_runner','remote_hunter','siege_ram'],
  ['armored_worm','ordered_sentinel','detonation_shell'],
 ];
+
+const guard={shieldFraction:.18,arc:120,reduction:.7};
+const raid={scan:8,range:4.5,windup:1.2,recovery:6,power:.8};
+const tactics={
+ scrap_bulwark:{guard,brief:'持盾吸引火力，正面直击减伤'},
+ ordered_sentinel:{guard,brief:'持盾吸引火力，正面直击减伤'},
+ shield_echo:{relay:{radius:6,fraction:.15},brief:'为自己和附近一面重盾补盾'},
+ echo_glider:{raid,brief:'锁定最近高台，脉冲加速友军'},
+ null_wing:{raid,brief:'锁定最近高台，干扰防线带宽'}
+};
+export function enemyTactics(state,type){
+ return (!state||state.difficultyRevision>=6)?tactics[type]:undefined;
+}
+export function tacticDescription(tactic){
+ if(tactic?.guard){const g=tactic.guard;return `入场护盾相当于生命上限的 ${g.shieldFraction*100}%。有盾时，能打到它的构造会优先攻击它。正面 ${g.arc}° 内的直射和近战伤害在盾上降低 ${Math.round(g.reduction*100)}%。从侧后攻击，或使用迫击炮、无人机，可以绕过这层减伤。盾破后失去吸引火力的效果，补盾后恢复。`;}
+ if(tactic?.raid){const r=tactic.raid;return `搜索 ${r.scan} 格内最近的高台构造，飞到 ${r.range} 格内锁定 ${r.windup} 秒，造成攻击力 ${r.power*100}% 的伤害。射击后向火种飞行 ${r.recovery} 秒，再寻找高台。锁定期间击落它可以取消这次空袭。`;}
+ if(tactic?.relay)return `每次自身补盾时，也为 ${tactic.relay.radius} 格内护盾比例最低的一架重盾单位补至其生命上限的 ${tactic.relay.fraction*100}%。击破投射器可以截断这条补给线。`;
+ return '';
+}
+export const escortByAct=[
+ ['scrap_bulwark','shield_echo','echo_glider'],
+ ['siege_ram','repair_skiff'],
+ ['ordered_sentinel','shield_conductor','null_wing']
+];

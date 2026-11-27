@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AudioDirector,UI_CUES} from '../../game/web/view/audio.js';
+import {AudioDirector,AUDIO_FILES,UI_CUES,combatSound} from '../../game/web/view/audio.js';
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 class Param{
@@ -36,6 +36,16 @@ function harness(){
 }
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};}
 
+test('a new gesture resumes a suspended context even after an earlier gesture found its scene ready',async()=>{
+  const audio=harness();let resumes=0;
+  try{
+    audio.appliedGeneration=audio.generation;
+    audio.context.resume=async()=>{resumes++;audio.context.state='running';};
+    await audio.unlock();audio.context.state='suspended';
+    assert.equal(await audio.unlock(),true);assert.equal(resumes,1);assert.equal(audio.context.state,'running');
+  }finally{audio.dispose();}
+});
+
 test('video focus silences game audio without changing or losing volume preferences',()=>{
  const audio=harness();try{
   audio.setVolumes({master:.65,music:.3,sfx:.4,ui:.2});audio.setMediaFocus(true);near(audio.master.gain.value,0);
@@ -51,7 +61,7 @@ test('click and deployment use distinct short tonal sections with a zero-ended e
     const audio=harness();try{
       await audio.play(name);const voice=audio.interactionVoice,source=voice.source,profile=UI_CUES[name];
       const [when,offset,inputDuration]=source.started,duration=inputDuration/source.playbackRate.value;
-      assert.equal(source.buffer,audio.buffers.get('click'),'all short UI cues reuse the retained licensed tonal source');
+      assert.equal(source.buffer,audio.buffers.get('click'),'all interface cues use the original computer sound');
       near(duration,source.stops[0]-when);assert.ok(offset>=0&&offset+inputDuration<=source.buffer.duration);
       const events=voice.gain.gain.events;assert.deepEqual(events[0],{method:'set',value:0,time:when,constant:undefined});
       assert.equal(events.at(-1).value,0);assert.equal(events.at(-1).method,'ramp');near(events.at(-1).time,when+duration);
@@ -87,7 +97,7 @@ test('same action favors deployment, fades a preceding click, and rapid repeated
 });
 
 test('slow decode cannot replay superseded or stale UI requests',async()=>{
-  const audio=harness(),gate=deferred();audio.load=()=>gate.promise;
+  const audio=harness(),gate=deferred();audio.buffers.clear();audio.load=()=>gate.promise;
   try{
     const click=audio.play('click'),deploy=audio.play('deploy');audio.context.advance(.04);gate.resolve({duration:5});await Promise.all([click,deploy]);
     assert.equal(audio.context.sources.length,1);assert.equal(audio.interactionVoice.name,'deploy');assert.equal(audio.pendingEffects,0);
@@ -98,8 +108,9 @@ test('slow decode cannot replay superseded or stale UI requests',async()=>{
 
 test('dense combat leaves capacity for current interaction and does not queue an audible UI backlog',async()=>{
   const audio=harness();try{
-    for(let i=0;i<12;i++){await audio.play('shot');audio.context.advance(.081);}assert.equal(audio.activeEffects.size,12);
-    await audio.play('heavy');assert.equal(audio.context.sources.length,12);await audio.play('click');assert.equal(audio.activeEffects.size,13);assert.equal(audio.interactionVoice.name,'click');
+    for(let i=0;i<12;i++){await audio.play('shot');audio.context.advance(.081);}
+    await audio.play('heavy');assert.equal(audio.activeEffects.size,12);
+    await audio.play('click');assert.equal(audio.activeEffects.size,13);assert.equal(audio.interactionVoice.name,'click');
     audio.context.advance(.01);await audio.play('deploy');assert.equal(audio.activeEffects.size,14);audio.context.advance(.011);assert.equal(audio.activeEffects.size,13);
     for(let i=0;i<100;i++){audio.context.advance(.02);await audio.play('click');assert.ok(audio.activeEffects.size<=14);}audio.context.advance(4);assert.equal(audio.activeEffects.size,0);assert.equal(audio.pendingEffects,0);
   }finally{audio.dispose();}
@@ -110,12 +121,12 @@ test('muting, suspended audio and disposal suppress both immediate and delayed e
     const audio=harness();try{audio.setVolumes({[kind]:0});let loads=0;audio.load=async()=>{loads++;return {duration:5};};await audio.play('click');assert.equal(loads,0);audio.setVolumes({[kind]:.5});await audio.play('click');assert.equal(audio.context.sources.length,1);}finally{audio.dispose();}
   }
   for(const action of ['mute','suspend','dispose']){
-    const audio=harness(),gate=deferred();audio.load=()=>gate.promise;try{const pending=audio.play('deploy');if(action==='mute')audio.setVolumes({ui:0});if(action==='suspend')audio.context.state='suspended';if(action==='dispose')audio.dispose();gate.resolve({duration:5});await pending;assert.equal(audio.context.sources.length,0);assert.equal(audio.pendingEffects,0);}finally{audio.dispose();}
+    const audio=harness(),gate=deferred();audio.buffers.clear();audio.load=()=>gate.promise;try{const pending=audio.play('deploy');if(action==='mute')audio.setVolumes({ui:0});if(action==='suspend')audio.context.state='suspended';if(action==='dispose')audio.dispose();gate.resolve({duration:5});await pending;assert.equal(audio.context.sources.length,0);assert.equal(audio.pendingEffects,0);}finally{audio.dispose();}
   }
 });
 
 test('truncated and empty buffers never schedule past available source data',async()=>{
-  for(const length of [0,.003,.025,.241])for(const name of ['click','deploy']){
+  for(const length of [0,.003,.10,.241,.77])for(const name of ['click','deploy']){
     const audio=harness();audio.buffers.set('click',{duration:length});try{
       await audio.play(name);if(!length){assert.equal(audio.activeEffects.size,0);assert.ok(audio.context.sources.every(s=>!s.started));continue;}
       const voice=audio.interactionVoice,source=voice.source,[when,offset,duration]=source.started;assert.ok(duration>0);assert.ok(offset+duration<=length+1e-10);
@@ -124,9 +135,46 @@ test('truncated and empty buffers never schedule past available source data',asy
   }
 });
 
+test('combat plays one original recording at its native pitch and duration for each audible event',async()=>{
+  const audio=harness();
+  try{
+    assert.ok(AUDIO_FILES.click.endsWith('/computerNoise_001.ogg'));
+    assert.deepEqual([UI_CUES.click.duration,UI_CUES.deploy.duration],[.065,.18]);
+    const examples=[
+      [{type:'shot',sourceType:'pulse_array'},'shot','laserSmall_000'],
+      [{type:'shot',sourceType:'focus_rail'},'heavy','laserLarge_001'],
+      [{type:'shot',actionKind:'indirect'},'explosion','lowFrequency_explosion_000'],
+      [{type:'shot',actionKind:'melee'},'hit','impactMetal_002'],
+      [{type:'shot',stage:'impact',secondary:true},'hit','impactMetal_002'],
+      [{type:'shot',stage:'release',shieldDamage:4},'shield','forceField_001'],
+      [{type:'shot',stage:'impact',deflected:2},'shield','forceField_001'],
+      [{type:'kill'},'explosion','lowFrequency_explosion_000'],
+      [{type:'boss',action:'phase'},'heavy','laserLarge_001']
+    ];
+    for(const [event,expected,file] of examples){
+      assert.equal(combatSound(event),expected);await audio.play({...event,sequence:4});
+      assert.equal(audio.effectNodes.size,1);
+      const [voice]=audio.effectNodes.values(),source=voice.source;
+      assert.ok(AUDIO_FILES[expected].endsWith('/'+file+'.ogg'));
+      assert.equal(voice.name,expected);assert.equal(source.buffer,audio.buffers.get(expected));
+      assert.equal(source.playbackRate.value,1);assert.deepEqual(source.started,[]);assert.deepEqual(source.stops,[]);
+      audio.context.advance(3.1);assert.equal(audio.activeEffects.size,0);
+    }
+    await audio.play({type:'shot',actionKind:'chain',secondary:true});assert.equal(audio.activeEffects.size,0);
+    const before=audio.context.sources.length;
+    for(const name of ['shield','explosion'])await audio.play(name);
+    audio.context.advance(.12);
+    for(const name of ['shield','explosion'])await audio.play(name);
+    assert.equal(audio.context.sources.length,before+2,'overlapping events do not retrigger the long recordings');
+    audio.context.advance(.6);
+    for(const name of ['shield','explosion'])await audio.play(name);
+    assert.equal(audio.context.sources.length,before+4);
+  }finally{audio.dispose();}
+});
+
 test('failed loading or source scheduling frees capacity, and a later valid click still works',async()=>{
   const audio=harness();try{
-    audio.load=async()=>{throw Error('decode failed');};await audio.play('click');assert.equal(audio.pendingEffects,0);assert.equal(audio.activeEffects.size,0);
+    audio.buffers.clear();audio.load=async()=>{throw Error('decode failed');};await audio.play('click');assert.equal(audio.pendingEffects,0);assert.equal(audio.activeEffects.size,0);
     audio.load=async()=>({duration:5});audio.context.advance(.1);audio.context.failStart=true;await audio.play('click');assert.equal(audio.pendingEffects,0);assert.equal(audio.activeEffects.size,0);assert.equal(audio.effectNodes.size,0);assert.ok(audio.context.sources.every(s=>s.disconnected));
     audio.context.failStart=false;audio.context.advance(.1);await audio.play('click');assert.equal(audio.activeEffects.size,1);
   }finally{audio.dispose();}

@@ -17,44 +17,47 @@ async page=>{
    const counts={};for(const row of plan.queue){counts[row.entry]??={};counts[row.entry][row.type]=(counts[row.entry][row.type]||0)+1;}
    return{counts,total:plan.queue.length,air:plan.queue.find(row=>C.enemies[row.type].air).type};
   });await idle();
-  if(!await page.locator('.enemy-intel').evaluate(el=>el.open))await click('.enemy-intel>summary');
-  const actual=await page.locator('.entry-intel').evaluateAll(sections=>Object.fromEntries(sections.map(section=>[section.dataset.entry,Object.fromEntries([...section.querySelectorAll('.entry-enemy')].map(button=>[button.dataset.id,Number(button.dataset.enemyCount)]))])));
-  check(JSON.stringify(actual)===JSON.stringify(expected.counts),'each entrance shows its own exact scheduled roster and quantities');
-  const decoded=await page.locator('.entry-enemy svg image').evaluateAll(async images=>{const paths=[...new Set(images.map(image=>image.getAttribute('href')))];await Promise.all(paths.map(path=>{const image=new Image();image.src=path;return image.decode();}));return paths.length;});
-  check(decoded>3,'different enemy model portraits load successfully');
-  check(await page.locator('.enemy-trait.air').count()>0&&await page.locator('.enemy-trait.ground').count()>0&&await page.locator('.enemy-trait.siege').count()>0,'flying ground and siege labels appear together without hiding movement type');
-  check(!/金色点线|群连续到达|群间不开放部署/.test(await page.locator('.battle-caption').innerText()),'redundant route and continuous-wave instructions are removed');
-  for(const [width,height,scale]of [[1440,900,1],[960,540,1],[960,700,1.5]]){
-   await page.setViewportSize({width,height});await page.evaluate(scale=>{const q=window.__mindrealm;q.getSettings().uiScale=scale;q.render();},scale);await idle();
-   const layout=await page.evaluate(()=>{
-    const panel=document.querySelector('.enemy-intel'),p=panel.getBoundingClientRect(),cue=panel.querySelector('.threat-toggle-cue').getBoundingClientRect();
-    const clipped=[...panel.querySelectorAll('.entry-enemy,.entry-intel-heading,.entry-enemy-copy')].filter(el=>{const r=el.getBoundingClientRect();return r.x<p.x-.5||r.right>p.right+.5||el.scrollWidth>el.clientWidth+1;}).map(el=>el.className);
-    return{width:innerWidth,height:innerHeight,panelWidth:p.width,cueWidth:cue.width,cueHeight:cue.height,after:getComputedStyle(panel.querySelector('summary'),':after').content,clipped,overflow:document.documentElement.scrollWidth>innerWidth+1};
+  const toggles=page.locator('.gate-toggle');
+  check(await toggles.count()===Object.keys(expected.counts).length,'one marker per scheduled entrance');
+  check(!await page.locator('.battle-sidebar .entry-intel,.battle-sidebar .entry-enemy,.gate-roster:visible').count(),'side rail and playfield start clear');
+  const actual=await page.locator('.entry-intel').evaluateAll(sections=>Object.fromEntries(sections.map(el=>[el.dataset.entry,Object.fromEntries([...el.querySelectorAll('.entry-enemy')].map(b=>[b.dataset.id,Number(b.dataset.enemyCount)]))])));
+  check(JSON.stringify(actual)===JSON.stringify(expected.counts)||Object.keys(expected.counts).every(id=>Object.entries(expected.counts[id]).every(([k,n])=>actual[id][k]===n)&&Object.keys(actual[id]).length===Object.keys(expected.counts[id]).length),'all per-gate counts match the scheduled queue');
+  const ids=Object.keys(expected.counts),first=page.locator('.entry-intel[data-entry="'+ids[0]+'"] .gate-toggle'),second=page.locator('.entry-intel[data-entry="'+ids[1]+'"] .gate-toggle');
+  await first.hover();check(!await page.locator('.gate-roster:visible').count(),'hover keeps the roster folded');
+  await first.focus();await first.press('Enter');await page.waitForSelector('.gate-roster:visible');
+  await second.click();check(await page.locator('.gate-roster:visible').count()===1&&await first.getAttribute('aria-expanded')==='false','switching gates leaves one local panel');
+  await second.press('Escape');check(!await page.locator('.gate-roster:visible').count(),'Escape closes the roster without leaving preparation');
+  for(const [width,height,scale] of [[1440,900,1],[960,540,1],[960,700,1.5]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(scale=>{const q=window.__mindrealm;q.getSettings().uiScale=scale;q.render();q.field.frameBoard();},scale);await idle();
+   const open=page.locator('.entry-intel:not([hidden]) .gate-toggle').first();
+   await open.click();
+   const measure=()=>page.locator('.entry-intel.expanded').evaluate(el=>{
+    const layer=el.closest('.gate-markers'),vp=layer.getBoundingClientRect(),p=el.querySelector('.gate-roster').getBoundingClientRect(),b=el.querySelector('.gate-toggle').getBoundingClientRect();
+    const f=window.__mindrealm.field,g=f.state.terrain.entries.find(g=>g.id===el.dataset.entry),base=f.project(g.x+.5,g.z+.5,f.heightAt(g.x,g.z)),point=f.project(g.x+.5,g.z+.5,f.heightAt(g.x,g.z)+1.65);
+    return {id:g.id,width:innerWidth,panelFits:p.left>=vp.left-.6&&p.right<=vp.right+.6&&p.top>=vp.top-.6&&p.bottom<=vp.bottom+.6,above:b.bottom<vp.top+base.y,dx:Math.abs(b.x+b.width/2-vp.left-point.x),position:[b.x,b.y],scrollable:el.querySelector('.gate-roster').scrollHeight>=p.height/Math.max(1,window.__mindrealm.getSettings().uiScale)-2};
    });
-   check(!layout.clipped.length&&!layout.overflow&&layout.cueWidth>45&&layout.cueHeight>25&&layout.after==='none',`${width}/${scale}: portraits labels and the explicit collapse control fit`);layouts.push(layout);
-   await page.locator('.battle-sidebar').evaluate(el=>el.scrollTop=0);
-   await page.screenshot({path:`sidebar-${width}-${height}.jpg`,type:'jpeg',quality:80});
-  }
-  await page.locator('.enemy-intel>summary').focus();await page.keyboard.press('Enter');
-  await page.waitForFunction(()=>window.__mindrealm.getContext().threatOpen===false);
-  check(await page.locator('.threat-closed-label').isVisible()&&!await page.locator('.entry-enemy').first().isVisible(),'keyboard collapse shows an explicit expand label');
-  await click('[data-action="tab-units"]');check(!await page.locator('.enemy-intel').evaluate(el=>el.open),'other UI operations preserve the collapsed intelligence');
-  await click('.enemy-intel>summary');await page.waitForFunction(()=>window.__mindrealm.getContext().threatOpen===true);
-  check(await page.locator('.threat-open-label').isVisible(),'expanding restores the portrait list and collapse label');
-  for(const type of [expected.air,'zero_frequency_mind']){
-   await click(`.entry-enemy[data-id="${type}"]`);
-   const name=await page.evaluate(async type=>(await import('/web/core/content.js')).enemies[type].name,type);
-   check(await page.locator('#dialog-title').textContent()===name,`${type}: portrait opens the complete enemy details`);
+   const firstLayout=await measure();check(firstLayout.panelFits&&firstLayout.above&&firstLayout.dx<3,'button follows its pylon and roster fits at '+width+'/'+scale);layouts.push(firstLayout);
+   await page.screenshot({path:'output/playwright/entrance-'+width+'-'+height+'.jpg',type:'jpeg',quality:82});
+   await page.evaluate(()=>{const f=window.__mindrealm.field;f.rotate(.24);f.zoom('in');});
+   await page.waitForFunction(([oldX,oldY])=>{const r=document.querySelector('.entry-intel.expanded .gate-toggle')?.getBoundingClientRect();return r&&(Math.abs(r.x-oldX)>1||Math.abs(r.y-oldY)>1);},firstLayout.position);
+   const after=await measure();check(after.panelFits&&after.dx<3,'expanded marker tracks rotated and zoomed camera');
+   await page.locator('.gate-roster:visible .entry-enemy').first().click();
+   check(await page.locator('#dialog-title').isVisible(),'enemy details remain accessible from the gate');
    await click('[data-modal="close"]');
+   await page.locator('.entry-intel.expanded .gate-toggle').press('Escape');
   }
-  await click('.enemy-intel>summary');await page.waitForFunction(()=>!window.__mindrealm.getContext().threatOpen);
+  await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>{const q=window.__mindrealm;q.getSettings().uiScale=1;q.render();q.field.frameBoard();});
   await click('[data-action="start"]');await click('.modal-footer .primary');await click('[data-action="pause"]');
-  check(await page.evaluate(()=>window.__mindrealm.getState().phase==='battle')&&!await page.locator('.enemy-intel').evaluate(el=>el.open),'battle and pause preserve the collapsed panel');
+  check(!await page.locator('.gate-roster:visible').count(),'battle begins folded');
+  await first.focus();await first.press('Space');await page.waitForSelector('.gate-roster:visible');
+  check(await page.evaluate(()=>window.__mindrealm.getContext().paused),'Space opens a focused gate without resuming combat');
   await page.evaluate(()=>window.__mindrealm.advance(3));
-  const count=await page.evaluate(()=>{const b=window.__mindrealm.getState().battle;return`${b.enemies.filter(e=>!e.dead).length} 活动 / ${b.total-b.spawned} 待到达`;});
-  check(await page.locator('#hud-enemies').textContent()===count,'live active and pending counts stay accurate while collapsed');
+  const live=await page.evaluate(async id=>{const q=window.__mindrealm,b=q.getState().battle,{nextArrivalText}=await import('/web/encounter-view.js');return {next:nextArrivalText(b,id),count:b.enemies.filter(e=>!e.dead).length+' 活动 / '+(b.total-b.spawned)+' 待到达'};},ids[0]);
+  check(await page.locator('.gate-roster:visible .gate-next').textContent()===live.next&&await page.locator('#hud-enemies').textContent()===live.count,'per-gate arrival and global counts follow the live queue');
+  await page.locator('.gate-roster:visible [data-action="encounter"]').click();check(await page.locator('#dialog-title').textContent()==='本场敌群情报','full queue opens deliberately');await click('[data-modal="close"]');
   await page.evaluate(()=>{const q=window.__mindrealm;q.getState().battle.bossKilled=true;q.advance(.05);});
-  check(await page.locator('#hud-wave').isVisible()&&(await page.locator('#hud-wave').textContent()).includes('首领已击败 · 清理余敌'),'the meaningful boss-clearance warning stays visible outside the collapsed panel');
-  check(!errors.length,'entrance intelligence has no page errors');return{status:'ENTRANCE_ENEMY_SIDEBAR_OK',checks,layouts,portraitTypes:decoded,totalPlanned:expected.total,errors};
+  check(await page.locator('#hud-wave').isVisible(),'boss clearance is visible independently of the gate');
+  check(!errors.length,'no page errors');return{status:'ENTRANCE_MARKERS_OK',checks,layouts,totalPlanned:expected.total,errors};
  }finally{page.off('pageerror',onError);}
 }

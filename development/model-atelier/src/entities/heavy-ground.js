@@ -131,6 +131,16 @@ function buildArmoredWorm() {
       [-width * 0.26, 0.34, -0.13], [width * 0.26, 0.34, -0.13],
       [-width * 0.26, 0.34, 0.13], [width * 0.26, 0.34, 0.13],
     ], m.edge, 'y', 0.025);
+    if (i < 5) {
+      const lap = group(segment, `worm_segment_${i}_lap_strip`, [0, 0.326, 0]);
+      // Paired wear strips follow the trailing bevel, clear of the spinal rail and the bolts.
+      const strip = [[0.095, 0.156], [width * 0.33, 0.175], [width * 0.37, 0.169],
+        [width * 0.328, 0.221], [width * 0.275, 0.238], [0.095, 0.215]];
+      for (const side of SIDES) {
+        panel(lap, `worm_segment_${i}_wear_edge_${side < 0 ? 'L' : 'R'}`,
+          strip.map(([x, z]) => [side * x, z]), 0.028, [0, 0, 0], m.edge, undefined, 0.006);
+      }
+    }
     for (const side of SIDES) {
       const tag = side < 0 ? 'L' : 'R';
       const plate = group(segment, `worm_plate_${tag}${i}`, [side * width * 0.42, 0.17, 0], [0, 0, side * 0.12]);

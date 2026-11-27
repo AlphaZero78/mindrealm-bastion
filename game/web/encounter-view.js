@@ -1,5 +1,6 @@
 import {enemies} from './core/content.js';
 import {entriesOf} from './core/rules.js';
+import {enemyTactics} from './core/enemy-expansion.js';
 import {escapeHTML as e,icon,n,sprite} from './ui.js';
 
 const abilityHints={
@@ -16,10 +17,10 @@ const entryId=value=>typeof value==='string'?value:value?.id;
 const entryNames={north:'北入口',west:'西入口',east:'东入口',south:'南入口'};
 
 /** Qualitative labels consume the same movement and ability facts as combat. */
-export function enemyBrief(spec){
+export function enemyBrief(spec,state=null){
  return {movement:spec.air?'air':'ground',movementLabel:spec.air?'飞行':'陆地',siege:spec.ability==='siege',
   rank:spec.kind==='boss'?'首领':spec.kind==='elite'?'精英':null,
-  feature:specificHints[spec.id]||abilityHints[spec.ability]||spec.description.split('。')[0]};
+  feature:enemyTactics(state,spec.id)?.brief||specificHints[spec.id]||abilityHints[spec.ability]||spec.description.split('。')[0]};
 }
 
 export function encounterEntries(state,plan){
@@ -31,15 +32,82 @@ export function encounterEntries(state,plan){
   for(const item of scheduled)types.set(item.type,(types.get(item.type)||0)+1);
   return{id,name:definitions.get(id)?.name||entryNames[id]||id,total:scheduled.length,
    firstAt:scheduled.length?Math.min(...scheduled.map(item=>item.at)):null,
-   enemies:[...types].map(([type,count])=>({type,count,...enemyBrief(enemies[type])}))};
+   enemies:[...types].map(([type,count])=>({type,count,...enemyBrief(enemies[type],state)}))};
  });
 }
 
-export function encounterSidebar(state,plan,open=true){
- const combat=state.phase==='battle',entries=encounterEntries(state,plan);
- const cards=entries.map(entry=>`<section class="entry-intel" data-entry="${e(entry.id)}"><header class="entry-intel-heading"><h3>${e(entry.name)}</h3><span>计划 ${entry.total}${entry.firstAt===null?'':` · ${n(entry.firstAt)} 秒起`}</span></header><div class="entry-enemies">${entry.enemies.map(item=>{
+export function nextArrivalText(plan,id){
+ const next=plan.queue?.find((row,index)=>index>=(plan.spawned||0)&&entryId(row.entry)===id);
+ if(!next)return '本入口已无待到达敌人';
+ const seconds=Math.ceil(next.at-(plan.time||0));
+ return `${enemies[next.type].name} · ${seconds>0?`${seconds} 秒后`:'等待入场'}`;
+}
+
+export function encounterProgress(state,plan){
+ const total=plan.queue?.length||0,arrived=plan.spawned||0,combat=state.phase==='battle';
+ return `<section class="arrival-strip" aria-label="计划敌群到达进度"><div class="arrival-heading"><span>已到达</span><b id="arrival-count">${arrived} / ${total}</b></div><progress id="arrival-progress" class="arrival-progress" max="${Math.max(1,total)}" value="${arrived}" aria-label="计划敌人已到达数量"></progress><small id="hud-enemies" ${combat?'':'hidden'}>${combat?`${plan.enemies?.filter(enemy=>!enemy.dead).length||0} 活动 / ${Math.max(0,total-arrived)} 待到达`:''}</small></section><p id="hud-wave" class="encounter-alert" ${combat&&plan.bossKilled?'':'hidden'}>首领已击败 · 清理余敌</p>`;
+}
+
+export function entranceMarkers(state,plan){
+ const entries=encounterEntries(state,plan);
+ const cards=entries.map(entry=>`<section class="entry-intel" data-entry="${e(entry.id)}"><button type="button" class="gate-toggle" data-action="enemy-intel" aria-expanded="false" aria-controls="gate-roster-${e(entry.id)}" aria-label="${e(entry.name)}威胁，计划 ${entry.total} 个敌人">${e(entry.name)} <b>${entry.total}</b><i aria-hidden="true"></i></button><div class="gate-roster" id="gate-roster-${e(entry.id)}" hidden><header class="entry-intel-heading"><h3>${e(entry.name)}威胁</h3><span>计划 ${entry.total}${entry.firstAt===null?'':` · ${n(entry.firstAt)} 秒起`}</span></header><p class="gate-next">${e(nextArrivalText(plan,entry.id))}</p><div class="entry-enemies">${entry.enemies.map(item=>{
   const spec=enemies[item.type];
-  return `<button class="entry-enemy" data-action="enemy-info" data-id="${e(item.type)}" data-enemy-count="${item.count}" title="查看${e(spec.name)}详情" aria-label="${e(spec.name)}，${item.movementLabel}${item.siege?'、攻城':''}${item.rank?'、'+item.rank:''}，${e(item.feature)}，计划 ${item.count} 个，查看详情">${sprite(item.type,'enemies','threat-portrait')}<span class="entry-enemy-copy"><span class="entry-enemy-heading"><strong>${e(spec.name)}</strong><b>×${item.count}</b></span><span class="enemy-traits"><span class="enemy-trait ${item.movement}">${item.movementLabel}</span>${item.siege?'<span class="enemy-trait siege">攻城</span>':''}${item.rank?`<span class="enemy-trait rank">${item.rank}</span>`:''}</span><span class="enemy-feature">${e(item.feature)}</span></span></button>`;
- }).join('')||'<span class="entry-empty">本场暂无计划敌人</span>'}</div></section>`).join('');
- return `<details class="threat-panel enemy-intel" ${open?'open':''}><summary title="展开或收起敌方情报"><span class="intel-summary-label"><strong>入口威胁</strong><small id="hud-enemies" ${combat?'':'hidden'}>${combat?`${plan.enemies?.filter(enemy=>!enemy.dead).length||0} 活动 / ${Math.max(0,plan.total-plan.spawned)} 待到达`:''}</small></span><span class="threat-toggle-cue"><span class="threat-open-label">收起</span><span class="threat-closed-label">展开</span>${icon('arrow')}</span></summary><div class="entrance-list">${cards||'<p class="entry-empty">本场暂无计划敌人</p>'}</div><button class="btn ghost wide encounter-details" data-action="encounter">完整到达队列 ${icon('arrow')}</button></details><p id="hud-wave" class="encounter-alert" ${combat&&plan.bossKilled?'':'hidden'}>${combat&&plan.bossKilled?'首领已击败 · 清理余敌':''}</p>`;
+  return `<button class="entry-enemy" data-action="enemy-info" data-id="${e(item.type)}" data-enemy-count="${item.count}" aria-label="${e(spec.name)}，${item.movementLabel}${item.siege?'、攻城':''}${item.rank?'、'+item.rank:''}，${e(item.feature)}，计划 ${item.count} 个，查看详情">${sprite(item.type,'enemies','threat-portrait')}<span class="entry-enemy-copy"><span class="entry-enemy-heading"><strong>${e(spec.name)}</strong><b>×${item.count}</b></span><span class="enemy-traits"><span class="enemy-trait ${item.movement}">${item.movementLabel}</span>${item.siege?'<span class="enemy-trait siege">攻城</span>':''}${item.rank?`<span class="enemy-trait rank">${item.rank}</span>`:''}</span><span class="enemy-feature">${e(item.feature)}</span></span></button>`;
+ }).join('')||'<span class="entry-empty">本入口暂无计划敌人</span>'}</div><button class="btn ghost wide encounter-details" data-action="encounter">本场完整队列 ${icon('arrow')}</button></div></section>`).join('');
+ return `<div class="gate-markers enemy-intel" role="group" aria-label="入口威胁">${cards}</div>`;
+}
+
+// Reuse the battlefield projection, including its internal resolution and the HUD's CSS zoom.
+export function bindEntranceMarkers(layer,field,openId=null){
+ if(!layer)return null;
+ const gates=new Map(entriesOf(field.state).map(entry=>[entry.id,entry]));
+ const markers=[...layer.querySelectorAll('.entry-intel')].map(element=>({
+  element,gate:gates.get(element.dataset.entry),button:element.querySelector('.gate-toggle'),
+  panel:element.querySelector('.gate-roster'),clock:element.querySelector('.gate-next')
+ })).filter(marker=>marker.gate);
+ let opened=null,lastCamera='';
+ function select(marker){
+  if(opened){opened.element.classList.remove('expanded');opened.button.setAttribute('aria-expanded','false');opened.panel.hidden=true;}
+  opened=marker;
+  if(opened){opened.element.classList.add('expanded');opened.button.setAttribute('aria-expanded','true');opened.panel.hidden=false;}
+  lastCamera='';
+ }
+ function position(){
+  const c=field.camera,w=layer.clientWidth,h=layer.clientHeight;
+  if(!w||!h||!c.width||!c.height)return;
+  const key=[c.x,c.z,c.yaw,c.scale,c.width,c.height,w,h,field.state.terrain.revision].join('/');
+  if(lastCamera===key)return;
+  lastCamera=key;
+  for(const marker of markers){
+   const {gate,element,button,panel}=marker,x=gate.x+.5,z=gate.z+.5,ground=field.heightAt(gate.x,gate.z);
+   const base=field.p(x,z,ground),top=field.p(x,z,ground+1.65);
+   const visible=base.x>=0&&base.x<=c.width&&base.y>=0&&base.y<=c.height;
+   element.hidden=!visible;
+   if(!visible){if(opened===marker)select(null);continue;}
+   const half=button.offsetWidth/2,buttonHeight=button.offsetHeight;
+   const left=Math.max(half+3,Math.min(w-half-3,top.x*w/c.width));
+   const bottom=Math.max(buttonHeight+4,Math.min(h-3,top.y*h/c.height-3));
+   element.style.transform=`translate(${Math.round(left)}px,${Math.round(bottom)}px)`;
+   if(opened!==marker)continue;
+   const width=Math.min(236,w-8),above=bottom-buttonHeight-8;
+   const leftSpace=left-half-8,rightSpace=w-left-half-8;
+   if(above<128&&Math.max(leftSpace,rightSpace)>=160){
+    // At the top edge, put the list beside the badge so arrivals stay visible below it.
+    const right=rightSpace>=leftSpace,sideWidth=Math.min(width,right?rightSpace:leftSpace),height=Math.min(272,h-8);
+    panel.style.width=`${sideWidth}px`;panel.style.left=`${right?half+4:-half-sideWidth-4}px`;
+    panel.style.maxHeight=`${height}px`;panel.style.top=`${Math.max(4,Math.min(h-height-4,bottom-buttonHeight))-bottom}px`;panel.style.bottom='auto';
+   }else{
+    const up=above>=100||above>=h-bottom-8;
+    panel.style.width=`${width}px`;panel.style.left=`${Math.max(4,Math.min(w-width-4,left-width/2))-left}px`;
+    panel.style.maxHeight=`${Math.max(1,Math.min(272,up?above:h-bottom-8))}px`;
+    panel.style.top=up?'auto':'4px';panel.style.bottom=up?`${buttonHeight+4}px`:'auto';
+   }
+  }
+ }
+ select(markers.find(marker=>marker.gate.id===openId)||null);
+ return {position,get openId(){return opened?.gate.id;},
+  toggle(button){const marker=markers.find(m=>m.button===button);select(opened===marker?null:marker);position();},
+  close(focus=false){if(!opened)return false;const button=opened.button;select(null);if(focus)button.focus({preventScroll:true});return true;},
+  updateClock(plan){if(opened){const label=nextArrivalText(plan,opened.gate.id);if(opened.clock.textContent!==label)opened.clock.textContent=label;}}
+ };
 }

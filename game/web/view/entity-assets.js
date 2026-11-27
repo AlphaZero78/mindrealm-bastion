@@ -10,6 +10,7 @@ const LEGACY_CLIPS = ['idle', 'attack', 'ability', 'shutdown'];
 const WHOLE_CLIPS = ['idle', 'move', 'attack', 'windup', 'release', 'ability', 'shutdown'];
 const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 const RESERVED_NAMES = new Set(['__proto__', 'prototype', 'constructor']);
+const POWER_MATERIALS = new Set(['Energy', 'Core', 'Field']);
 const validName = value => typeof value === 'string' && SAFE_NAME.test(value) && !RESERVED_NAMES.has(value);
 const validSource = (id, variant, source) => source === `models/${id}/${variant}.glb`;
 
@@ -198,6 +199,7 @@ export function instantiateEntityModel(asset) {
         far: { geometry: lodGeometry, materials: sourceMaterials, radius: lodGeometry.boundingSphere.radius, emissive },
         farRadius: lodGeometry.boundingSphere.radius,
         emissive,
+        powerSurface: sourceMaterials.some(material => POWER_MATERIALS.has(material.name)),
         skinned: source.isSkinnedMesh,
       });
     }
@@ -218,6 +220,7 @@ export function instantiateEntityModel(asset) {
       color: material.color?.clone() || null,
       emissive: material.emissive?.clone() || null,
       emissiveIntensity: material.emissiveIntensity ?? 1,
+      powerSurface: POWER_MATERIALS.has(material.name),
       opacity: material.opacity,
       transparent: material.transparent,
       depthWrite: material.depthWrite,

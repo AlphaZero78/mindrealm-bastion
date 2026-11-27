@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {runReference} from '../web-tests/helpers/reference-strategy.mjs';
 import {defensiveHooks} from '../web-tests/helpers/defensive-strategy.mjs';
+import {MAX_PRESSURE} from '../../game/web/core/difficulty.js';
 import {newRun} from '../../game/web/core/state.js';
 import {makeEncounter} from '../../game/web/core/battle.js';
 import {onField,bandwidthState} from '../../game/web/core/rules.js';
@@ -48,13 +49,13 @@ function encounterInventory(seed,level){
 }
 
 function parseArguments(args){
-  const options={levels:'0-10',seeds:'reference-0,reference-1,reference-2',strategy:'reference',workers:'2'};
+  const options={levels:`0-${MAX_PRESSURE}`,seeds:'reference-0,reference-1,reference-2',strategy:'reference',workers:'2'};
   for(let i=0;i<args.length;i++){
     const key=args[i].replace(/^--/,'');if(key==='help')return {help:true};
     if(!['levels','seeds','strategy','workers','output'].includes(key)||!args[i].startsWith('--')||!args[i+1]||args[i+1].startsWith('--'))throw Error(`Invalid argument ${args[i]}; use --help`);
     options[key]=args[++i];
   }
-  const levels=options.levels.split(',').flatMap(part=>{const match=/^(\d+)(?:-(\d+))?$/.exec(part.trim());if(!match)throw Error('Levels must be comma-separated integers or ranges, e.g. 0,5,10 or 0-10');const low=Number(match[1]),high=Number(match[2]??match[1]);if(low<0||high>10||low>high)throw Error('Levels must be from 0 to 10');return Array.from({length:high-low+1},(_,i)=>low+i);});
+  const levels=options.levels.split(',').flatMap(part=>{const match=/^(\d+)(?:-(\d+))?$/.exec(part.trim());if(!match)throw Error('Levels must be comma-separated integers or ranges, e.g. 0,5,10 or 0-10');const low=Number(match[1]),high=Number(match[2]??match[1]);if(low<0||high>MAX_PRESSURE||low>high)throw Error(`Levels must be from 0 to ${MAX_PRESSURE}`);return Array.from({length:high-low+1},(_,i)=>low+i);});
   const seeds=options.seeds.split(',').map(seed=>seed.trim());if(seeds.some(seed=>!seed))throw Error('Seeds cannot be empty');
   if(!['reference','defensive','opening','empty'].includes(options.strategy))throw Error('Strategy must be reference, defensive, opening or empty');
   const workers=Number(options.workers);if(!Number.isInteger(workers)||workers<1||workers>4)throw Error('Workers must be from 1 to 4');
@@ -71,7 +72,7 @@ async function outputPath(value){
 async function sourceHashes(){return Object.fromEntries(await Promise.all(SOURCE_FILES.map(async file=>{try{return [file,createHash('sha256').update(await readFile(path.join(ROOT,file))).digest('hex')];}catch(error){if(file==='game/web/core/difficulty.js'&&error.code==='ENOENT')return [file,null];throw error;}})));}
 
 async function main(){
-  const options=parseArguments(process.argv.slice(2));if(options.help){console.log('node development/web-tools/difficulty-sweep.mjs --levels 0,5,10 --seeds reference-0,reference-1,reference-2 --strategy reference --workers 2 --output <file outside repository>\nDefaults: levels 0-10; three reference seeds; strategy reference. Strategies: reference, defensive, opening, empty. All runs are fresh in-memory states. Difficulty may change route decisions and actual reinforcements; count invariants compare the same planned node.');return;}
+  const options=parseArguments(process.argv.slice(2));if(options.help){console.log('node development/web-tools/difficulty-sweep.mjs --levels 0,5,10 --seeds reference-0,reference-1,reference-2 --strategy reference --workers 2 --output <file outside repository>\nDefaults: levels 0-15; three reference seeds; strategy reference. Strategies: reference, defensive, opening, empty. All runs are fresh in-memory states. Difficulty may change route decisions and actual reinforcements; count invariants compare the same planned node.');return;}
   const output=await outputPath(options.output),hashes=await sourceHashes(),started=performance.now(),countMismatches=[];let countChecks=0;
   for(const seed of options.seeds){const baseline=encounterInventory(seed,options.levels[0]);for(const level of options.levels.slice(1)){const inventory=encounterInventory(seed,level),keys=new Set([...Object.keys(baseline),...Object.keys(inventory)]);for(const node of keys){countChecks++;if(JSON.stringify(baseline[node])!==JSON.stringify(inventory[node]))countMismatches.push({seed,baselineLevel:options.levels[0],level,node,baseline:baseline[node],actual:inventory[node]});}}}
   const jobs=options.seeds.flatMap(seed=>options.levels.map(level=>({seed,level,strategy:options.strategy}))),results=[];let cursor=0;

@@ -2,10 +2,10 @@
 // Effects remain data; event-balance/state own eligibility and resolution.
 const choice=(label,title,text,effects={},extra={})=>({label,title,text,effects,...extra});
 export const eventClues=Object.freeze({
- relay_key:{name:'中继通行码',description:'关闭的商店：收藏品；控制密钥：永久带宽 +3。'},
- courier_seal:{name:'信使凭证',description:'记忆税站：道具槽与退税专注；最后补给站：45 专注与两瓶道具。'},
- archive_index:{name:'档案索引',description:'大众记忆库：永久升阶折扣；禁用档案：支援范围与永久抗性。'},
- strike_pact:{name:'工友约定',description:'最后工坊：两次免费升阶。'}
+ relay_key:{name:'中继通行码',description:'一串手抄的呼叫码，末尾空着一个回执位。'},
+ courier_seal:{name:'信使凭证',description:'凭证和信封上盖着同一枚印章。收件人的名字已经洇开。'},
+ archive_index:{name:'档案索引',description:'纸条上留下几组页码，档案的题名被涂去了。'},
+ strike_pact:{name:'工友约定',description:'旧工牌背面挤着好几个人的签名，还有一行手写的「算数」。'}
 });
 export const revisedEventIntros={
  noise_market:'停播的高架桥下，银面商人把装着声音的玻璃瓶排成一线。他愿意收下让人失眠的记忆，也愿意交换保护火种的材料。交易单上写着保底价和成交概率，你可以看清条款，再决定是否伸手。',
@@ -21,7 +21,7 @@ export const revisedEventIntros={
  archived_voice:'档案员播放着一段断续的口述记录。完整维修索引需要付费复制，受污染的段落则要求足够稳定的基础抗性。柜子旁还放着尚未登记的接收标记，等待下一名愿意沿线追查的人。',
  unstable_lift:'升降机停在两层之间，检修员始终握着手动制动杆。接入火种能够让它继续运行，抵达的楼层存在明确风险。旁边的检修通道仍可通行，楼梯也一直留在那里。',
  resistance_pool:'池中的材料随着频率缓慢分层。管理员能够把永久信道换成防护，也能用一瓶道具换取后续升阶所需的样本。池边干涸的沉淀同样有一点价值，取用多少，由你决定。',
- maintenance_strike:'工友坐在停下的机床旁，讨论被占据的工位和更深处仍在运作的最后工坊。他们需要物资，也需要有人清理异常信号。桌上整理好的维修笔记向所有愿意倾听的人开放。',
+ maintenance_strike:'工友坐在停下的机床旁。一人拿着空工牌，另一人守着仍在报警的控制台。他们需要物资，也需要有人清理异常信号。桌上整理好的维修笔记向愿意倾听的人开放。',
  split_identity:'镜子里有两个与你相似的人，一个谨慎检查接点，一个果断指向出口。他们提出不同的构筑方案，也各自说明需要让出的部分。你可以选择其中一条，也可以花时间核对两套判断。',
  closed_shop:'卷闸门后传来整理货物的声音。旧终端仍然识别中继通行码，停业前的账本也能受理一笔封存构造的交易。门锁保持完整，店里的人安静地等着你的决定。',
  final_broadcast:'广播室里反复播放同一条指令。你能拆开防护混入频道，也能付费将它分解成适合远程阵列的短段。录音设备已经开始工作，哪怕只观察命令之间的停顿，也能得到一些线索。',
@@ -116,7 +116,7 @@ export const revisedEventChoices={
   choice('取走少量剩余沉淀','不惊动池面','你只刮下池边干涸的沉淀，将它们换成少量可用资源。池中的主体始终没有受到干扰。',{focus:25})
  ],
  maintenance_strike:[
-  choice('把专注留给停工的工友','写在工牌背后的约定','工友把你的资助记在一张旧工牌背面。他们许诺，在最后一段路线的工坊里，会为你留下一个工位。',{focus:-45,gain_clue:'strike_pact'}),
+  choice('把专注留给停工的工友','写在工牌背后的约定','工友把你的资助记在一张旧工牌背面。工牌挨个传过去，每个人都签了名。最后一个人把它塞进你的手里。',{focus:-45,gain_clue:'strike_pact'}),
   choice('承担清理任务，重新打开工位','重新开工之前','你答应处理盘踞在工位后的异常信号。工友退到安全线外，等你建立防线后再恢复供电。',{battle:'elite'}),
   choice('接过停工期间整理的维修笔记','停下时学会的事','他们把停工期间整理的笔记交给你。上面没有豪言壮语，只有反复拆装后才会懂得的小窍门。',{repair_discount:.08,xp:120})
  ],
@@ -171,7 +171,7 @@ export const revisedEventChoices={
   choice('带着彼此不同的声音离开','仍然可以一起前进','你们没有签下统一的节拍。每个人保留自己的声音，也听懂了其他声音为何需要留下。',{xp:220})
  ],
  lost_courier:[
-  choice('接下他尚未送达的一封信','信使凭证','信使把信件与凭证一起交给你，郑重说明了它们的用途。你把凭证放进容易取出的夹层，继续沿路线前进。',{gain_clue:'courier_seal'}),
+  choice('接下他尚未送达的一封信','信使凭证','信使从衣领里取下一枚印章，在凭证上用力按了一下。他把凭证折进信封的夹层，等你收好才松开手。',{gain_clue:'courier_seal'}),
   choice('交出一座库存构造，护送他的同伴','新的同行者','你的库存构造留下来护送伤者。一座远程构造接过空出的职责，随你继续前进，等待适合自己的分支校准。',{recycle:true,unit_t2:1,unit_role:'ranged'}),
   choice('替他标明安全方向','路标下面','你在路标上补齐了安全方向。信使重新整理背包，把一份剩余的防护耗材留给了你。',{item:'barrier'})
  ],

@@ -4,7 +4,7 @@ import {hasUnitEffect} from './tower-progression.js';
 import {addXP} from './state.js';
 import {difficultyProfile,enemyStats,enemyAbilityProfile,enemyRecoveryBase,killRewardScale,bossAdvanceProfile} from './difficulty.js';
 import {items,ensureInventory} from './inventory.js';
-import {actEnemies,frontlineByAct} from './enemy-expansion.js';
+import {actEnemies,frontlineByAct,escortByAct,enemyTactics} from './enemy-expansion.js';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const nodeOf=s=>typeof s.currentNode==='object'?s.currentNode:{id:s.currentNode,type:'battle'};
@@ -29,11 +29,16 @@ export function makeEncounter(state,node=nodeOf(state)) {
   const queue=[];let clock=2,normalIndex=0;
   for(let g=0;g<groupCount;g++){
     const group=groups[g];group.at=clock;
+    const squad=difficulty.revision>=6&&g===1&&(floor>=2||kind!=='battle')?escortByAct[act]:null;
+    let squadIndex=0;
     const members=Math.floor(count/groupCount)+(g<count%groupCount?1:0);
     for(let k=0;k<members;k++){
       const isFunctional=difficulty.revision>=3?normalIndex%5>=3:(normalIndex%4===2||difficulty.functionalDensity>.25&&normalIndex%3===1);
       const candidates=isFunctional?functional:base;normalIndex++;
-      const type=candidates[Math.floor(rand()*candidates.length)].id,entry=entries[(g+k)%entries.length];
+      let type=candidates[Math.floor(rand()*candidates.length)].id,entry=entries[(g+k)%entries.length];
+      if(squad&&squadIndex<squad.length&&isFunctional===(squadIndex>0)){
+        type=squad[squadIndex++];entry=entries[g%entries.length];
+      }
       queue.push({type,entry:entry.id,at:clock,group:g});entry.count++;group.count++;
       if(!group.entries.includes(entry.id))group.entries.push(entry.id);if(!group.types.includes(type))group.types.push(type);
       clock+=.75+rand()*.35;
@@ -63,8 +68,8 @@ export function startBattle(state) {
   if(state.battle.nexusShield)emit(state,{type:'heal',...coreOf(state),label:`枢纽屏障 +${state.battle.nexusShield}`});
   return {ok:true,reason:'防线已锁定，敌群开始入侵'};
 }
-// Presentation consumes facts from the simulation clock. These fields are never
-// read by combat rules, and contain no animation durations or render objects.
+// The simulation owns facing, including the side protected by a directional shield.
+// The renderer consumes the same orientation and action timestamps.
 function resetAction(entity){entity.facing=0;entity.actionTargetId=null;entity.actionTargetKind=null;entity.actionKind=null;entity.lastActionAt=null;}
 function position(state,entity,kind){
   const p=kind==='unit'?unitCenter(entity):entity;
@@ -103,6 +108,13 @@ function spawn(state,type,entryId,group=0,parent=null) {
     surgeClock:12,surgeWarningUntil:0,surgeTargets:[],surgeOrigin:null,
     armorBreak:0,marked:0,dead:false,breached:false,phase:0,reinforcement:!!parent,pathRevision:-1,path:[],pathIndex:0,
     facing:0,actionTargetId:null,actionTargetKind:null,actionKind:null,lastActionAt:null,lastHitAt:null,castUntil:0,motion:{dx:0,dz:0,distance:0,time:b.time,dt:0}};
+  const tactics=enemyTactics(state,type);
+  if(tactics)e.tactics=tactics;
+  if(tactics?.guard){
+    e.shield=e.maxHp*e.tactics.guard.shieldFraction;
+    e.path=pathToCore(state,e.x,e.z);e.pathIndex=1;e.pathRevision=state.terrain.revision||0;
+    const next=e.path[1]||coreOf(state);e.facing=Math.atan2(next.x-e.x,next.z-e.z);
+  }
   e.h=cellAt(state,e.x,e.z)?.h||0;if(e.ability==='armored')e.pierce=spec.pierce??.35;if(e.kind==='boss')e.pierce=spec.pierce??.25;
   if(effects(state).pressure_mark&&e.pressure>=12)e.pressureMarked=true;
   if(effects(state).nexus_spawn_slow)e.slow=effects(state).nexus_spawn_slow*difficultyProfile(state).controlDurationMultiplier;
@@ -176,14 +188,25 @@ function killEnemy(state,e,active,hit={}) {
   if(e.ability==='split')reinforce(state,e,'spike_runner',2);
   if(e.ability==='explode')for(const u of aliveUnits(state))if(distance(e,unitCenter(u))<=3.5)hitUnit(state,e,u,e.attack*1.6,active,{actionKind:'explosion',secondary:true});
 }
-function hitEnemy(state,e,amount,unit,active,{area=false}={}) {
+const guardsFire=enemy=>!!enemy.tactics?.guard&&enemy.shield>0;
+function hitEnemy(state,e,amount,unit,active,{area=false,origin=null}={}) {
   if(e.dead||e.hp<=0||state.battle.result==='lost')return;
-  let actual=amount*(e.marked>0?1.15:1);const shield=Math.min(e.shield,actual);e.shield-=shield;actual-=shield;
+  let actual=amount*(e.damageTaken??1)*(e.marked>0?1.15:1),deflected=0;
+  if(unit&&!area&&guardsFire(e)&&!['indirect','drone'].includes(unitStats(state,unit).attack_kind)){
+    const from=origin||unitCenter(unit),dx=from.x-e.x,dz=from.z-e.z,length=Math.hypot(dx,dz),guard=e.tactics.guard;
+    const alignment=Math.sin(e.facing)*dx+Math.cos(e.facing)*dz;
+    if(length>0&&alignment>=length*Math.cos(guard.arc*Math.PI/360)-1e-9){
+      deflected=Math.min(actual,e.shield/(1-guard.reduction))*guard.reduction;
+      actual-=deflected;e.guardHitAt=state.battle.time;
+    }
+  }
+  const shield=Math.min(e.shield,actual);e.shield=Math.max(0,e.shield-shield);if(e.shield<1e-8)e.shield=0;
+  actual-=shield;
   const before=e.hp;e.hp-=actual;
   if(actual>0||shield>0)e.lastHitAt=state.battle.time;
   if(unit){state.stats.damageByUnit[unit.uid]=(state.stats.damageByUnit[unit.uid]||0)+Math.min(before,actual);}
   if(e.hp<=0)killEnemy(state,e,active,{overkill:-e.hp,area});
-  return {damage:Math.min(before,actual),shieldDamage:shield};
+  return {damage:Math.min(before,actual),shieldDamage:shield,...(deflected?{deflected}:{})};
 }
 function hitUnit(state,enemy,unit,amount,active,detail={}) {
   if(unit.hp<=0||state.battle.result==='lost'||enemy.dead&&detail.actionKind!=='explosion')return;
@@ -195,7 +218,7 @@ function hitUnit(state,enemy,unit,amount,active,detail={}) {
   if(unit.hp-damage<=0&&s.role==='melee'&&m.melee_guard&&!unit.guardUsed&&enemy.kind==='normal'){damage=Math.max(0,unit.hp-1);unit.guardUsed=true;}
   if(unit.hp-damage<=0&&m.nexus_rebirth&&!b.nexusRebirthUsed&&!b.disabled.includes(unit.uid)){b.nexusRebirthUsed=true;unit.hp=s.maxHp*.5;damage=0;emit(state,{type:'heal',...unitCenter(unit),unit:unit.uid,label:'余烬再生 · 恢复半数耐久'});}
   unit.hp=Math.max(0,unit.hp-damage);unit.lastHitAt=b.time;unit.hitsTaken++;
-  const event=emit(state,{type:'hit',stage:'release',actionKind:enemy.ability==='tower_hunter'?'ranged':enemy.ability==='siege'?'siege':'melee',...detail,x:enemy.x,z:enemy.z,tx:unitCenter(unit).x,tz:unitCenter(unit).z,unit:unit.uid,enemy:enemy.id,amount:damage,ability:enemy.ability,retaliation:[]});
+  const event=emit(state,{type:'hit',stage:'release',actionKind:enemy.ability==='tower_hunter'?'ranged':enemy.ability==='siege'?'siege':'melee',...detail,x:enemy.x,z:enemy.z,tx:unitCenter(unit).x,tz:unitCenter(unit).z,unit:unit.uid,enemy:enemy.id,amount:damage,ability:detail.ability??enemy.ability,retaliation:[]});
   const enabled=!b.disabled.includes(unit.uid);
   if(enabled&&s.role==='melee'&&m.melee_reflect){const impact=hitEnemy(state,enemy,damage*m.melee_reflect,unit,active);if(impact)event.retaliation.push({kind:'reflect',sourceId:unit.uid,targetId:enemy.id,...impact});}
   if(enabled&&unit.hp>0&&(hasUnitEffect(s,'counter')||s.role==='melee'&&m.counter_hits&&unit.hitsTaken%m.counter_hits===0)){
@@ -230,7 +253,16 @@ function ability(state,e,active) {
     case 'siege':if(boss){const targets=aliveUnits(state).filter(u=>distance(unitCenter(u),e)<10+e.phase).sort((a,c)=>distance(unitCenter(a),e)-distance(unitCenter(c),e));for(const u of targets.slice(0,3+e.phase))hitUnit(state,e,u,e.attack*(.65+e.phase*.1),active,{actionKind:'shock',secondary:true});emit(state,{...event,radius:10+e.phase,targets:targets.slice(0,3+e.phase).map(u=>u.uid),label:`零频冲击 · 波及 ${3+e.phase} 座构造`});}break;
     case 'pressure_aura':e.pressureAuraUntil=b.time+4;emit(state,{...event,label:'死亡压力增幅'});break;
     case 'haste':e.hasteUntil=b.time+4;emit(state,{...event,label:'加速脉冲'});break;
-    case 'shield':e.shield=Math.max(e.shield,e.maxHp*.15);emit(state,{...event,label:'回声护盾'});break;
+    case 'shield':{
+      e.shield=Math.max(e.shield,e.maxHp*.15);
+      const relay=e.tactics?.relay;
+      if(relay){
+        const ally=b.enemies.filter(t=>!t.dead&&t.tactics?.guard&&distance(e,t)<=relay.radius&&t.shield<t.maxHp*relay.fraction)
+          .sort((a,c)=>a.shield/a.maxHp-c.shield/c.maxHp)[0];
+        if(ally){const amount=ally.maxHp*relay.fraction-ally.shield;ally.shield+=amount;event.impacts.push({kind:'shield',targetId:ally.id,targetKind:'enemy',to:position(state,ally,'enemy'),amount});}
+      }
+      emit(state,{...event,label:event.impacts.length?'回声补盾':'回声护盾'});break;
+    }
   }
   if(boss&&e.phase>=1&&e.type==='noise_hive')for(const t of near){t.hasteUntil=b.time+3;event.impacts.push({targetId:t.id,targetKind:'enemy',kind:'haste',until:t.hasteUntil});}
   if(boss&&e.phase>=1&&e.type==='mirror_censor'){const before=e.shield;e.shield=Math.max(e.shield,info.shieldAmount);event.impacts.push({targetId:e.id,targetKind:'enemy',kind:'shield',amount:e.shield-before});}
@@ -266,6 +298,36 @@ function updateSurge(state,e,dt,active) {
     e.surgeWarningUntil=0;e.surgeClock=surge.interval;e.surgeTargets=[];e.surgeOrigin=null;
   }
 }
+// Return a flight destination while closing on the selected platform.
+// raidFireAt owns the stationary windup; raidReadyAt leaves time to advance after firing.
+function highlandRaid(state,e,active){
+  const raid=e.tactics.raid,now=state.battle.time;
+  if(e.raidReadyAt>now)return null;
+  const valid=u=>u&&u.hp>0&&onField(u)&&cellAt(state,u.x,u.z)?.h>=1;
+  let target=e.raidTargetId&&state.units.find(u=>u.uid===e.raidTargetId);
+  if(!valid(target)){
+    e.raidTargetId=null;e.raidFireAt=0;target=null;
+    let nearest=Infinity;
+    for(const u of state.units){
+      if(!valid(u))continue;
+      const dist=distance(e,unitCenter(u));
+      if(dist<=raid.scan&&dist<nearest){target=u;nearest=dist;}
+    }
+    if(!target){e.raidReadyAt=now+.3;return null;}
+    e.raidTargetId=target.uid;
+  }
+  const center=unitCenter(target);
+  if(distance(e,center)>raid.range){e.raidFireAt=0;return center;}
+  aim(e,center,target.uid,'unit');
+  if(!e.raidFireAt){
+    e.raidFireAt=now+raid.windup;
+    emit(state,{type:'warning',actionKind:'air-raid',stage:'windup',enemy:e.id,targetKind:'unit',targetId:target.uid,x:e.x,z:e.z,duration:raid.windup,endsAt:e.raidFireAt,label:'高台锁定'});
+  }else if(now+1e-9>=e.raidFireAt){
+    hitUnit(state,e,target,e.attack*raid.power,active,{actionKind:'ranged',ability:'air-raid'});
+    e.raidReadyAt=now+raid.recovery;e.raidFireAt=0;e.raidTargetId=null;
+  }
+  return null;
+}
 function moveEnemy(state,e,dt,active) {
   const b=state.battle,core=coreOf(state),r=core.size/2;
   if(e.dead||b.result==='lost')return;
@@ -284,6 +346,8 @@ function moveEnemy(state,e,dt,active) {
     if(e.cooldown<=0){const amount=spiritHit(state,e.core_damage,'breach');e.cooldown=e.kind==='normal'?1:2.7;emit(state,{type:'hit',action:'breach',actionKind:'breach',stage:'release',targetId:'core',targetKind:'core',despawn:e.kind==='normal',x:e.x,z:e.z,tx:core.x,tz:core.z,enemy:e.id,amount,label:'火种受击'});e.lastActionAt=b.time;e.actionKind='breach';if(e.kind==='normal')e.dead=true;}
     return;
   }
+  const raidDestination=e.tactics?.raid?highlandRaid(state,e,active):null;
+  if(e.raidFireAt||e.dead||b.result==='lost')return;
   const hunter=e.ability==='tower_hunter'||e.ability==='siege',attackRange=e.attackRange??(hunter?(e.ability==='tower_hunter'?6:3.6):2.15);
   const advancing=hunter&&e.advanceUntil>b.time;
   // Only the best victim is used. A strict improvement preserves the original
@@ -309,7 +373,7 @@ function moveEnemy(state,e,dt,active) {
     if(hunter&&!advancing){e.volleyShots=(e.volleyShots||0)+1;if(e.volleyShots>=3){e.volleyShots=0;e.advanceUntil=b.time+2.5;emit(state,{type:'warning',action:'advance',until:e.advanceUntil,x:e.x,z:e.z,enemy:e.id,label:'齐射结束 · 向火种推进'});}}
   }return;}
   if(e.root>0&&!pushing)return;
-  let target=core;
+  let target=raidDestination||core;
   if(!e.air){
     if(e.pathRevision!==(state.terrain.revision||0)||e.pathIndex>=e.path.length){e.path=pathToCore(state,e.x,e.z);e.pathIndex=1;e.pathRevision=state.terrain.revision||0;}
     target=e.path[e.pathIndex]||core;
@@ -356,7 +420,7 @@ function advanceDrones(state,active,dt){
   for(const drone of b.drones||[]){
     const source=state.units.find(u=>u.uid===drone.unit);if(!source||source.hp<=0||!onField(source)||b.disabled.includes(source.uid)||drone.expires<b.time){drone.done=true;continue;}
     let target=b.enemies.find(e=>e.id===drone.target&&!e.dead);
-    if(!target){target=b.enemies.filter(e=>!e.dead&&solveAttack(state,source,e).ok).sort((a,c)=>distance(drone,a)-distance(drone,c))[0];if(!target){drone.done=true;continue;}drone.target=target.id;drone.amount=solveAttack(state,source,{...target,armor:Math.max(0,target.armor-target.armorBreak)}).damage*drone.multiplier;}
+    if(!target){target=b.enemies.filter(e=>!e.dead&&solveAttack(state,source,e).ok).sort((a,c)=>Number(guardsFire(c))-Number(guardsFire(a))||distance(drone,a)-distance(drone,c))[0];if(!target){drone.done=true;continue;}drone.target=target.id;drone.amount=solveAttack(state,source,{...target,armor:Math.max(0,target.armor-target.armorBreak)}).damage*drone.multiplier;}
     const dx=target.x-drone.x,dz=target.z-drone.z,dist=Math.hypot(dx,dz),travel=11*dt,old={x:drone.x,z:drone.z,h:drone.h},targetH=(target.h||0)+(target.air?1.3:0)+.7;
     drone.facing=Math.atan2(dx,dz);const fraction=dist>0?Math.min(1,travel/dist):1;drone.x+=dx*fraction;drone.z+=dz*fraction;drone.h+=(targetH-drone.h)*Math.min(1,dt*5);
     drone.motion={dx:drone.x-old.x,dz:drone.z-old.z,dh:drone.h-old.h};
@@ -425,7 +489,8 @@ function towerActions(state,active,dt) {
     }
     // solveAttack is the authority for the full modified range; a separate
     // broad-phase multiplier can silently reject legal high-ground targets.
-    const candidates=attackCandidates(u.priority);
+    const ranked=attackCandidates(u.priority);
+    const candidates=ranked.some(guardsFire)?[...ranked.filter(guardsFire),...ranked.filter(e=>!guardsFire(e))]:ranked;
     let target=null,solution=null;
     for(const e of candidates){const check=solveAttack(state,u,{...e,armor:Math.max(0,e.armor-e.armorBreak)});if(check.ok){target=e;solution=check;break;}}
     if(!target)continue;
@@ -438,7 +503,7 @@ function towerActions(state,active,dt) {
     }
     const impact=hitEnemy(state,target,amount,u,active,{area:s.ability==='splash'});
     emit(state,{type:'shot',stage:'release',actionKind:s.role==='melee'?'melee':s.ability==='drone'?'drone':s.attack_kind,ability:s.ability,effect:s.effect,...origin,tx:target.x,tz:target.z,unit:u.uid,enemy:target.id,amount,kind:s.attack_kind,...impact});
-    if(u.hp>0&&(s.ability==='lifesteal'||hasUnitEffect(s,'lifesteal_plus')))u.hp=Math.min(s.hp,u.hp+amount*(hasUnitEffect(s,'lifesteal_plus')?.22:.1));
+    if(u.hp>0&&(s.ability==='lifesteal'||hasUnitEffect(s,'lifesteal_plus')))u.hp=Math.min(s.hp,u.hp+(amount-(impact?.deflected||0))*(hasUnitEffect(s,'lifesteal_plus')?.22:.1));
     applyHitEffects(state,target,s);
     if(s.ability==='splash'){
       const radius=(hasUnitEffect(s,'large_splash')?3.4:2.3)*(1+(m.indirect_radius||0));
@@ -447,7 +512,7 @@ function towerActions(state,active,dt) {
     }
     if(hasUnitEffect(s,'chain')||hasUnitEffect(s,'extra_drone')){
       const drone=hasUnitEffect(s,'extra_drone'),second=candidates.find(e=>!e.dead&&e.id!==target.id&&(drone?solveAttack(state,u,e).ok:distance(e,target)<=3.5)&&!(s.targets==='ground'&&e.air));
-      if(second){const secondary=solveAttack(state,u,{...second,armor:Math.max(0,second.armor-second.armorBreak)});const impact=hitEnemy(state,second,secondary.damage*multiplier*.6,u,active);applyHitEffects(state,second,s);emit(state,{type:'shot',stage:'release',actionKind:drone?'drone':'chain',ability:s.ability,effect:s.effect,secondary:true,from:position(state,drone?u:target,drone?'unit':'enemy'),x:target.x,z:target.z,tx:second.x,tz:second.z,unit:u.uid,enemy:second.id,kind:'chain',...impact});}
+      if(second){const secondary=solveAttack(state,u,{...second,armor:Math.max(0,second.armor-second.armorBreak)});const impact=hitEnemy(state,second,secondary.damage*multiplier*.6,u,active,{origin:drone?origin:target});applyHitEffects(state,second,s);emit(state,{type:'shot',stage:'release',actionKind:drone?'drone':'chain',ability:s.ability,effect:s.effect,secondary:true,from:position(state,drone?u:target,drone?'unit':'enemy'),x:target.x,z:target.z,tx:second.x,tz:second.z,unit:u.uid,enemy:second.id,kind:'chain',...impact});}
     }
     if(hasUnitEffect(s,'pierce')){
       const dx=target.x-origin.x,dz=target.z-origin.z,len=Math.hypot(dx,dz);

@@ -12,6 +12,15 @@ const growValue=u=>(roleValue[u.type]||0)*(onField(u)?1.5:1)/(u.tier||1);
 const retainValue=u=>(roleValue[u.type]||0)*(u.tier||1)**2*(onField(u)?1.5:1)*(u.hp>0?1:.6);
 const knownEntrances=new WeakMap();
 
+export function trimReferenceInventory(state){
+  const bag=inventoryStatus(state);
+  if(!bag.overflow)return false;
+  const excess=bag.all.sort((a,b)=>retainValue(a)-retainValue(b)).slice(0,bag.overflow);
+  const result=discardUnits(state,excess.map(unit=>unit.uid));
+  if(!result.ok)throw new Error(result.reason);
+  return true;
+}
+
 export function chooseReferenceReward(state) {
   const offer=state.rewardQueue[0];if(!offer)return null;
   if(offer.kind==='item')return inventoryStatus(state).items.length<inventoryStatus(state).itemCapacity?offer.options[0]:'skip';
@@ -118,10 +127,10 @@ export function referenceItems(state){
 export function runReference(seed,{pressure=0,revision,maxBattleSeconds=360,dt=.05,strategy='reference',onNode=()=>{},hooks={},consumables=true}={}) {
   const state=newRun(String(seed),pressure),battles=[];let steps=0;if(revision)state.difficultyRevision=revision;
   while(!['won','lost'].includes(state.phase)&&steps++<300){
-    if(state.phase==='interlude'){const bag=inventoryStatus(state);if(bag.overflow)discardUnits(state,[...bag.all].sort((a,b)=>retainValue(a)-retainValue(b)).slice(0,bag.overflow).map(u=>u.uid));const result=continueAct(state);if(!result.ok)throw new Error(result.reason);}
+    if(state.phase==='interlude'){trimReferenceInventory(state);const result=continueAct(state);if(!result.ok)throw new Error(result.reason);}
     else if(state.phase==='nexus'){const result=chooseNexus(state,chooseReferenceNexus(state));if(!result.ok)throw new Error(result.reason);}
     else if(state.phase==='map'){
-      const bag=inventoryStatus(state);if(bag.overflow)discardUnits(state,[...bag.all].sort((a,b)=>retainValue(a)-retainValue(b)).slice(0,bag.overflow).map(u=>u.uid));
+      trimReferenceInventory(state);
       if(consumables)referenceItems(state);
       const value=n=>({camp:state.spirit<state.maxSpirit*.6?120:75,treasure:100,event:85,unknown:65,shop:state.focus>240?65:15,workshop:15,battle:45,elite:state.act===0?25:40,boss:50}[n.type]||0);
       const next=[...availableNodes(state)].sort((a,b)=>value(b)-value(a))[0];if(!next)throw new Error(`No reachable node in ${state.phase}`);const result=enterNode(state,next.id);if(!result.ok)throw new Error(result.reason);

@@ -4,13 +4,32 @@ export const AUDIO_FILES={calm:`${MUSIC_ROOT}singularity/singularity_calm.mp3`,a
 // EBU R128 measurements of the retained CC0 sources, verified with FFmpeg.
 // Equalize music at playback without rewriting the original licensed files.
 export const MUSIC_LUFS={calm:-18,action:-18,menu:-19.9,route:-12.1,node:-13.2,victory:-14};
-// Reuse short, tonal sections of the licensed computer cue. In particular,
-// deployment no longer plays the door sample's sustained high-frequency sweep.
+// These short sections of the original computer sound distinguish selection, click and placement.
 export const UI_CUES=Object.freeze({
   hover:Object.freeze({source:'click',offset:.025,duration:.045,rate:.9,attack:.004,release:.032,gain:.11,lowpass:1450,highpass:110,priority:0}),
   click:Object.freeze({source:'click',offset:.02,duration:.065,rate:.9,attack:.006,release:.047,gain:.22,lowpass:1900,highpass:110,priority:1}),
   deploy:Object.freeze({source:'click',offset:.24,duration:.18,rate:.85,attack:.012,release:.13,gain:.30,lowpass:1650,highpass:100,priority:2})
 });
+// Shield and explosion recordings last 0.95 and 2 seconds. Let their tails decay between onsets.
+const fieldCues=Object.freeze({
+  shot:{gain:.24,interval:.08},heavy:{gain:.4,interval:.18},hit:{gain:.4,interval:.10},
+  shield:{gain:.4,interval:.50},explosion:{gain:.3,interval:.70},defeat:{gain:.4,interval:1.56}
+});
+const aliases={attack:'shot',unit_attack:'shot',enemy_attack:'hit',kill:'explosion',death:'explosion',pressure:'shield',repair:'shield',heal:'shield',upgrade:'deploy',terrain:'hit',terrain_break:'hit',confirm:'click',cancel:'hover',error:'hit',select:'hover',boss:'heavy',boss_phase:'heavy',warning:'shield',ability:'shield'};
+export function combatSound(event){
+  // A boss also emits a regular kill. Both notifications share one explosion.
+  if(event.type==='boss'&&event.action==='death')return 'explosion';
+  if(event.type==='shot'){
+    // Drone contact is delayed. Chain arcs are visual branches of one discharge.
+    if(event.stage!=='impact'&&event.secondary)return null;
+    if(event.shieldDamage>0||event.deflected>0)return 'shield';
+    if(event.stage==='impact'||event.actionKind==='melee')return 'hit';
+    if(event.sourceType==='focus_rail')return 'heavy';
+    if(event.actionKind==='indirect')return 'explosion';
+    return 'shot';
+  }
+  return aliases[event.type]||event.type;
+}
 function envelope(param,now,duration,profile){
   const attack=Math.min(profile.attack,duration*.2),release=Math.min(profile.release,duration-attack);
   param.setValueAtTime(0,now);
@@ -38,7 +57,9 @@ export class AudioDirector{
     this.onError=onError;this.errors=[];this.volumes={master:.7,music:.65,sfx:.5,ui:.5};this.buffers=new Map();this.pending=new Map();this.tracks=new Map();this.allTracks=new Set();this.cooldowns=new Map();this.activeEffects=new Set();this.effectNodes=new Map();this.pendingEffects=0;this.interactionRequest=0;this.lastInteraction=null;this.interactionVoice=null;this.scene='menu';this.danger=0;this.targetDanger=0;this.boss=false;this.paused=false;this.lastUpdate=0;this.disposed=false;this.generation=0;this.appliedGeneration=-1;
   }
   async unlock(){
-    if(this.disposed)return false;if(this.unlocking)return this.unlocking;
+    if(this.disposed)return false;
+    if(this.context?.state==='running'&&this.appliedGeneration===this.generation)return true;
+    if(this.unlocking)return this.unlocking;
     this.unlocking=(async()=>{try{
       if(!this.context){
         const Context=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Context)throw Error('此浏览器不支持 Web Audio');
@@ -48,11 +69,12 @@ export class AudioDirector{
         this.compressor=this.context.createDynamicsCompressor();this.compressor.threshold.value=-8;this.compressor.knee.value=0;this.compressor.ratio.value=20;this.compressor.attack.value=.003;this.compressor.release.value=.25;
         this.music.connect(this.lowpass);this.lowpass.connect(this.bossEQ);this.bossEQ.connect(this.compressor);this.sfx.connect(this.compressor);this.ui.connect(this.compressor);this.compressor.connect(this.master);this.master.connect(this.context.destination);
         this.setVolumes(this.volumes);this.timer=setInterval(()=>this.tick(),50);
+        this.load('click').catch(()=>{});
       }
       if(this.context.state!=='running')await this.context.resume();
       if(this.appliedGeneration!==this.generation)await this.applyScene();return true;
-    }catch(error){this.reportError(`音频启动失败：${error.message}`);return false;}finally{this.unlocking=null;}})();
-    return this.unlocking;
+    }catch(error){this.reportError(`音频启动失败：${error.message}`);return false;}})();
+    try{return await this.unlocking;}finally{this.unlocking=null;}
   }
   reportError(message){if(this.errors.includes(message))return;this.errors.push(message);this.onError(message);}
   async load(name){
@@ -74,6 +96,8 @@ export class AudioDirector{
   async applyScene(){
     if(!this.context||this.context.state!=='running'||this.disposed)return;const generation=this.generation,scene=this.scene;
     if(['battle','boss','prepare'].includes(scene)){
+      // Decode during deployment so the first volley can start on the correct frame.
+      for(const name of Object.keys(fieldCues))if(!this.buffers.has(name)&&!this.pending.has(name))this.load(name).catch(()=>{});
       const [calm,action]=await Promise.all([this.load('calm'),this.load('action')]);if(generation!==this.generation||this.disposed)return;
       if(Math.abs(calm.duration-action.duration)>.05){this.reportError('战斗音乐两层长度不一致，无法保持同步。');return;}
       this.retireExcept(['calm','action']);if(!this.tracks.has('calm')||!this.tracks.has('action')){
@@ -94,12 +118,13 @@ export class AudioDirector{
     for(const [name,track]of this.tracks){if(track.stopping)continue;const level=['calm','action'].includes(name)?mix[name]:(this.paused?.28:this.scene==='defeat'?.48:1);this.target(track.gain.gain,level*musicGain(name),.28);}
     this.target(this.bossEQ.gain,boss?2.5:0,.5);
   }
-  async play(type){
+  async play(input){
     if(!this.context||this.context.state!=='running'||this.disposed)return;
-    const aliases={attack:'shot',unit_attack:'shot',enemy_attack:'hit',kill:'explosion',death:'explosion',pressure:'shield',repair:'shield',heal:'shield',upgrade:'deploy',terrain:'hit',terrain_break:'hit',confirm:'click',cancel:'hover',error:'hit',select:'hover',boss:'heavy',boss_phase:'heavy',warning:'shield',ability:'shield'},name=aliases[type]||type;
-    // Music files cannot accidentally be played as unbounded one-shot effects.
-    if(!['hover','click','deploy','shot','heavy','hit','explosion','shield','defeat'].includes(name))return;
-    const profile=UI_CUES[name],isUI=!!profile,now=this.context.currentTime,minInterval=name==='shot'?.08:name==='hover'?.09:name==='deploy'?.12:name==='explosion'?.15:.07;
+    const event=typeof input==='object'&&input?input:null,name=event?combatSound(event):aliases[input]||input;
+    const profile=Object.hasOwn(UI_CUES,name)?UI_CUES[name]:null;
+    const field=Object.hasOwn(fieldCues,name)?fieldCues[name]:null;
+    if(!profile&&!field)return;
+    const isUI=!!profile,now=this.context.currentTime,minInterval=field?.interval??(name==='hover'?.09:name==='deploy'?.12:.07);
     if(this.volumes.master===0||this.volumes[isUI?'ui':'sfx']===0)return;
     if(now-(this.cooldowns.get(name)??-Infinity)<minInterval)return;
     if(isUI&&this.lastInteraction&&now-this.lastInteraction.at<.075&&this.lastInteraction.priority>profile.priority)return;
@@ -110,9 +135,9 @@ export class AudioDirector{
     if(isUI)this.lastInteraction={at:now,priority:profile.priority};
     this.cooldowns.set(name,now);this.pendingEffects++;let createdVoice;
     try{
-      const buffer=await this.load(profile?.source||name);
+      const sample=profile?.source||name,buffer=this.buffers.get(sample)||await this.load(sample);
       if(this.disposed||this.context.state!=='running'||this.volumes.master===0||this.volumes[isUI?'ui':'sfx']===0)return;
-      if(isUI&&(request!==this.interactionRequest||this.context.currentTime-now>.18))return;
+      if(isUI&&(request!==this.interactionRequest||this.context.currentTime-now>.18)||!isUI&&this.context.currentTime-now>.30)return;
       const source=this.context.createBufferSource(),gain=this.context.createGain(),nodes=[source,gain];source.buffer=buffer;
       const voice={name,source,gain,nodes,stopping:false,cleaned:false};createdVoice=voice;
       voice.cleanup=()=>{if(voice.cleaned)return;voice.cleaned=true;for(const node of nodes)node.disconnect();this.activeEffects.delete(source);this.effectNodes.delete(source);if(this.interactionVoice===voice)this.interactionVoice=null;};
@@ -130,8 +155,9 @@ export class AudioDirector{
         this.interactionVoice=voice;this.activeEffects.add(source);this.effectNodes.set(source,voice);
         source.start(when,offset,duration*profile.rate);source.stop(when+duration);
       }else{
-        gain.gain.value=name==='shot'?.24:name==='explosion'?.3:.4;source.connect(gain);gain.connect(this.sfx);
-        this.activeEffects.add(source);this.effectNodes.set(source,voice);source.start();
+        gain.gain.value=field.gain;source.connect(gain);gain.connect(this.sfx);
+        this.activeEffects.add(source);this.effectNodes.set(source,voice);
+        source.start();
       }
     }catch{if(createdVoice){try{createdVoice.source.stop();}catch{}createdVoice.cleanup();}}finally{this.pendingEffects--;}
   }

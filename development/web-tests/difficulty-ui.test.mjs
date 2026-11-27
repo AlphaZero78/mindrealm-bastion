@@ -4,17 +4,17 @@ import assert from 'node:assert/strict';
 import {enterNode} from '../../game/web/core/state.js';
 import {acts,enemies} from '../../game/web/core/content.js';
 import {difficultyProfile,difficultySummary,enemyStats,enemyAbilityProfile} from '../../game/web/core/difficulty.js';
-import {pressureOptions,pressurePreviewLevels,difficultyDetails,enemyDetails,bossIntel,nodeScreen,summaryScreen,menu} from '../../game/web/screens.js';
+import {pressureOptions,pressurePreviewLevels,pressurePreview,difficultyDetails,enemyDetails,bossIntel,nodeScreen,summaryScreen,menu} from '../../game/web/screens.js';
 import {n,escapeHTML} from '../../game/web/ui.js';
 
-test('all eleven pressures stay visible and locked levels remain previewable without being selectable',()=>{
-  for(const unlocked of [0,4,10]){
+test('all sixteen pressures stay visible and locked levels remain previewable without being selectable',()=>{
+  for(const unlocked of [0,4,10,15]){
     const options=[...pressureOptions(unlocked).matchAll(/<option value="(\d+)"([^>]*)>([^<]+)<\/option>/g)];
-    assert.equal(options.length,11);
+    assert.equal(options.length,16);
     for(const [,level,attributes,label]of options){assert.equal(attributes.includes('disabled'),Number(level)>unlocked);assert.match(label,Number(level)>unlocked?/未解锁/:/已解锁/);}
-    const preview=pressurePreviewLevels(unlocked);assert.equal((preview.match(/data-pressure-preview=/g)||[]).length,11);
-    assert.equal(preview.includes('disabled'),false);assert.match(preview,/不会修改本次选择/);
-    assert.ok(preview.includes(escapeHTML(difficultySummary(10).join('\n'))));
+    const preview=pressurePreviewLevels(unlocked);assert.equal((preview.match(/data-pressure-preview=/g)||[]).length,16);
+    assert.equal(preview.includes('disabled'),false);assert.match(pressurePreview(15,unlocked,0),unlocked===15?/点击此档即可选择/:/通关压力 14 后开放/);
+    assert.match(preview,/aria-label="压力 10，(未解锁|已解锁)"/);assert.doesNotMatch(preview,/ title=/);
   }
 });
 
@@ -58,9 +58,9 @@ test('boss intel reveals progressively and forecasts the boss floor rather than 
 });
 
 test('menu and results distinguish the played pressure, retained unlock ceiling and next victory unlock',()=>{
-  assert.match(menu(false,{unlockedPressure:7}),/已解锁最高压力 7\/10/);
+  assert.match(menu(false,{unlockedPressure:7}),/已解锁最高压力 7\/15/);
   const state=newRun('result-pressure',4);state.phase='won';state.act=2;state.floor=14;
-  const won=summaryScreen(state,{unlockedPressure:8});assert.match(won,/控制压力 4/);assert.match(won,/已解锁最高压力 8\/10/);assert.match(won,/压力 5 已开放/);
+  const won=summaryScreen(state,{unlockedPressure:8});assert.match(won,/控制压力 4/);assert.match(won,/已解锁最高压力 8\/15/);assert.match(won,/压力 5 已开放/);
   state.phase='lost';const lost=summaryScreen(state,{unlockedPressure:8});assert.match(lost,/通关压力 4 后可解锁压力 5/);assert.doesNotMatch(lost,/压力 5 已开放/);
-  state.pressureLevel=10;state.phase='won';assert.match(summaryScreen(state,{unlockedPressure:10}),/已完成最高控制压力 10/);
+  state.pressureLevel=15;state.phase='won';assert.match(summaryScreen(state,{unlockedPressure:15}),/已完成最高控制压力 15/);
 });

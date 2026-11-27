@@ -3,10 +3,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 53,
-      "y": 5,
-      "width": 149,
-      "height": 189
+      "x": 43,
+      "y": 11,
+      "width": 193,
+      "height": 209
     },
     "path": "/assets/game/portraits/static_drifter.png"
   },
@@ -14,10 +14,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 91,
-      "y": 25,
-      "width": 74,
-      "height": 170
+      "x": 59,
+      "y": 40,
+      "width": 150,
+      "height": 135
     },
     "path": "/assets/game/portraits/spike_runner.png"
   },
@@ -25,10 +25,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 36,
-      "y": 37,
-      "width": 184,
-      "height": 157
+      "x": 38,
+      "y": 26,
+      "width": 207,
+      "height": 196
     },
     "path": "/assets/game/portraits/shield_echo.png"
   },
@@ -36,10 +36,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 67,
-      "y": 46,
-      "width": 122,
-      "height": 159
+      "x": 68,
+      "y": 39,
+      "width": 121,
+      "height": 157
     },
     "path": "/assets/game/portraits/tempo_amplifier.png"
   },
@@ -47,10 +47,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 71,
-      "y": 14,
-      "width": 112,
-      "height": 185
+      "x": 70,
+      "y": 21,
+      "width": 131,
+      "height": 181
     },
     "path": "/assets/game/portraits/fracture_seed.png"
   },
@@ -58,10 +58,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 32,
-      "y": 59,
-      "width": 192,
-      "height": 156
+      "x": 56,
+      "y": 63,
+      "width": 161,
+      "height": 137
     },
     "path": "/assets/game/portraits/floating_noise.png"
   },
@@ -69,10 +69,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 31,
-      "y": 12,
-      "width": 193,
-      "height": 202
+      "x": 21,
+      "y": 6,
+      "width": 206,
+      "height": 203
     },
     "path": "/assets/game/portraits/scrap_bulwark.png"
   },
@@ -80,10 +80,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 32,
-      "y": 79,
-      "width": 193,
-      "height": 144
+      "x": 55,
+      "y": 74,
+      "width": 150,
+      "height": 136
     },
     "path": "/assets/game/portraits/echo_glider.png"
   },
@@ -92,9 +92,9 @@ export const MODEL_PORTRAITS={
     "rows": 1,
     "bounds": {
       "x": 31,
-      "y": 61,
-      "width": 193,
-      "height": 171
+      "y": 55,
+      "width": 194,
+      "height": 177
     },
     "path": "/assets/game/portraits/noise_bell.png"
   },
@@ -102,10 +102,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 55,
-      "y": 26,
-      "width": 146,
-      "height": 157
+      "x": 58,
+      "y": 37,
+      "width": 180,
+      "height": 168
     },
     "path": "/assets/game/portraits/remote_hunter.png"
   },
@@ -113,10 +113,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 64,
-      "y": 43,
-      "width": 128,
-      "height": 171
+      "x": 41,
+      "y": 46,
+      "width": 195,
+      "height": 161
     },
     "path": "/assets/game/portraits/siege_ram.png"
   },
@@ -124,10 +124,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 55,
-      "y": 0,
-      "width": 145,
-      "height": 188
+      "x": 16,
+      "y": 8,
+      "width": 225,
+      "height": 206
     },
     "path": "/assets/game/portraits/memory_medic.png"
   },
@@ -135,10 +135,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 68,
-      "y": 35,
-      "width": 119,
-      "height": 163
+      "x": 54,
+      "y": 38,
+      "width": 136,
+      "height": 179
     },
     "path": "/assets/game/portraits/bandwidth_jammer.png"
   },
@@ -146,10 +146,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 55,
-      "y": 30,
-      "width": 144,
-      "height": 160
+      "x": 52,
+      "y": 26,
+      "width": 165,
+      "height": 192
     },
     "path": "/assets/game/portraits/phase_teleporter.png"
   },
@@ -157,10 +157,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 60,
-      "y": 14,
-      "width": 136,
-      "height": 191
+      "x": 38,
+      "y": 18,
+      "width": 180,
+      "height": 206
     },
     "path": "/assets/game/portraits/replication_node.png"
   },
@@ -168,10 +168,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 99,
-      "y": 61,
-      "width": 58,
-      "height": 164
+      "x": 60,
+      "y": 78,
+      "width": 146,
+      "height": 129
     },
     "path": "/assets/game/portraits/armored_worm.png"
   },
@@ -179,10 +179,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 52,
-      "y": 37,
-      "width": 156,
-      "height": 135
+      "x": 60,
+      "y": 15,
+      "width": 142,
+      "height": 185
     },
     "path": "/assets/game/portraits/ordered_sentinel.png"
   },
@@ -190,10 +190,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 73,
-      "y": 41,
-      "width": 110,
-      "height": 179
+      "x": 47,
+      "y": 50,
+      "width": 174,
+      "height": 157
     },
     "path": "/assets/game/portraits/terrain_dismantler.png"
   },
@@ -201,10 +201,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 70,
-      "y": 29,
-      "width": 116,
-      "height": 153
+      "x": 49,
+      "y": 44,
+      "width": 167,
+      "height": 157
     },
     "path": "/assets/game/portraits/entropy_engine.png"
   },
@@ -212,10 +212,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 64,
-      "y": 32,
-      "width": 129,
-      "height": 185
+      "x": 61,
+      "y": 29,
+      "width": 152,
+      "height": 198
     },
     "path": "/assets/game/portraits/shield_conductor.png"
   },
@@ -223,10 +223,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 72,
-      "y": 19,
-      "width": 112,
-      "height": 175
+      "x": 60,
+      "y": 27,
+      "width": 147,
+      "height": 184
     },
     "path": "/assets/game/portraits/pressure_cantor.png"
   },
@@ -234,10 +234,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 75,
-      "y": 3,
-      "width": 106,
-      "height": 189
+      "x": 63,
+      "y": 16,
+      "width": 139,
+      "height": 187
     },
     "path": "/assets/game/portraits/signal_summoner.png"
   },
@@ -245,10 +245,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 32,
-      "y": 72,
-      "width": 193,
-      "height": 146
+      "x": 66,
+      "y": 65,
+      "width": 148,
+      "height": 133
     },
     "path": "/assets/game/portraits/resistance_corruptor.png"
   },
@@ -256,10 +256,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 44,
-      "y": 32,
-      "width": 168,
-      "height": 171
+      "x": 35,
+      "y": 34,
+      "width": 186,
+      "height": 181
     },
     "path": "/assets/game/portraits/detonation_shell.png"
   },
@@ -267,10 +267,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 72,
-      "y": 16,
-      "width": 112,
-      "height": 179
+      "x": 61,
+      "y": 22,
+      "width": 137,
+      "height": 189
     },
     "path": "/assets/game/portraits/proliferation_protocol.png"
   },
@@ -278,10 +278,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 33,
-      "y": 81,
-      "width": 191,
-      "height": 124
+      "x": 60,
+      "y": 58,
+      "width": 156,
+      "height": 147
     },
     "path": "/assets/game/portraits/spirit_taxer.png"
   },
@@ -289,10 +289,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 48,
-      "y": 44,
-      "width": 160,
-      "height": 169
+      "x": 43,
+      "y": 22,
+      "width": 177,
+      "height": 162
     },
     "path": "/assets/game/portraits/frequency_hunter.png"
   },
@@ -300,10 +300,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 46,
-      "y": 10,
-      "width": 165,
-      "height": 193
+      "x": 40,
+      "y": 1,
+      "width": 189,
+      "height": 228
     },
     "path": "/assets/game/portraits/archive_warden.png"
   },
@@ -311,10 +311,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 3,
     "bounds": {
-      "x": 38,
-      "y": 13,
-      "width": 182,
-      "height": 186
+      "x": 46,
+      "y": 26,
+      "width": 180,
+      "height": 199
     },
     "path": "/assets/game/portraits/noise_hive.png"
   },
@@ -322,10 +322,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 3,
     "bounds": {
-      "x": 33,
-      "y": 52,
-      "width": 191,
-      "height": 141
+      "x": 60,
+      "y": 42,
+      "width": 157,
+      "height": 172
     },
     "path": "/assets/game/portraits/mirror_censor.png"
   },
@@ -333,10 +333,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 3,
     "bounds": {
-      "x": 37,
-      "y": 19,
-      "width": 183,
-      "height": 188
+      "x": 40,
+      "y": 20,
+      "width": 186,
+      "height": 210
     },
     "path": "/assets/game/portraits/memory_reforger.png"
   },
@@ -344,10 +344,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 3,
     "bounds": {
-      "x": 42,
-      "y": 14,
-      "width": 172,
-      "height": 181
+      "x": 46,
+      "y": 20,
+      "width": 201,
+      "height": 198
     },
     "path": "/assets/game/portraits/bandwidth_requisitioner.png"
   },
@@ -355,10 +355,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 3,
     "bounds": {
-      "x": 33,
-      "y": 63,
-      "width": 189,
-      "height": 137
+      "x": 40,
+      "y": 42,
+      "width": 174,
+      "height": 174
     },
     "path": "/assets/game/portraits/chorus_overseer.png"
   },
@@ -366,10 +366,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 3,
     "bounds": {
-      "x": 53,
-      "y": 26,
-      "width": 150,
-      "height": 170
+      "x": 44,
+      "y": 37,
+      "width": 181,
+      "height": 176
     },
     "path": "/assets/game/portraits/zero_frequency_mind.png"
   },
@@ -509,10 +509,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 63,
-      "y": 9,
-      "width": 129,
-      "height": 176
+      "x": 53,
+      "y": 26,
+      "width": 157,
+      "height": 154
     },
     "path": "/assets/game/portraits/memory_runner.png"
   },
@@ -520,10 +520,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 32,
-      "y": 85,
-      "width": 192,
-      "height": 123
+      "x": 63,
+      "y": 55,
+      "width": 158,
+      "height": 144
     },
     "path": "/assets/game/portraits/repair_skiff.png"
   },
@@ -531,10 +531,10 @@ export const MODEL_PORTRAITS={
     "cell": 256,
     "rows": 1,
     "bounds": {
-      "x": 32,
-      "y": 86,
-      "width": 193,
-      "height": 118
+      "x": 64,
+      "y": 68,
+      "width": 142,
+      "height": 136
     },
     "path": "/assets/game/portraits/null_wing.png"
   }

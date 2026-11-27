@@ -45,7 +45,7 @@ export async function runChunk({start=false,seed='reference-0',seconds=18}={}){
   else if(s.phase==='map'){
    clearOverflow(s);referenceItems(s);q.render();
    const value=n=>({camp:s.spirit<s.maxSpirit*.6?120:75,treasure:100,event:85,unknown:65,shop:s.focus>240?65:15,workshop:15,battle:45,elite:s.act===0?25:40,boss:50}[n.type]||0),node=[...Run.availableNodes(s)].sort((a,b)=>value(b)-value(a))[0];
-   if(!node)throw Error('No reachable route node');await click(`${action('map-node')}[data-id="${node.id}"]`);audit.nodes.push({act:s.act,floor:s.floor,type:s.currentNode.type,focus:s.focus,spirit:s.spirit});
+   if(!node)throw Error('No reachable route node');await click(`${action('map-node')}[data-id="${node.id}"]`);await click(action('enter'));audit.nodes.push({act:s.act,floor:s.floor,type:s.currentNode.type,focus:s.focus,spirit:s.spirit});
   }else if(s.phase==='prep'){
    prepareReference(s);q.render();const bw=Rules.bandwidthState(s);if(bw.disabled.length)throw Error('Reference deployment exceeded bandwidth');
    audit.pending={act:s.act,floor:s.floor,type:s.currentNode.type,focus:s.focus,spirit:s.spirit,bandwidth:[bw.used,bw.cap],tiers:s.units.filter(Rules.onField).map(u=>u.tier)};
@@ -60,7 +60,7 @@ export async function runChunk({start=false,seed='reference-0',seconds=18}={}){
    const d=decision(s),camp=['camp-upgrade','camp-repair'].includes(d.action),attrs=camp?'':['uid','id','index'].filter(k=>d[k]!==undefined).map(k=>`[data-${k}="${d[k]}"]`).join('');
    await click(action(d.action)+attrs);if(camp)await click(`[data-camp-uid="${d.uid}"]`);
    if(d.action==='camp-upgrade')await click(`[data-dialog-upgrade="${d.branch}"]`);
-   else if(d.action==='event-choice')await click(action(d.action)+attrs);
+   else if(d.action==='event-choice')await click(action('event-confirm')+attrs);
    else if(!['node-leave','empty-treasure','event-continue'].includes(d.action))await approve();
   }else throw Error(`Unexpected phase ${s.phase}`);
   if(q.getState().phase!=='battle'){const saved=q.store.load();if(!saved.ok)throw Error('Safe checkpoint was not saved');audit.saves++;}

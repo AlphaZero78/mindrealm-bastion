@@ -1,6 +1,6 @@
 import {variedEventChoices,eventEdition} from './event-variety.js';
 // Stable content IDs and seeded randomness are shared by browser and simulation.
-import { difficultySummary } from './difficulty.js';
+import { difficultySummary,pressureTiers } from './difficulty.js';
 import { extraEvents } from './extra-events.js';
 import { nexusRelics } from './nexus-content.js';
 import {actEnemies} from './enemy-expansion.js';
@@ -1940,4 +1940,4 @@ export function effects(state){
  return result;
 }
 // Compatibility catalog for callers; the difficulty module owns every value.
-export const pressureLevels=Object.freeze(Array.from({length:11},(_,level)=>difficultySummary(level).join(' ')));
+export const pressureLevels=Object.freeze(pressureTiers.map((_,level)=>difficultySummary(level).join(' ')));

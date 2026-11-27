@@ -3,7 +3,7 @@ const DEFAULT_PIXELS=1920*1080;
 const INTERACTIVE_ATTRIBUTES=new Set(['id','name','for','href','target','action','formaction','autofocus','tabindex','contenteditable','draggable']);
 // These are the only data attributes used by stylesheet selectors. Retain
 // their captured values so removing event metadata does not change layout.
-const VISUAL_DATA_ATTRIBUTES=new Set(['data-screen','data-placing']);
+const VISUAL_DATA_ATTRIBUTES=new Set(['data-screen','data-placing','data-region']);
 const UNSAFE_ELEMENTS=new Set(['SCRIPT','IFRAME','OBJECT','EMBED','AUDIO','VIDEO']);
 
 function freezeStyle(window,source,target){

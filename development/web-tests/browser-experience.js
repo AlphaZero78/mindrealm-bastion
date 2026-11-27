@@ -15,11 +15,11 @@ async page=>{
  if(scope==='full'){
  check(await page.locator('.map-side:not(.left)').count()===0,'route has no right sidebar');
  await page.locator('.map-node.available').first().hover();
- check(await page.locator('#route-tooltip').isVisible()&&/风险.*收益.*连接/s.test(await page.locator('#route-tooltip').textContent()),'hover tooltip contains risks rewards connections');await shot('route-tooltip');
+ check(await page.locator('#route-tooltip').isVisible()&&/风险.*收益.*连接/s.test(await page.locator('#route-tooltip').textContent()),'fixed route reader contains risks rewards connections');await shot('route-tooltip');
  const sc=await page.locator('#map-scroll').boundingBox(),scroll=await page.locator('#map-scroll').evaluate(e=>e.scrollTop);
  await page.mouse.move(sc.x+sc.width/2,sc.y+120);await page.mouse.down();await page.mouse.move(sc.x+sc.width/2,sc.y+280,{steps:12});await page.mouse.up();
  check(await page.locator('#map-scroll').evaluate(e=>e.scrollTop)<scroll,'left drag scrolls route');check(await page.evaluate(()=>window.__mindrealm.getState().phase)==='map','route drag never enters a node');
- await page.locator('.map-node.available').first().click();await idle();check(await page.evaluate(()=>window.__mindrealm.getState().phase)==='prep','single node click enters preparation with transition');await shot('prep-natural');
+ await page.locator('.map-node.available').first().click();await page.locator('.route-commit').click();await idle();check(await page.evaluate(()=>window.__mindrealm.getState().phase)==='prep','confirming the pinned route enters preparation');await shot('prep-natural');
  const camera=await page.evaluate(()=>({...window.__mindrealm.field.camera})),area=await page.locator('#battlefield').boundingBox();
  await page.mouse.move(area.x+area.width/2,area.y+area.height/2);await page.mouse.down();await page.mouse.move(area.x+area.width/2+90,area.y+area.height/2+30,{steps:12});await page.mouse.up();
  check(await page.evaluate(c=>{const f=window.__mindrealm.field;return Math.hypot(f.camera.x-c.x,f.camera.z-c.z)>2;},camera),'left drag pans battlefield');

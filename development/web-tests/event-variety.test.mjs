@@ -7,6 +7,7 @@ import {eventStories} from '../../game/web/core/event-stories.js';
 import {addItem} from '../../game/web/core/inventory.js';
 import {createSaveStore} from '../../game/web/core/save.js';
 import {eventScene} from '../../game/web/event-view.js';
+import {eventClues} from '../../game/web/core/event-redesign.js';
 import {revealOldEvent} from './helpers/revealed-event.mjs';
 
 const store=()=>{const values=new Map();return createSaveStore({getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},'variety.qa');};
@@ -18,6 +19,24 @@ function prepared(id,seed='event-variety'){
  const node=s.maps[s.act].nodes.find(n=>n.floor===1);Object.assign(node,{type:'unknown',revealType:'event',event:id});s.nextNodes=[node.id];return {s,node};
 }
 const signature=c=>JSON.stringify([Object.entries(c.effects).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,typeof v==='number'?Math.sign(v):v]),c.risk?.map(r=>Object.entries(r.effects).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,typeof v==='number'?Math.sign(v):v]))]);
+
+test('clues reveal the object on receipt and its benefits only at the exchange',()=>{
+ const spoilers=/记忆税站|最后补给站|两瓶道具|最后工坊|关闭的商店|大众记忆库|禁用档案/;
+ for(const clue of Object.values(eventClues))assert.doesNotMatch(clue.description,spoilers);
+ for(const event of Object.values(events))for(const [index,choice] of event.choices.entries()){
+  if(!choice.effects.gain_clue)continue;
+  const {s,node}=prepared(event.id);Run.enterNode(s,node.id);
+  const preview=Run.eventPreview(s,index);
+  assert.ok(preview.details.includes('留下一条旅途线索'),event.id);
+  assert.ok(Run.nodeAction(s,'event',{index}).ok,event.id);
+  const receipt=s.currentNode.eventData.outcome.details.find(text=>text.startsWith('获得线索：'));
+  assert.equal(receipt,'获得线索：'+eventClues[choice.effects.gain_clue].name);
+  s.currentNode.eventData.outcome.details.push(receipt+'（最后补给站：45 专注与两瓶道具。）');
+  assert.doesNotMatch(eventScene(s,''),/最后补给站：45 专注与两瓶道具/);
+ }
+ const {s,node}=prepared('memory_tax');Run.enterNode(s,node.id);
+ const exchange=Run.eventPreview(s,0);assert.match(exchange.details.join(' '),/专注 \+30/);assert.match(exchange.details.join(' '),/道具槽/);
+});
 
 test('a non-event node has no event preview, including the no-candidate battle fallback',()=>{
  const s=Run.newRun('not-event');assert.equal(Run.eventPreview(s,0),null);Run.chooseNexus(s,s.nexus[0].options[0]);Run.enterNode(s,s.nextNodes[0]);assert.equal(Run.eventPreview(s,0),null);

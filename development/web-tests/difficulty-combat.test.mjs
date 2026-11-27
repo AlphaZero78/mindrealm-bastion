@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CURRENT_DIFFICULTY_REVISION,normalizeDifficulty,difficultyProfile,difficultySummary,enemyStats,enemyAbilityProfile} from '../../game/web/core/difficulty.js';
-import {makeEncounter,stepBattle} from '../../game/web/core/battle.js';
-import {newRun,cloneState} from '../../game/web/core/state.js';
+import {makeEncounter,stepBattle,useItem} from '../../game/web/core/battle.js';
+import {newRun,cloneState,chooseNexus,continueAct,enterNode,finishBattle,chooseReward,shopPrice,getSummary} from '../../game/web/core/state.js';
+import {addItem} from '../../game/web/core/inventory.js';
+import {settleProfile} from '../../game/web/core/save.js';
 import {enemies} from '../../game/web/core/content.js';
 import {unitStats,incomingDamage} from '../../game/web/core/rules.js';
 import {fixture,place,battle,tick} from './helpers/battle-fixture.mjs';
@@ -18,7 +20,9 @@ const surgeFixture=(level=8)=>{
 };
 
 test('difficulty normalization uses pressureLevel only and revision selection cannot reinterpret an old save',()=>{
-  assert.equal(CURRENT_DIFFICULTY_REVISION,5);
+  assert.equal(CURRENT_DIFFICULTY_REVISION,7);
+  assert.equal(normalizeDifficulty(99),15);
+  assert.equal(normalizeDifficulty({pressureLevel:15,difficultyRevision:6}),10);
   for(const v of [null,undefined,NaN,Infinity,-Infinity,'10',{},[],{pressureLevel:NaN}])assert.equal(normalizeDifficulty(v),0);
   assert.equal(normalizeDifficulty(-1),0);assert.equal(normalizeDifficulty(10.9),10);assert.equal(normalizeDifficulty(4.9),4);
   assert.equal(normalizeDifficulty({pressureLevel:0,difficulty:10}),0);
@@ -27,18 +31,19 @@ test('difficulty normalization uses pressureLevel only and revision selection ca
   assert.equal(difficultyProfile({pressureLevel:10,difficultyRevision:2}).revision,2);
 });
 
-test('new profiles strengthen individuals monotonically without economy or population penalties',()=>{
-  let previous=difficultyProfile(0);
+test('revision six saves retain the original ten-level curves and cadence',()=>{
+  const saved=pressureLevel=>({difficultyRevision:6,pressureLevel});
+  let previous=difficultyProfile(saved(0));
   for(let level=0;level<=10;level++){
-    const p=difficultyProfile(level);
+    const p=difficultyProfile(saved(level));
     for(const key of ['hpMultiplier','attackMultiplier','speedMultiplier','breachMultiplier','pressureMultiplier','armorBonus'])assert.ok(p[key]>=previous[key],`${level} ${key}`);
     assert.equal(p.serviceMultiplier,1);assert.equal(p.campHeal,.3);assert.equal(p.earlyEnemyAct,0);assert.equal(p.functionalDensity,.4);assert.equal(p.jamBonus,0);
     close(p.attackMultiplier,1+.09*level);close(p.speedMultiplier,1+.016*level);close(p.breachMultiplier,1+.065*level);close(p.pressureMultiplier,1+.06*level);
     assert.equal(p.armorBonus,Math.floor(level/3));close(p.abilityIntervalMultiplier,1-.02*level);close(p.controlDurationMultiplier,1-Math.max(0,level-5)*.05);
-    assert.equal(p.surge.enabled,level>=8);assert.ok(difficultySummary(level).every(line=>typeof line==='string'&&!/NaN|undefined/.test(line)));
+    assert.equal(p.surge.enabled,level>=8);assert.ok(difficultySummary(saved(level)).every(line=>typeof line==='string'&&!/NaN|undefined/.test(line)));
     previous=p;
   }
-  assert.equal(difficultyProfile(0).hpMultiplier,1);assert.equal(difficultyProfile(10).hpMultiplier,3.2);
+  assert.equal(difficultyProfile(saved(0)).hpMultiplier,1);assert.equal(difficultyProfile(saved(10)).hpMultiplier,3.2);
 });
 
 test('all difficulties share exact seeded formations, arrivals, entrances, reinforcements and XP/focus budgets',()=>{
@@ -51,6 +56,52 @@ test('all difficulties share exact seeded formations, arrivals, entrances, reinf
       assert.equal(current.reinforcementBudget,Math.floor(current.total*.1));
     }
     const legacy=cloneState(s);legacy.difficultyRevision=1;legacy.pressureLevel=0;assert.deepEqual(makeEncounter(legacy),expected,'revision 2 uses the original standard formation');
+  }
+});
+
+test('regional growth compounds by act and special mitigation matches actual damage to shields and HP',()=>{
+  const state=fixture('r7-shields',{revision:7});state.pressureLevel=15;state.act=2;
+  const base={...state,pressureLevel:0};
+  const ids=['static_drifter','frequency_hunter','noise_hive'],targets=battle(state,ids);
+  const before=targets.map(enemy=>{enemy.shield=30;return enemy.hp;});
+  assert.equal(useItem(state,addItem(state,'pulse_bomb').item.uid).ok,true);
+  targets.forEach((enemy,i)=>{
+    const spec=enemies[enemy.type],standard=enemyStats(base,spec),layer=spec.kind==='elite'?.95:spec.kind==='boss'?.94*.95:1;
+    close(enemy.maxHp,standard.maxHp*1.21*1.2**3);
+    close(enemy.attack,standard.attack*1.21*1.2**3*(spec.kind==='elite'?1.12:1));
+    assert.equal(enemy.shield,0);close(before[i]-enemy.hp,120*.95*layer-30);
+  });
+  assert.equal(difficultyProfile(11).surge.enabled,false);assert.equal(difficultyProfile(12).surge.enabled,true);
+  assert.equal(shopPrice(state,'units',{tier:2,price:135}),147);assert.equal(shopPrice({...state,pressureLevel:5},'units',{tier:2,price:135}),135);
+  assert.equal(shopPrice(state,'units',{tier:1,price:80}),80);assert.equal(shopPrice(state,'relics',{price:95}),95);
+});
+
+test('two actual breaches in one victory grant one echo and the next wave uses the new pressure',()=>{
+  for(const level of [2,3,15]){
+    const state=fixture('r7-breaches',{revision:7});state.pressureLevel=level;state.echo=0;
+    const enemiesInBattle=battle(state,['static_drifter','static_drifter']);
+    for(const en of enemiesInBattle)Object.assign(en,{...state.terrain.core,cooldown:0});
+    stepBattle(state,.05);assert.equal(state.stats.breaches,2);assert.equal(state.battle.result,'won');
+    assert.equal(finishBattle(state,{won:true}).ok,true);assert.equal(state.echo,level>=3?1:0);
+    assert.equal(finishBattle(state,{won:true}).ok,false);assert.equal(state.echo,level>=3?1:0);
+    close(enemyStats(state,enemies.static_drifter).pressure,enemies.static_drifter.pressure*(level>=3?1.12:1.08));
+  }
+});
+
+test('chapter entry echo belongs to the saved run and high-pressure settlements pay the shown amount once',()=>{
+  for(const level of [11,12,15]){
+    const state=newRun('r7-chapters',level);
+    for(let act=0;act<3;act++){
+      const expected=level===15?[1,3,6][act]:level===12?act:0;
+      assert.equal(state.echo,expected);assert.equal(chooseNexus(state,state.nexus[act].options[0]).ok,true);
+      const boss=state.maps[act].nodes.find(n=>n.type==='boss');state.nextNodes=[boss.id];
+      assert.equal(enterNode(state,boss.id).ok,true);assert.equal(finishBattle(state,{won:true}).ok,true);
+      while(state.phase==='reward'){const offer=state.rewardQueue[0];assert.equal(chooseReward(state,offer.kind==='item'?'skip':offer.options[0]).ok,true);}
+      if(act<2){assert.equal(continueAct(state).ok,true);assert.equal(continueAct(state).ok,false);}
+    }
+    const summary=getSummary(state),paid=settleProfile(undefined,state);
+    assert.equal(summary.fragments,Math.floor((3*2+3*10+50)*1.5));assert.equal(paid.fragments,summary.fragments);
+    assert.deepEqual(settleProfile(paid,state),paid);
   }
 });
 

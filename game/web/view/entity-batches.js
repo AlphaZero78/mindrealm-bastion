@@ -227,7 +227,7 @@ export class EntityBatchPool {
       key = cached.key;
     } else key = `anonymous:${++this.anonymousSerial}`;
     const existing = this.owners.get(key);
-    if (existing && existing.batch !== batch) this.remove(key);
+    if (existing && existing.batch !== batch) this.removeSlot(key, existing);
     let slot = batch.slots.get(key);
     if (!slot) {
       if (batch.slots.size >= batch.capacity) this.grow(batch);
@@ -240,21 +240,28 @@ export class EntityBatchPool {
       slot.geometryUuid = source.geometry.uuid;
     }
     batch.mesh.setMatrixAt(slot.id, matrix);
-    this.color.set(brightness, brightness, brightness, alpha);
-    batch.mesh.setColorAt(slot.id, this.color);
+    if (slot.brightness !== brightness || slot.alpha !== alpha) {
+      this.color.set(brightness, brightness, brightness, alpha);
+      batch.mesh.setColorAt(slot.id, this.color);
+      slot.brightness = brightness;
+      slot.alpha = alpha;
+    }
     batch.mesh.setVisibleAt(slot.id, true);
     batch.count++;
     return true;
   }
 
+  removeSlot(key, { batch, slot }) {
+    if (batch.mesh.getVisibleAt(slot.id)) batch.count--;
+    batch.mesh.deleteInstance(slot.id);
+    batch.slots.delete(key);
+    this.owners.delete(key);
+  }
+
   remove(owner) {
-    for (const key of [...this.owners.keys()]) {
-      if (key !== owner && !key.startsWith(`${owner}:`)) continue;
-      const { batch, slot } = this.owners.get(key);
-      if (batch.mesh.getVisibleAt(slot.id)) batch.count--;
-      batch.mesh.deleteInstance(slot.id);
-      batch.slots.delete(key);
-      this.owners.delete(key);
+    const prefix = `${owner}:`;
+    for (const [key, entry] of this.owners) {
+      if (key === owner || key.startsWith(prefix)) this.removeSlot(key, entry);
     }
   }
 

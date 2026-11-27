@@ -2,15 +2,31 @@ async page=>{
  page.setDefaultTimeout(10000);const errors=[],onPageError=x=>errors.push(x.message),onConsole=x=>{if(x.type()==='error')errors.push(x.text());};page.on('pageerror',onPageError);page.on('console',onConsole);
  const config=await page.evaluate(()=>({hostname:location.hostname,port:location.port,query:Object.fromEntries(new URLSearchParams(location.search))}));if(!['127.0.0.1','localhost'].includes(config.hostname)||config.port==='4173'||config.query.qa!=='1')throw Error('Full-run browser audit requires an isolated loopback ?qa=1 page, never the player server');
  const pressure=Number(config.query.pressure||0),seed=config.query.seed||'reference-0';
- if(![0,10].includes(pressure))throw Error('This full-run audit covers pressure 0 or 10');
+ if(!Number.isInteger(pressure)||pressure<0||pressure>15)throw Error('Expected a pressure tier from 0 to 15');
  const artifact=name=>`pressure-${pressure}-${name}.png`;
  const capture=async name=>{await page.waitForFunction(()=>!window.__mindrealm.transitions.active&&!window.__mindrealm.dialogs.active&&window.__mindrealm.dialogs.animations.size===0);await page.screenshot({path:artifact(name)});};
  const verifyBossMap=async act=>{
   const original=page.viewportSize(),layouts=[];
   for(const size of [{width:1920,height:1080},{width:960,height:540}]){
-   await page.setViewportSize(size);await page.waitForFunction(()=>!window.__mindrealm.transitions.active&&!window.__mindrealm.dialogs.active&&window.__mindrealm.dialogs.animations.size===0);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.mouse.move(5,5);const node=page.locator('.map-node.available').first();await node.hover();await page.waitForFunction(()=>!document.querySelector('#route-tooltip').hidden);
-   const layout=await page.evaluate(()=>{const detail=document.querySelector('#route-tooltip'),rect=detail.getBoundingClientRect();return{width:innerWidth,tooltipVisible:!detail.hidden,left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom};});
-   if(!layout.tooltipVisible||layout.left<0||layout.right>size.width+1||layout.top<0||layout.bottom>size.height+1)throw Error(`Map tooltip exceeds viewport: ${JSON.stringify(layout)}`);
+   await page.setViewportSize(size);await page.waitForFunction(()=>!window.__mindrealm.transitions.active&&!window.__mindrealm.dialogs.active&&window.__mindrealm.dialogs.animations.size===0);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.mouse.move(5,5);const node=page.locator('.map-node.available').first();await node.scrollIntoViewIfNeeded();
+   const measure=()=>page.evaluate(()=>{
+    const sc=document.querySelector('#map-scroll'),panel=document.querySelector('.route-inspector'),detail=document.querySelector('#route-tooltip');
+    const map=sc.getBoundingClientRect(),hud=document.querySelector('.run-hud').getBoundingClientRect(),box=panel.getBoundingClientRect(),content=detail.getBoundingClientRect();
+    const overlaps=(a,b)=>a.right>b.left+.5&&a.left<b.right-.5&&a.bottom>b.top+.5&&a.top<b.bottom-.5;
+    const contained=content.width>0&&content.height>0&&content.left>=box.left-.5&&content.top>=box.top-.5&&content.right<=box.right+.5&&content.bottom<=box.bottom+.5;
+    return {width:innerWidth,detailVisible:!detail.hidden&&contained,map:[map.x,map.y,map.width,map.height],scroll:[sc.scrollLeft,sc.scrollTop],overlapsMap:overlaps(box,map)||overlaps(content,map),overlapsHud:overlaps(box,hud)||overlaps(content,hud),inViewport:box.x>=-.5&&box.y>=-.5&&box.right<=innerWidth+.5&&box.bottom<=innerHeight+.5};
+   });
+   await node.evaluate(element=>element.blur());
+   const baseline=await measure();
+   const assertDock=layout=>{
+    if(!layout.detailVisible||layout.overlapsMap||layout.overlapsHud||!layout.inViewport||layout.map.some((value,i)=>Math.abs(value-baseline.map[i])>.5)||layout.scroll.some((value,i)=>Math.abs(value-baseline.scroll[i])>.5))throw Error(`Route inspection occluded or shifted the map: ${JSON.stringify({baseline,layout})}`);
+   };
+   await node.hover();const layout=await measure();assertDock(layout);
+   await page.keyboard.press('Escape');
+   if(!await page.locator('#map-scroll').isVisible()||await page.locator('#route-tooltip').isVisible())throw Error('Escape must dismiss hover details without leaving the route');
+   await node.focus();await node.press('Escape');
+   if(await page.locator('#route-tooltip').isVisible())throw Error('Escape must clear route inspection');
+   await node.evaluate(element=>element.blur());await node.focus();assertDock(await measure());
    await capture(`full-act-${act+1}-boss-map-${size.width}`);
    await page.locator('[data-action="boss-intel"]').click();await page.locator('#modal-root [data-boss-preview="true"]').click();
    const scroll=await page.locator('.modal').evaluate(element=>{element.scrollTop=element.scrollHeight;return{height:element.clientHeight,content:element.scrollHeight,end:element.scrollTop};});
@@ -40,19 +56,24 @@ async page=>{
   if(pressure)await page.evaluate(pressure=>{window.__mindrealm.getProfile().unlockedPressure=pressure;},pressure);
   await click('new');await page.locator('#seed-input').fill(seed);await page.locator('#pressure-input').selectOption(String(pressure));
   await capture('new-run');await approve();
-  await page.evaluate(pressure=>{const state=window.__mindrealm.getState();if(state.pressureLevel!==pressure||state.difficultyRevision!==5)throw Error('UI did not create the requested new difficulty');window.__fullRunAudit={nodes:[],battles:[],errors:[]};},pressure);
+  await page.evaluate(async pressure=>{const state=window.__mindrealm.getState(),{CURRENT_DIFFICULTY_REVISION}=await import('/web/core/difficulty.js');if(state.pressureLevel!==pressure||state.difficultyRevision!==CURRENT_DIFFICULTY_REVISION)throw Error('UI did not create the requested new difficulty');window.__fullRunAudit={nodes:[],battles:[],errors:[]};},pressure);
  }
  const startedAct=await page.evaluate(()=>window.__mindrealm.getState().act);
  for(let steps=0;steps<140;steps++){
   const status=await page.evaluate(()=>{const s=window.__mindrealm.getState();return{phase:s.phase,act:s.act,floor:s.floor,node:s.currentNode?.type};});
   if(['won','lost'].includes(status.phase)||status.act>startedAct)break;
+  if(status.phase==='interlude'||status.phase==='map')await page.evaluate(async()=>{
+   const q=window.__mindrealm,s=q.getState(),H=await import('/development/web-tests/helpers/reference-strategy.mjs');
+   if(H.trimReferenceInventory(s))q.render();
+  });
   if(status.phase==='interlude'){await page.locator('.act-passage-art').evaluate(image=>image.decode());const before=await page.evaluate(()=>window.__mindrealm.getState().act);await page.evaluate(()=>new Promise(resolve=>setTimeout(resolve,2400)));if(await page.evaluate(()=>window.__mindrealm.getState().phase)!=='interlude')throw Error('Chapter advanced without player entry');await capture(`full-act-${status.act+1}-passage`);await click('act-continue');if(await page.evaluate(()=>window.__mindrealm.getState().act)!==before+1)throw Error('Manual chapter entry failed');}
   else if(status.phase==='nexus'){const id=await page.evaluate(async()=>{const H=await import('/development/web-tests/helpers/reference-strategy.mjs');return H.chooseReferenceNexus(window.__mindrealm.getState());});await capture(`act-${status.act+1}-nexus`);await page.locator(`[data-action="nexus-gift"][data-id="${id}"]`).click();await approve();}
   else if(status.phase==='map'){
-   await page.evaluate(async()=>{const q=window.__mindrealm,I=await import('/web/core/inventory.js'),H=await import('/development/web-tests/helpers/reference-strategy.mjs'),R=await import('/web/core/rules.js'),s=q.getState(),bag=I.inventoryStatus(s);if(bag.overflow)I.discardUnits(s,[...bag.all].sort((a,b)=>{const values={pulse_array:100,focus_rail:85,memory_mechanic:62,bandwidth_relay:110,phase_blade:50,frequency_choir:55,drone_loom:75,arc_mortar:70,resistance_beacon:25,anchor_bulwark:40,boundary_riveter:25,resonance_guard:25};const keep=u=>(values[u.type]||0)*u.tier**2*(R.onField(u)?1.5:1)*(u.hp>0?1:.6);return keep(a)-keep(b);}).slice(0,bag.overflow).map(u=>u.uid));H.referenceItems(s);q.render();});
+   await page.evaluate(async()=>{const q=window.__mindrealm,H=await import('/development/web-tests/helpers/reference-strategy.mjs');H.referenceItems(q.getState());q.render();});
    const id=await page.evaluate(async()=>{const R=await import('/web/core/state.js'),s=window.__mindrealm.getState();const value=n=>({camp:s.spirit<s.maxSpirit*.6?120:75,treasure:100,event:85,unknown:65,shop:s.focus>240?65:15,workshop:15,battle:45,elite:s.act===0?25:40,boss:50}[n.type]||0);return [...R.availableNodes(s)].sort((a,b)=>value(b)-value(a))[0].id;});
    if(await page.evaluate(id=>window.__mindrealm.getState().maps[window.__mindrealm.getState().act].nodes.find(node=>node.id===id)?.type==='boss',id))await verifyBossMap(status.act);
    await page.locator(`[data-action="map-node"][data-id="${id}"]`).click();
+   await page.locator('.route-commit').click();
    await page.evaluate(()=>{const s=window.__mindrealm.getState();window.__fullRunAudit.nodes.push({act:s.act,floor:s.floor,type:s.currentNode.type,focus:s.focus,spirit:s.spirit});});
   }else if(status.phase==='prep'){
    await page.evaluate(async()=>{const q=window.__mindrealm,H=await import('/development/web-tests/helpers/reference-strategy.mjs');H.prepareReference(q.getState());q.render();});
@@ -94,7 +115,7 @@ async page=>{
    await page.locator(`[data-action="${decision.action}"]${['camp-upgrade','camp-repair'].includes(decision.action)?'':attrs}`).first().click();
    if(['camp-upgrade','camp-repair'].includes(decision.action))await page.locator(`[data-camp-uid="${decision.uid}"]`).click();
    if(decision.action==='camp-upgrade')await page.locator(`[data-dialog-upgrade="${decision.branch}"]`).click();
-   else if(decision.action==='event-choice')await page.locator(`[data-action="event-choice"]${attrs}`).click();
+   else if(decision.action==='event-choice')await page.locator(`[data-action="event-confirm"]${attrs}`).click();
    else if(!['node-leave','empty-treasure','event-continue'].includes(decision.action))await approve();
   }else throw Error(`Unexpected phase ${status.phase}`);
  }

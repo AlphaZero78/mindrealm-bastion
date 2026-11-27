@@ -36,7 +36,12 @@ function memoryRunner() {
   const lid = group(cassette, 'Cassette_lid', [0, 0.27, 0.36]);
   for (const side of [-1, 1]) bearing(cassette, `Archive lid hinge ${side}`, 0.065, 0.1, [side * 0.31, 0.27, 0.36], m);
   rod(lid, 'Archive lid hinge pin', [-0.36, 0, 0], [0.36, 0, 0], 0.027, m.edge, 24);
-  panel(lid, 'Hinged archive lid', [[-0.35, -0.70], [0.35, -0.70], [0.41, -0.54], [0.36, 0], [-0.36, 0], [-0.41, -0.54]], 0.065, [0, 0, 0], m.hull);
+  // The two inspection slots expose the moving memory prism on either side
+  // of the original centre rib. They pass through the lid and share its bevel.
+  const lidOutline = [[-0.35,-0.70],[0.35,-0.70],[0.41,-0.54],[0.36,0],[-0.36,0],[-0.41,-0.54]];
+  const inspectionSlot = [[0.055,-0.18],[0.245,-0.18],[0.285,-0.22],[0.29,-0.55],[0.245,-0.60],[0.055,-0.60]];
+  panel(lid, 'Hinged archive lid', lidOutline, 0.065, [0,0,0], m.hull,
+    [Math.PI / 2,0,0], 0.018, 0, [inspectionSlot, mirrored(inspectionSlot, -1)]);
   box(lid, 'Lid spine', [0.14, 0.07, 0.52], [0, 0.02, -0.30], m.edge, [0, 0, 0], 0.015);
   const counterweight = group(body, 'Pendulum_counterweight', [0, 0.02, 0.54]);
   for (const side of [-1, 1]) rod(counterweight, `Pendulum arm ${side}`, [side * 0.12, 0, 0], [side * 0.12, -0.36, 0.40], 0.035, m.edge);

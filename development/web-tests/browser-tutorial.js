@@ -62,7 +62,7 @@ async page=>{
   check(await page.evaluate(()=>{const s=window.__mindrealm.getState();return s.battle.total===6&&s.battle.spawned===6&&s.battle.result==='won'&&s.rewardQueue.length===1;}),'six-enemy battle wins and gives one short reward choice');
   await click('[data-action="reward"]');await step('route');
   await page.screenshot({path:'tutorial-route.jpg',type:'jpeg',quality:78});
-  await click('[data-action="map-node"][data-id="tutorial-camp"]');await step('camp');
+  await click('[data-action="map-node"][data-id="tutorial-camp"]');await click('.route-commit');await step('camp');
   await click('[data-action="camp-heal"]');await click('.modal-footer .primary');await step('done');
   check(await page.evaluate(()=>window.__mindrealm.getState().spirit===100),'camp recovery completes the tutorial');
   await page.screenshot({path:'tutorial-complete.jpg',type:'jpeg',quality:78});

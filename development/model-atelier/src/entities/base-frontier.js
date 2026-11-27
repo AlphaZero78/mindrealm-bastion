@@ -108,6 +108,18 @@ function buildStaticDrifter() {
     const a = i * TAU / 4;
     rod(collector, `sd_collector_spoke_${i}`, [0, 0.11, 0], radial(a, 0.27, 0.11), 0.018, m.edge);
   }
+  // The inclined baffles bridge the pedestal and the outer pickup ring.
+  // Gaps between sectors expose the four existing radial supports.
+  const baffles = group(collector, 'sd_collector_baffles', [0, 0.045, 0]);
+  const baffleOutline = [
+    [-0.035, 0.128], [0.035, 0.128], [0.097, 0.252], [0.079, 0.277],
+    [0.029, 0.279], [0.018, 0.208], [-0.018, 0.208], [-0.029, 0.279],
+    [-0.079, 0.277], [-0.097, 0.252],
+  ];
+  for (let i = 0; i < 4; i++) {
+    const yaw = (i + 0.5) * TAU / 4;
+    panel(baffles, `sd_pickup_baffle_${i}`, baffleOutline, 0.018, [0, 0, 0], m.armor, [1.32, yaw, 0, 'YXZ'], 0.003);
+  }
   crystal(collector, 'sd_static_core', 0.14, [0, 0.19, 0], m.core, [0.8, 1.25, 0.8]);
   for (const side of [-1, 1]) {
     const tag = side < 0 ? 'L' : 'R';
@@ -394,6 +406,21 @@ function buildShieldEcho() {
   torus(shield, 'se_projector_outer', 0.54, 0.07, [0, 0, 0], m.dark);
   torus(shield, 'se_projector_machined', 0.505, 0.026, [0, 0, -0.035], m.edge);
   torus(shield, 'se_projector_signal', 0.455, 0.018, [0, 0, -0.055], m.energy);
+  // Mount the four pole faces between the moving petal roots. The narrow
+  // enamel inlays follow the carrier and leave the centre free for the ram.
+  const poleShoes = group(shield, 'se_projector_pole_shoes', [0, 0, -0.059]);
+  const sector = (inner, outer, angle) => {
+    const steps = [-1, -0.5, 0, 0.5, 1];
+    const edge = radius => steps.map(t => [radius * cos(t * angle), radius * sin(t * angle)]);
+    return [...edge(outer), ...edge(inner).reverse()];
+  };
+  const shoeOutline = sector(0.479, 0.588, 0.31);
+  const inlayOutline = sector(0.508, 0.555, 0.225);
+  for (let i = 0; i < 4; i++) {
+    const rotation = [0, 0, (i + 0.5) * TAU / 4];
+    panel(poleShoes, `se_pole_face_${i}`, shoeOutline, 0.040, [0, 0, 0], m.armor, rotation, 0.005);
+    panel(poleShoes, `se_pole_inlay_${i}`, inlayOutline, 0.012, [0, 0, -0.022], m.accent, rotation, 0.002);
+  }
   for (let i = 0; i < 4; i++) {
     const a = i * TAU / 4;
     const petal = group(shield, `se_shield_petal_${i}`, [cos(a) * 0.41, sin(a) * 0.41, 0.015], [0, 0, a]);

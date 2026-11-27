@@ -1,7 +1,7 @@
 import { acts, towers, enemies, relics, talents, events, eventFor, contentUnlocks, hashSeed, messengers } from './content.js';
 import {eventClues} from './event-redesign.js';
 import { normalizeResolution } from '../view/display-settings.js';
-import { CURRENT_DIFFICULTY_REVISION } from './difficulty.js';
+import { CURRENT_DIFFICULTY_REVISION, MAX_PRESSURE, MAX_ECHO, normalizeDifficulty, fragmentReward } from './difficulty.js';
 import {unitFootprint} from './rules.js';
 import {items,ensureInventory,MAX_CAPACITY,MAX_ITEM_CAPACITY} from './inventory.js';
 import {ensureShopStock,ensureNexus} from './state.js';
@@ -36,7 +36,8 @@ function validRun(state) {
   if (state.terrainUndo !== undefined && (!Array.isArray(state.terrainUndo) || !state.terrainUndo.every(item => record(item) && nonnegative(item.cost) && (item.editsBefore === undefined || Number.isSafeInteger(item.editsBefore) && item.editsBefore >= 0) && Array.isArray(item.cells) && item.cells.length > 0 && item.cells.every(c => record(c) && Number.isInteger(c.x) && Number.isInteger(c.z) && c.x >= 0 && c.z >= 0 && c.x < 41 && c.z < 41 && validCell(c.before) && validCell(c.after))))) return false;
   if (!['spirit', 'maxSpirit', 'focus', 'bandwidth', 'resistance', 'depth', 'xp'].every(key => finite(state[key]))) return false;
   if (state.spirit < 0 || state.maxSpirit <= 0 || state.spirit > state.maxSpirit || state.focus < 0 || state.bandwidth < 0 || state.depth < 1 || state.depth > 12 || !Number.isInteger(state.depth) || state.xp < 0) return false;
-  if (!Number.isInteger(state.pressureLevel) || state.pressureLevel < 0 || state.pressureLevel > 10 || !Number.isInteger(state.floor) || state.floor < -1 || state.floor >= acts[state.act].floors) return false;
+  if (normalizeDifficulty(state)!==state.pressureLevel || !Number.isInteger(state.floor) || state.floor < -1 || state.floor >= acts[state.act].floors) return false;
+  if (state.difficultyRevision>=7&&(!Number.isInteger(state.echo)||state.echo<0||state.echo>MAX_ECHO))return false;
   if (!state.contentPool || !idsIn(state.contentPool.towers, towers) || state.contentPool.towers.length !== 12 || !idsIn(state.contentPool.relics, relics) || !idsIn(state.contentPool.talents, talents) || !idsIn(state.contentPool.events, events)) return false;
   if (![1, 2, 3].every(act => state.contentPool.events.some(id => events[id].act === act))) return false;
   if (!['unitCounter', 'rewardCounter', 'pendingUnitRewards', 'pendingTalents'].every(k => Number.isInteger(state[k]) && state[k] >= 0) || !validDiscoveries(state.discoveries)) return false;
@@ -98,7 +99,7 @@ function unwrap(raw, kind, validator) {
   if (!raw) return null;
   try { const env = JSON.parse(raw); if (env.version !== 2 || env.kind !== kind || typeof env.payload !== 'string' || env.checksum !== hashSeed(env.payload).toString(16)) return null; const value = JSON.parse(env.payload); return validator(value) ? value : null; } catch { return null; }
 }
-function validProfile(p) { return !!p && p.version === 2 && ['fragments', 'runs', 'wins', 'unlockedPressure'].every(k => Number.isInteger(p[k]) && p[k] >= 0) && p.wins <= p.runs && p.unlockedPressure <= 10 && validDiscoveries(p.discoveries) && distinct(p.settledRuns) && p.settledRuns.every(id => typeof id === 'string') && idsIn(p.unlockedArchives, enemies) && distinct(p.unlockedContent) && p.unlockedContent.every(id => contentUnlocks.some(pack => pack.id === id)); }
+function validProfile(p) { return !!p && p.version === 2 && ['fragments', 'runs', 'wins', 'unlockedPressure'].every(k => Number.isInteger(p[k]) && p[k] >= 0) && p.wins <= p.runs && p.unlockedPressure <= MAX_PRESSURE && validDiscoveries(p.discoveries) && distinct(p.settledRuns) && p.settledRuns.every(id => typeof id === 'string') && idsIn(p.unlockedArchives, enemies) && distinct(p.unlockedContent) && p.unlockedContent.every(id => contentUnlocks.some(pack => pack.id === id)); }
 function validSettings(s) { return !!s && ['master', 'music', 'effects', 'ui'].every(k => finite(s[k]) && s[k] >= 0 && s[k] <= 1) && finite(s.uiScale) && s.uiScale >= .75 && s.uiScale <= 2 && typeof s.tutorial === 'boolean' && typeof s.reducedMotion === 'boolean' && ['low', 'medium', 'high'].includes(s.quality); }
 // Missing fields are defaults from earlier releases. An unknown resolution is
 // repaired independently, so it cannot discard valid volume or UI preferences.
@@ -169,8 +170,8 @@ export function settleProfile(profile, state) {
   const id = state.runId || `${state.seed}:${state.stats.completedNodes}:${state.stats.kills}`;
   if (result.settledRuns.includes(id)) return result;
   result.settledRuns.push(id); result.runs++;
-  result.fragments += state.stats.completedNodes * 2 + state.stats.elites * 5 + (state.phase === 'won' ? 50 : 0) + state.stats.bosses.length * 10;
-  if (state.phase === 'won') { result.wins++; result.unlockedPressure = Math.max(result.unlockedPressure, Math.min(10, (state.pressureLevel || 0) + 1)); }
+  result.fragments += fragmentReward(state);
+  if (state.phase === 'won') { result.wins++; result.unlockedPressure = Math.max(result.unlockedPressure, Math.min(MAX_PRESSURE, (state.pressureLevel || 0) + 1)); }
   for (const kind of Object.keys(result.discoveries)) result.discoveries[kind] = [...new Set([...result.discoveries[kind], ...(state.discoveries?.[kind] || [])])];
   result.unlockedArchives = [...new Set([...result.unlockedArchives, ...(state.stats.bosses || [])])];
   return result;

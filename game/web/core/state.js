@@ -1,6 +1,6 @@
 import { acts, towers, enemies, relics, talents, events, eventFor, effects, contentPool, seededRandom, shuffle, messengers } from './content.js';
 import * as Rules from './rules.js';
-import { CURRENT_DIFFICULTY_REVISION, normalizeDifficulty, difficultyProfile, xpRequirement, upgradeRequirement, levelBandwidth,combatFocusReward } from './difficulty.js';
+import { CURRENT_DIFFICULTY_REVISION, MAX_ECHO, normalizeDifficulty, difficultyProfile, xpRequirement, upgradeRequirement, levelBandwidth,combatFocusReward,fragmentReward } from './difficulty.js';
 import {items,ensureInventory,inventoryStatus,addItem,discardUnits,MAX_CAPACITY,MAX_ITEM_CAPACITY} from './inventory.js';
 import {generateTerrain} from './world.js';
 import {eventChoice,eventResolution,eventRequirements,eventModifierInfo} from './event-balance.js';
@@ -69,8 +69,9 @@ export function generateMap(seed, actIndex, pool = contentPool()) {
 
 export function newRun(seed, pressure = 0, profile = {}) {
   const pool = contentPool(profile);
-  const state = { version: 2, seed: String(seed), phase: 'nexus', act: 0, floor: -1, currentNode: null, pressureLevel: normalizeDifficulty(pressure), difficultyRevision: CURRENT_DIFFICULTY_REVISION, contentPool: pool,
-    terrain: generateTerrain(seed), maps: acts.map((_, i) => generateMap(seed, i, pool)), units: [], spirit: 100, maxSpirit: 100, focus: 99, bandwidth: 20, resistance: 0, depth: 1, xp: 0,
+  const level=normalizeDifficulty(pressure),difficulty=difficultyProfile(level);
+  const state = { version: 2, seed: String(seed), phase: 'nexus', act: 0, floor: -1, currentNode: null, pressureLevel: level, difficultyRevision: CURRENT_DIFFICULTY_REVISION, contentPool: pool,
+    terrain: generateTerrain(seed), maps: acts.map((_, i) => generateMap(seed, i, pool)), units: [], spirit: difficulty.startingSpirit, maxSpirit: difficulty.startingSpirit, focus: 99, bandwidth: difficulty.startingBandwidth, echo:difficulty.entryEcho, resistance: 0, depth: 1, xp: 0,
     relics: [], talents: [], modifiers: {}, eventClues:[], rewardQueue: [], rewardCounter: 0, unitCounter: 0, pendingUnitRewards: 0, pendingTalents: 0, bossReveal: 0, visited: [], nextNodes: [],
     discoveries: { towers: [], enemies: [], relics: [], talents: [], archives: [] }, unitOrigins: {}, stats: { kills: 0, breaches: 0, pressure: 0, breachDamage: 0, eventDamage: 0, destroyed: 0, elites: 0, overloadSeconds: 0, damageByUnit: {}, history: [], pressureLog: [], completedNodes: 0, bosses: [] } };
   for (const id of ['anchor_bulwark', 'phase_blade', 'resonance_guard', 'pulse_array', 'pulse_array', 'focus_rail', 'memory_mechanic']) addUnit(state, id);
@@ -173,9 +174,14 @@ function completeNode(state) {
   state.phase = state.rewardQueue.length ? 'reward' : 'map';
   if (!state.rewardQueue.length && state.nextAct !== undefined) state.phase='interlude';
 }
+function addEcho(state,amount,reason){
+  const before=state.echo||0,after=Math.min(MAX_ECHO,before+(amount||0));
+  if(after>before){state.echo=after;record(state,`${reason} · 余震 ${before} → ${after} 层`);}
+}
 function enterNextAct(state) {
   state.act = state.nextAct; delete state.nextAct; state.floor = -1; state.currentNode = null; state.bossReveal = 1; state.nextNodes = state.maps[state.act].nodes.filter(n => n.floor === 0).map(n => n.id); state.phase = 'map';
   record(state, `进入 ${acts[state.act].name}`);
+  addEcho(state,difficultyProfile(state).entryEcho,'入幕干扰');
   const room=ensureNexus(state)[state.act];if(!room.choice&&!room.skipped)state.phase='nexus';
 }
 
@@ -203,6 +209,7 @@ export function finishBattle(state, result = {}) {
   if (lost) { state.spirit = Math.max(0, state.spirit); state.phase = 'lost'; state.preBattle = null; record(state, '醒觉火种熄灭'); state.summary = getSummary(state); return ok({ terminal: true }); }
   addXP(state, result.xp || 0);
   const type = state.currentNode.type, modifier = effects(state);
+  if(state.phase==='battle'&&state.stats.breaches>state.preBattle?.stats.breaches)addEcho(state,difficultyProfile(state).breachEcho,'敌人突破防线');
   heal(state,modifier.nexus_post_heal||0);
   if(modifier.nexus_post_repair)for(const u of state.units)if(u.hp>0)u.hp=Math.min(Rules.unitStats(state,u).maxHp,u.hp+Rules.unitStats(state,u).maxHp*modifier.nexus_post_repair);
   if (type === 'boss') {
@@ -255,8 +262,12 @@ export function ensureShopStock(state){
     stock.relics.forEach((offer,i)=>{offer.price=i===1?95:120;});stock.priced=true;
   }
 }
-export function shopPrice(state,kind,offer){return servicePrice(state,offer.price??(kind==='units'?80:kind==='items'?items[offer.id].price:120));}
-function eventEffectPreview(state,fx,payload,data){
+export function shopPrice(state,kind,offer){
+  const base=offer.price??(kind==='units'?80:kind==='items'?items[offer.id].price:120);
+  const extra=kind==='units'&&offer.tier===2?(difficultyProfile(state).shopT2||0):0;
+  return servicePrice(state,base)+extra;
+}
+function eventEffectPreview(state,fx,payload,data,resolved=false){
   const current=data.designVersion===2||difficultyProfile(state).revision>=5,details=[],bag=inventoryStatus(state);
   const recycled=fx.recycle?(payload.uid?bag.stored.find(u=>u.uid===payload.uid):bag.stored.find(u=>data.targets.includes(u.uid))):null;
   const consumed=fx.consume_item?(payload.itemUid?bag.items.find(item=>item.uid===payload.itemUid):bag.items[0]):null;
@@ -284,8 +295,8 @@ function eventEffectPreview(state,fx,payload,data){
   if(fx.repair_all){const amount=remaining.reduce((sum,u)=>sum+Math.min(Math.max(0,Rules.unitStats(state,u).maxHp-u.hp),Rules.unitStats(state,u).maxHp*fx.repair_all),0);details.push(`全队恢复最大耐久的 ${Math.round(fx.repair_all*100)}%（合计 ${Math.round(amount)}）；受修构造回仓库`);}
   if(fx.free_repairs){const targets=remaining.filter(u=>u.hp<Rules.unitStats(state,u).maxHp).sort((a,b)=>(Rules.unitStats(state,b).maxHp-b.hp)-(Rules.unitStats(state,a).maxHp-a.hp)).slice(0,fx.free_repairs);details.push(targets.length?`修满 ${targets.map(u=>towers[u.type].name).join('、')}；受修构造回仓库`:'所有构造耐久已满');}
   for(const [key,[name,percent]] of Object.entries(eventModifierInfo))if(fx[key])details.push(`${name} ${sign(fx[key])}${Number((fx[key]*(percent?100:1)).toFixed(2))}${percent?'%':''}`);
-  if(fx.boss_reveal)details.push(`公开首领：${enemies[state.maps[state.act].boss].name}`);
-  if(fx.gain_clue)details.push((state.eventClues||[]).includes(fx.gain_clue)?`已持有 ${eventClues[fx.gain_clue].name}，改得 80 经验`:`获得线索：${eventClues[fx.gain_clue].name}（${eventClues[fx.gain_clue].description}）`);
+  if(fx.boss_reveal)details.push(resolved||state.bossReveal>=2?`公开首领：${enemies[state.maps[state.act].boss].name}`:'解读本幕首领的信号');
+  if(fx.gain_clue)details.push((state.eventClues||[]).includes(fx.gain_clue)?`已持有 ${eventClues[fx.gain_clue].name}，改得 80 经验`:resolved?`获得线索：${eventClues[fx.gain_clue].name}`:'留下一条旅途线索');
   if(fx.consume_clue)details.push(`交出线索：${eventClues[fx.consume_clue].name}`);
   if(fx.battle)details.push('随后进入精英战；胜利获得单位、收藏品与精英战专注');
   const failures=[];
@@ -326,7 +337,7 @@ export function eventPreview(state,index,payload={},options={}){
   if(!choice)return null;
   if(node.eventData.designVersion===2&&choice.effects.recycle&&!payload.uid)for(const u of inventoryStatus(state).stored){const candidate=eventPreview(state,index,{...payload,uid:u.uid},options);if(candidate.canChoose)return candidate;}
   const resolution=options.resolveRisk?eventResolution(state,choice,index):null,fx=resolution?.effects||choice.effects;
-  const preview=eventEffectPreview(state,fx,payload,node.eventData),requirements=eventRequirements(state,choice),details=[...preview.details];
+  const preview=eventEffectPreview(state,fx,payload,node.eventData,options.resolveRisk),requirements=eventRequirements(state,choice),details=[...preview.details];
   if(!options.resolveRisk&&choice.risk){const total=choice.risk.reduce((sum,outcome)=>sum+outcome.weight,0);for(const outcome of choice.risk){const potential=eventEffectPreview(state,outcome.effects,payload,node.eventData);details.push(`${Math.round(outcome.weight/total*100)}%：${potential.details.join('；')}`);}}
   if(node.eventData.designVersion===2&&choice.risk)for(const outcome of choice.risk){const combined={...choice.effects};for(const [key,value]of Object.entries(outcome.effects))combined[key]=typeof value==='number'?(combined[key]||0)+value:value;const branch=eventEffectPreview(state,combined,payload,node.eventData);for(const failure of branch.failures)if(!preview.failures.includes(failure))preview.failures.push(failure);preview.canPay&&=branch.canPay;}
   if(!options.resolveRisk)for(const requirement of requirements)details.push(`${requirement.met?'已满足':'条件不足'}：${requirement.text}`);
@@ -457,7 +468,7 @@ export function getSummary(state) {
   if (stats.overloadSeconds > 5) reasons.push(`带宽过载累计 ${Math.round(stats.overloadSeconds)} 秒`);
   if (!won && state.currentNode?.type === 'event' && state.spirit <= 0) reasons.unshift('事件交换耗尽精神稳定');
   if (!state.units.some(u => u.hp > 0 && u.x !== null && towers[u.type].targets === 'all')) reasons.push('防线缺少存活对空火力');
-  const fragments = stats.completedNodes * 2 + stats.elites * 5 + (won ? 50 : 0) + stats.bosses.length * 10;
+  const fragments = fragmentReward(state);
   return { won, act: state.act + 1, floor: state.floor + 1, completedNodes: stats.completedNodes, kills: stats.kills, breaches: stats.breaches, pressure: stats.pressure, breachDamage: stats.breachDamage, eventDamage:stats.eventDamage || 0, elites: stats.elites, bosses: [...stats.bosses], bossStatus:state.maps.map((map, index) => ({ act:index+1, id:map.boss, name:enemies[map.boss].name, defeated:stats.bosses.includes(map.boss) })), fragments, reasons,
     damageSources:Object.entries(stats.damageByUnit).map(([uid, damage]) => ({ uid, damage, name:state.unitOrigins?.[uid]?.name || towers[state.units.find(u => u.uid === uid)?.type]?.name || '已融合构造' })).sort((a, b) => b.damage - a.damage),
     survivors: state.units.filter(u => u.hp > 0).map(u => ({ uid: u.uid, name: towers[u.type].name, tier: u.tier, branch: u.branch, hp: u.hp })), build: { relics: [...state.relics], talents: [...state.talents], damage: { ...stats.damageByUnit } }, route: [...state.visited], history: cloneState(stats.history), pressureLog: cloneState(stats.pressureLog), pressureLevel: state.pressureLevel };

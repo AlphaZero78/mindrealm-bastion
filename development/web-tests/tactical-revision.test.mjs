@@ -169,5 +169,11 @@ test('chapter transitions wait for rewards and a manual command, persist through
  assert.equal(s.phase,'interlude');assert.equal(s.act,0);assert.deepEqual(Run.availableNodes(s),[]);const initial=Run.cloneState(s),html=actTransitionScreen(s);assert.match(html,/data-action="act-continue"/);assert.match(html,/幕间转场/);assert.deepEqual(s,initial);
  const save=store();assert.equal(save.save(s).ok,true);const restored=save.load().state;assert.equal(restored.phase,'interlude');assert.deepEqual(restored.units,s.units);assert.equal(Run.continueAct(restored).ok,true);assert.equal(restored.phase,'nexus');assert.equal(restored.currentNode,null);assert.equal(restored.floor,-1);assert.equal(restored.act,1);inert(restored,()=>Run.continueAct(restored));
  const corrupt=Run.cloneState(s);corrupt.nextAct=2;assert.equal(save.save(corrupt).ok,false);
- for(let i=s.units.length;i<=s.inventory.capacity;i++)Run.addUnit(s,'pulse_array');inert(s,()=>Run.continueAct(s));assert.equal(discardUnits(s,[s.units.at(-1).uid]).ok,true);assert.equal(Run.continueAct(s).ok,true);
+ for(let i=s.units.length;i<=s.inventory.capacity;i++)Run.addUnit(s,'pulse_array');
+ assert.match(actTransitionScreen(s),/data-action="act-continue" disabled/);
+ assert.match(actTransitionScreen(s),/背包超出 1 格/);
+ inert(s,()=>Run.continueAct(s));
+ assert.equal(discardUnits(s,[s.units.at(-1).uid]).ok,true);
+ assert.doesNotMatch(actTransitionScreen(s),/data-action="act-continue" disabled/);
+ assert.equal(Run.continueAct(s).ok,true);
 });

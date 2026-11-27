@@ -51,20 +51,20 @@ export const ART_BOUNDS = {
     "variants": [
       "base"
     ],
-    "baseline": 0.624875,
+    "baseline": 0.6305,
     "bearing": 0,
     "elevation": 55,
     "bounds": {
       "x": 8,
-      "y": 9,
+      "y": 8,
       "width": 64,
-      "height": 69
+      "height": 71
     },
     "iconBounds": {
       "x": 9,
-      "y": 14,
+      "y": 15,
       "width": 62,
-      "height": 61
+      "height": 60
     },
     "minVisibleSpan": 62
   },
@@ -212,7 +212,7 @@ export const ART_BOUNDS = {
     "variants": [
       "base"
     ],
-    "baseline": 0.59675,
+    "baseline": 0.602375,
     "bearing": 0,
     "elevation": 55,
     "bounds": {
@@ -288,7 +288,7 @@ export const ART_BOUNDS = {
       "x": 16,
       "y": 14,
       "width": 48,
-      "height": 63
+      "height": 62
     },
     "iconBounds": {
       "x": 19,
@@ -304,22 +304,22 @@ export const ART_BOUNDS = {
     "variants": [
       "base"
     ],
-    "baseline": 0.636125,
+    "baseline": 0.72,
     "bearing": 0,
     "elevation": 55,
     "bounds": {
-      "x": 13,
-      "y": 8,
-      "width": 54,
-      "height": 65
+      "x": 10,
+      "y": 11,
+      "width": 60,
+      "height": 69
     },
     "iconBounds": {
-      "x": 16,
-      "y": 16,
-      "width": 48,
-      "height": 54
+      "x": 14,
+      "y": 19,
+      "width": 52,
+      "height": 60
     },
-    "minVisibleSpan": 54
+    "minVisibleSpan": 60
   },
   "replication_node": {
     "cell": 80,
@@ -339,7 +339,7 @@ export const ART_BOUNDS = {
     "iconBounds": {
       "x": 13,
       "y": 16,
-      "width": 54,
+      "width": 53,
       "height": 61
     },
     "minVisibleSpan": 61
@@ -361,9 +361,9 @@ export const ART_BOUNDS = {
     },
     "iconBounds": {
       "x": 15,
-      "y": 17,
+      "y": 18,
       "width": 50,
-      "height": 44
+      "height": 43
     },
     "minVisibleSpan": 50
   },
@@ -478,9 +478,9 @@ export const ART_BOUNDS = {
       "x": 17,
       "y": 17,
       "width": 46,
-      "height": 60
+      "height": 59
     },
-    "minVisibleSpan": 60
+    "minVisibleSpan": 59
   },
   "signal_summoner": {
     "cell": 80,
@@ -501,9 +501,9 @@ export const ART_BOUNDS = {
       "x": 18,
       "y": 13,
       "width": 44,
-      "height": 63
+      "height": 62
     },
-    "minVisibleSpan": 63
+    "minVisibleSpan": 62
   },
   "resistance_corruptor": {
     "cell": 80,
@@ -662,11 +662,11 @@ export const ART_BOUNDS = {
     },
     "iconBounds": {
       "x": 10,
-      "y": 12,
+      "y": 13,
       "width": 60,
-      "height": 61
+      "height": 60
     },
-    "minVisibleSpan": 61
+    "minVisibleSpan": 60
   },
   "mirror_censor": {
     "cell": 80,
@@ -781,17 +781,17 @@ export const ART_BOUNDS = {
     "elevation": 55,
     "bounds": {
       "x": 3,
-      "y": 7,
+      "y": 8,
       "width": 74,
-      "height": 67
+      "height": 66
     },
     "iconBounds": {
       "x": 14,
       "y": 10,
       "width": 52,
-      "height": 55
+      "height": 54
     },
-    "minVisibleSpan": 55
+    "minVisibleSpan": 54
   },
   "anchor_bulwark": {
     "cell": 80,

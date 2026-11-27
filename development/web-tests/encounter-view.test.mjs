@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {enemies} from '../../game/web/core/content.js';
 import {newRun} from '../../game/web/core/state.js';
-import {enemyBrief,encounterEntries,encounterSidebar} from '../../game/web/encounter-view.js';
+import {enemyBrief,encounterEntries,encounterProgress,entranceMarkers,nextArrivalText} from '../../game/web/encounter-view.js';
 
 test('entrance intelligence counts each scheduled enemy at its own entrance across old entry shapes',()=>{
  const state=newRun('entrance-view'),plan={entries:{north:{id:'north',name:'北入口'},west:{id:'west',name:'西入口'}},queue:[
@@ -21,19 +21,26 @@ test('entrance intelligence counts each scheduled enemy at its own entrance acro
 test('every enemy has a model portrait, a short factual trait and independent movement and siege labels',()=>{
  const state=newRun('all-enemy-intelligence'),specs=Object.values(enemies);
  for(const spec of specs){const brief=enemyBrief(spec);assert.equal(brief.movementLabel,spec.air?'飞行':'陆地');assert.equal(brief.siege,spec.ability==='siege');assert.ok(brief.feature.length>0&&brief.feature.length<=24,spec.id);}
- const html=encounterSidebar(state,{entries:['north'],queue:specs.map((spec,i)=>({type:spec.id,entry:'north',at:i})),total:specs.length},true);
+ const html=entranceMarkers(state,{entries:['north'],queue:specs.map((spec,i)=>({type:spec.id,entry:'north',at:i})),total:specs.length});
  assert.equal((html.match(/class="entry-enemy"/g)||[]).length,specs.length);
  assert.equal((html.match(/<image href=/g)||[]).length,specs.length);
- for(const spec of specs)assert.ok(html.includes(`data-id="${spec.id}"`),spec.id);
+ for(const spec of specs){
+  assert.ok(html.includes(`data-id="${spec.id}"`),spec.id);
+  assert.ok(html.includes(`<span class="enemy-feature">${enemyBrief(spec).feature}</span>`),spec.id);
+ }
  assert.equal((html.match(/class="enemy-trait siege"/g)||[]).length,specs.filter(e=>e.ability==='siege').length);
  assert.doesNotMatch(html,/金色点线|群连续到达|群间不开放部署|undefined|NaN/);
 });
 
-test('explicit collapse labels and empty plans work while boss clearance remains an actionable alert',()=>{
+test('gate rosters start closed, advance separately and leave global progress in the HUD',()=>{
  const state=newRun('empty-intelligence'),plan={entries:[],queue:[],total:0,spawned:0,enemies:[]};
- const closed=encounterSidebar(state,plan,false);
- assert.match(closed,/<details class="threat-panel enemy-intel" >/);assert.match(closed,/threat-open-label">收起/);assert.match(closed,/threat-closed-label">展开/);
- assert.match(closed,/本场暂无计划敌人/);assert.match(closed,/id="hud-wave"[^>]*hidden/);
- state.phase='battle';const alive=encounterSidebar(state,{...plan,bossKilled:true},true);
+ assert.doesNotMatch(entranceMarkers(state,plan),/class="gate-toggle"/);
+ const local={...plan,entries:['north','west'],queue:[{entry:'north',type:'spike_runner',at:2},{entry:{id:'west'},type:'echo_glider',at:4}],spawned:1,time:2};
+ const gates=entranceMarkers(state,local);
+ assert.equal((gates.match(/aria-expanded="false"/g)||[]).length,2);
+ assert.equal((gates.match(/class="gate-roster"[^>]+ hidden/g)||[]).length,2);
+ assert.match(nextArrivalText(local,'west'),/回声滑翔翼 · 2 秒后/);assert.match(nextArrivalText(local,'north'),/已无/);
+ assert.doesNotMatch(encounterProgress(state,local),/北入口|西入口|gate-roster/);
+ state.phase='battle';const alive=encounterProgress(state,{...plan,bossKilled:true});
  assert.match(alive,/首领已击败 · 清理余敌/);assert.doesNotMatch(alive,/id="hud-wave"[^>]*hidden/);
 });

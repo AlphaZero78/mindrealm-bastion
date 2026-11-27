@@ -15,12 +15,12 @@ async page=>{
  const material=await page.locator('.modal').evaluate(el=>{const style=getComputedStyle(el),alpha=Number(style.backgroundColor.match(/rgba\([^)]*,\s*([\d.]+)\)/)?.[1]??1);return{alpha,frosted:!CSS.supports('backdrop-filter','blur(1px)')||style.backdropFilter.includes('blur(')};});
  if(material.alpha<.9||!material.frosted)throw Error('Dialog reading surface is too transparent or missing its supported frost effect');
  if(!(await page.locator('.difficulty-preview-info').innerText()).includes('标准难度'))throw Error('Standard difficulty explanation is empty');
- await page.locator('.modal-body details summary').click();
+ if(!await page.locator('[data-pressure-preview="0"]').isVisible())await page.locator('.modal-body details summary').click();
  const preview=page.locator('[data-pressure-preview="10"]');await preview.scrollIntoViewIfNeeded();const previewBefore=await preview.boundingBox();await preview.hover();
  await page.waitForFunction(()=>document.querySelector('.difficulty-preview-info').textContent.includes('控制压力 10'));
  const previewAfter=await preview.boundingBox();if(Math.abs(previewBefore.y-previewAfter.y)>1)throw Error('Difficulty preview moves its hover target');
  if(await page.locator('#pressure-input').inputValue()!=='0')throw Error('Locked difficulty preview changes selected pressure');
- await page.locator('#seed-input').hover();await page.locator('.modal-body details summary').click();
+ await page.locator('#seed-input').hover();if(!await page.locator('[data-pressure-preview="0"]').isVisible())await page.locator('.modal-body details summary').click();
  for(let i=0;i<2;i++){await click('[data-random-seed]');defaults.push(await readSeed());}
  if(defaults.some(s=>!valid(s))||new Set(defaults).size!==defaults.length)throw Error('Default seeds are not mixed, random 16-character strings');
  if(await current()!==original)throw Error('Generating a seed modified the current run');

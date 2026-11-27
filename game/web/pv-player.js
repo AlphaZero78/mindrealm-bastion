@@ -1,6 +1,8 @@
 export const PV_ASSETS=Object.freeze({
  video:'/assets/game/pv/opening-pv.mp4',
  poster:'/assets/game/pv/opening-pv-poster.jpg',
+ menuPoster:'/assets/game/pv/menu-core.jpg',
+ menuLoop:'/assets/game/pv/menu-core.mp4',
  notice:'/assets/game/pv/NOTICE.txt',
  imageLicense:'/assets/game/pv/MiniMax-H3-LICENSE.txt',
  voiceLicense:'/assets/game/pv/Qwen3-TTS-Apache-2.0.txt'

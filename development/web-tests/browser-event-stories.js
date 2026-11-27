@@ -28,7 +28,7 @@ async page=>{
    if(before!==await page.evaluate(()=>JSON.stringify(window.__mindrealm.getState()))||await page.locator('.modal').count()||!await page.locator('.event-confirmation:not([hidden])').isVisible())throw Error('First click must only expand confirmation '+id);
    await choice.press('Escape');await idle();
    if(before!==await page.evaluate(()=>JSON.stringify(window.__mindrealm.getState())))throw Error('Cancel mutated '+id);
-   await choice.click();await idle();await choice.click();await idle();
+   await choice.click();await idle();await page.locator(`[data-action="event-confirm"][data-index="${index}"]`).click();await idle();
    if(await page.locator('[data-action="event-choice"]').count())throw Error('Outcome still offers choices '+id);
    if(!(await page.locator('[data-action="event-continue"]').isVisible()))throw Error('Missing continuation '+id);
    if((await clipped()).length)throw Error('Outcome clips '+id);
