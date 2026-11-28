@@ -7,7 +7,11 @@ async sourcePage => {
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(['error','warning'].includes(m.type()))errors.push(m.text());});
  page.on('response',r=>{if(r.status()>=400)requests.push(`${r.status()} ${r.url()}`);});
  const check=(ok,label)=>{if(!ok)throw Error(label);checks.push(label);};
- const idle=()=>page.waitForFunction(()=>document.querySelector('#app')&&!document.querySelector('#app').inert&&!document.querySelector('#modal-root').inert&&!document.getAnimations().some(a=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity));
+ const idle=()=>page.waitForFunction(()=>{
+  const app=document.querySelector('#app'),modal=document.querySelector('#modal-root');
+  if(!app||!modal||modal.inert||(app.inert&&!modal.querySelector('[role="dialog"]')))return false;
+  return !document.querySelector('[data-screen-transition],.dialog-exit-layer,.act-entry')&&!modal.getAnimations().some(a=>a.playState==='running');
+ });
  const click=async name=>{await page.locator(`[data-action="${name}"]`).first().click();await idle();};
  const state=()=>page.evaluate(async base=>(await import(base+'web/core/save.js')).createSaveStore(localStorage).load().value,destination.pathname);
  try{
