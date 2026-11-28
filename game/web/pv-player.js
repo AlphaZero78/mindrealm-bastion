@@ -44,8 +44,18 @@ export class PVPlayer{
  }
  close({restoreFocus=true}={}){
   if(!this.dialog)return;
-  const {dialog,video,opener}=this;this.dialog=null;this.video=null;this.opener=null;
-  video.pause();video.removeAttribute('src');video.load();dialog.close();dialog.remove();this.onOpenChange(false);
-  if(restoreFocus&&opener?.isConnected)opener.focus({preventScroll:true});
+  if(this.finishClose){if(!restoreFocus)this.finishClose(false);return;}
+  const {dialog,video,opener}=this;let timer;
+  video.pause();
+  const finish=(refocus=restoreFocus)=>{
+   if(this.dialog!==dialog)return;
+   clearTimeout(timer);this.finishClose=null;this.dialog=null;this.video=null;this.opener=null;
+   video.removeAttribute('src');video.load();dialog.close();dialog.remove();this.onOpenChange(false);
+   if(refocus&&opener?.isConnected)opener.focus({preventScroll:true});
+  };
+  if(!restoreFocus||!dialog.open||document.hidden||document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
+  this.finishClose=finish;dialog.classList.add('is-closing');
+  dialog.addEventListener('transitionend',event=>{if(event.target===dialog&&event.propertyName==='opacity'&&!event.pseudoElement)finish();});
+  timer=setTimeout(finish,190);
  }
 }

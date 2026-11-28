@@ -4,7 +4,7 @@
 
 项目使用 JavaScript、Three.js、Canvas 和 Web Audio。游戏离线运行，战斗按固定时间步长计算；Windows 便携包内含本地运行时。
 
-当前源码把战场的高度格绘成连续山坡，岩块、坡脚和阵地基座会跟随地形改造与构造部署变化。主界面沿用统御核心镜头，配以靛蓝阴影和铜金色灯光。点击、部署和战斗沿用 v0.1.9 的音源。
+v0.1.10 更新了从主菜单到结算的动效。地图箭头沿分支曲线伸展，战场镜头平滑旋转，滚轮缩放会对准指针下的地面。查看背包详情、切换货架和收起操作栏时，能看清上一项如何过渡到下一项。详细变化见 [v0.1.10 更新](development/docs/RELEASE_V0110.md)。
 
 v0.1.9 修正了地形改造预览、部署底框和地面路线的遮挡，并为事件加入单局去重、完整条件筛选与两项差异化选择。已揭示的旧事件保持原版结算，详见 [v0.1.9 更新](development/docs/RELEASE_V019.md)和[地形反馈与事件优化](development/docs/TERRAIN_EVENT_UPDATE.md)。
 
@@ -24,7 +24,7 @@ v0.1.8 发布完整原创模型：12 类构造、37 类敌人共 109 个外观�
 
 ### 下载 Windows 版
 
-打开 [v0.1.9 发布页](https://github.com/AlphaZero78/mindrealm-bastion/releases/tag/v0.1.9)，下载 `Mindrealm-Bastion-v0.1.9-windows-x64.zip`。右键选择“全部解压”，打开解压后的文件夹，再双击 **`启动游戏.exe`**。游戏会自动在默认浏览器打开。
+打开 [v0.1.10 发布页](https://github.com/AlphaZero78/mindrealm-bastion/releases/tag/v0.1.10)，下载 `Mindrealm-Bastion-v0.1.10-windows-x64.zip`。右键选择“全部解压”，打开解压后的文件夹，再双击 **`启动游戏.exe`**。游戏会自动在默认浏览器打开。
 
 便携包适用于 Windows 10/11 x64，内置 Node.js 运行时、音乐、字体和素材，解压后即可离线游玩。请将入口与 `game/` 文件夹一起保留。GitHub 自动生成的 `Source code` 压缩包用于源码开发；玩家使用上述 Windows ZIP。
 
@@ -97,4 +97,4 @@ WASD／右键拖动平移；使用地形框选时，左键拖动选区，右键�
 
 正式启动使用 `npm start`。开发验证使用 `npm run dev`，在 `http://127.0.0.1:4191/?qa=1` 打开内存存档的独立开发服务。正式服务与在线版均不提供调试接口；URL 查询参数不会开启开发模式。
 
-[玩法](development/docs/GAMEPLAY.md) · [v0.1.9 更新](development/docs/RELEASE_V019.md) · [开发与验证](development/docs/DEVELOPMENT.md) · [资源授权](game/licenses/THIRD_PARTY_ASSETS.md)
+[玩法](development/docs/GAMEPLAY.md) · [v0.1.10 更新](development/docs/RELEASE_V0110.md) · [开发与验证](development/docs/DEVELOPMENT.md) · [资源授权](game/licenses/THIRD_PARTY_ASSETS.md)

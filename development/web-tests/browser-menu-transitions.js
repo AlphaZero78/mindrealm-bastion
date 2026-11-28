@@ -6,7 +6,7 @@ async page=>{
  page.on('pageerror',error=>errors.push(error.message));
  page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
  const check=(ok,message)=>{if(!ok)throw Error(message);checks.push(message);};
- const idle=()=>page.waitForFunction(()=>window.__mindrealm&&!__mindrealm.transitions.active&&!__mindrealm.dialogs.active&&!document.querySelector('#app').inert);
+ const idle=()=>page.waitForFunction(()=>window.__mindrealm&&!__mindrealm.transitions.active&&!__mindrealm.dialogs.active&&!document.querySelector('.pv-dialog.is-closing')&&(!document.querySelector('#app').inert||document.querySelector('#modal-root [role="dialog"]')));
  const click=async selector=>{await idle();await page.locator(selector).first().click();await idle();};
  await page.setViewportSize({width:1280,height:720});await page.reload();await idle();await page.evaluate(()=>document.fonts.ready);
  const storageBefore=await page.evaluate(()=>JSON.stringify(Object.entries(localStorage)));
@@ -21,7 +21,7 @@ async page=>{
    const action=event.target.closest('[data-action]')?.dataset.action,record=__mindrealm.transitions.record;
    if(!action||!record)return;
    const bitmap=record.bitmap;
-   window.__menuTransitionSamples.push({action,source:window.__menuTransitionSource,destination:document.body.dataset.screen,canvases:record.overlay.querySelectorAll('canvas').length,background:getComputedStyle(record.overlay).backgroundColor,bitmap:bitmap?{left:bitmap.style.left,top:bitmap.style.top,width:bitmap.style.width,height:bitmap.style.height}:null});
+   window.__menuTransitionSamples.push({action,source:window.__menuTransitionSource,destination:document.body.dataset.screen,canvases:record.overlay.querySelectorAll(':scope > canvas').length,background:getComputedStyle(record.overlay).backgroundColor,bitmap:bitmap?{left:bitmap.style.left,top:bitmap.style.top,width:bitmap.style.width,height:bitmap.style.height}:null});
    if(window.__freezeMenuTransition){
     window.__freezeMenuTransition=false;
     for(const animation of record.animations){animation.pause();animation.currentTime=0;}
@@ -52,7 +52,13 @@ async page=>{
  await page.locator('[data-modal="close"]').click();await idle();
  check(await page.evaluate(()=>document.body.dataset.screen==='menu'&&!__mindrealm.store.has()&&!document.querySelector('#seed-input')),'cancelling new expedition returns to the menu without creating a save');
  await page.evaluate(()=>{window.__freezeMenuTransition=true;});await page.locator('[data-action="settings"]').click();
+ await page.evaluate(()=>{
+  const r=__mindrealm.transitions.record;for(const a of r.animations)a.currentTime=110;
+  const opacity=getComputedStyle(r.overlay).opacity;
+  document.addEventListener('keydown',()=>{const next=__mindrealm.transitions.record;window.__reverseFrame={opacity,captured:next?.carried?.node.style.opacity,layers:document.querySelectorAll('[data-screen-transition]').length};},{once:true});
+ });
  await page.keyboard.press('Escape');await idle();
+ check(await page.evaluate(()=>{const f=window.__reverseFrame;return f.layers===1&&Number(f.captured)>0&&Number(f.captured)<1&&Math.abs(Number(f.captured)-Number(f.opacity))<.01&&!document.querySelector('[data-transition-frame]');}),'reversing a half-finished scene retains its actual blended frame and releases it at rest');
  check(await page.evaluate(()=>document.body.dataset.screen==='menu'&&!document.querySelector('[data-screen-transition]')),'Escape interrupts a transition and returns cleanly');
  await page.evaluate(()=>{window.__freezeMenuTransition=true;});await page.locator('[data-action="settings"]').click();
  await page.setViewportSize({width:960,height:540});await idle();

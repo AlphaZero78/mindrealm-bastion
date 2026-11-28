@@ -29,7 +29,7 @@ async page=>{
    await node.evaluate(element=>element.blur());await node.focus();assertDock(await measure());
    await capture(`full-act-${act+1}-boss-map-${size.width}`);
    await page.locator('[data-action="boss-intel"]').click();await page.locator('#modal-root [data-boss-preview="true"]').click();
-   const scroll=await page.locator('.modal').evaluate(element=>{element.scrollTop=element.scrollHeight;return{height:element.clientHeight,content:element.scrollHeight,end:element.scrollTop};});
+   const scroll=await page.locator('#modal-root .modal').evaluate(modal=>{const element=[modal,modal.querySelector('.modal-body')].find(el=>el.scrollHeight>el.clientHeight+1&&['auto','scroll'].includes(getComputedStyle(el).overflowY))||modal;element.scrollTop=element.scrollHeight;return{height:element.clientHeight,content:element.scrollHeight,end:element.scrollTop};});
    if(scroll.content>scroll.height+1&&scroll.end<=0)throw Error('Boss intel cannot scroll');
    await page.locator('[data-modal="close"]').click();layouts.push({...layout,modal:scroll});
   }

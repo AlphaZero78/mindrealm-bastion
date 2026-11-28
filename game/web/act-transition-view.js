@@ -40,12 +40,22 @@ export function playActEntry({act},map,onFinish){
  <button type="button" class="entry-skip">跳过 <span aria-hidden="true">››</span></button>`;
  document.body.append(layer);
  map.classList.add('act-revealing');
- const close=(restoreFocus=true)=>{
+ let fade=null;
+ const finish=(restoreFocus=true)=>{
   if(!layer.isConnected)return;
-  clearTimeout(timer);layer.remove();map.classList.remove('act-revealing');onFinish();
+  clearTimeout(timer);fade?.cancel();layer.remove();map.classList.remove('act-revealing');onFinish();
   if(restoreFocus&&map.isConnected){map.tabIndex=-1;map.focus({preventScroll:true});}
  };
- const timer=setTimeout(close,duration);
+ let timer=setTimeout(()=>finish(),duration);
+ const close=(restoreFocus=true)=>{
+  if(!restoreFocus||document.hidden||document.body.classList.contains('reduce-motion')||!layer.animate){finish(restoreFocus);return;}
+  if(fade||!layer.isConnected)return;
+  const opacity=Number(getComputedStyle(layer).opacity);
+  if(opacity<.035){finish();return;}
+  clearTimeout(timer);map.classList.remove('act-revealing');
+  fade=layer.animate([{opacity},{opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'});
+  fade.onfinish=()=>finish();timer=setTimeout(()=>finish(),195);
+ };
  const skip=layer.querySelector('.entry-skip');
  skip.addEventListener('click',()=>close());skip.focus({preventScroll:true});
  return close;

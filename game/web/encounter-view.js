@@ -67,9 +67,9 @@ export function bindEntranceMarkers(layer,field,openId=null){
  })).filter(marker=>marker.gate);
  let opened=null,lastCamera='';
  function select(marker){
-  if(opened){opened.element.classList.remove('expanded');opened.button.setAttribute('aria-expanded','false');opened.panel.hidden=true;}
+  if(opened){opened.element.classList.remove('expanded');opened.button.setAttribute('aria-expanded','false');opened.panel.inert=true;opened.panel.hidden=true;}
   opened=marker;
-  if(opened){opened.element.classList.add('expanded');opened.button.setAttribute('aria-expanded','true');opened.panel.hidden=false;}
+  if(opened){opened.element.classList.add('expanded');opened.button.setAttribute('aria-expanded','true');opened.panel.inert=false;opened.panel.hidden=false;}
   lastCamera='';
  }
  function position(){

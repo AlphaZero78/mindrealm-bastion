@@ -22,7 +22,7 @@ async page=>{
    await click('tab-terrain');await inspect(`${width}/${scale}/terrain`);
    await click('toggle-footer');const collapsed=await inspect(`${width}/${scale}/collapsed`);
    check(collapsed.footer.h<expanded.footer.h*.5,`${width}/${scale}: collapsed dock occupies less than half the height`);
-   check(await page.locator('.battle-sidebar #placement-status').count()===1,`${width}/${scale}: collapsed feedback moves into the sidebar`);
+   check(await page.locator('.battle-dock #placement-status').count()===1,`${width}/${scale}: collapsed feedback stays outside the battlefield`);
   }
   await page.setViewportSize({width:1280,height:800});
   await page.evaluate(async()=>{const q=window.__mindrealm,F=await import('/development/web-tests/helpers/battle-fixture.mjs'),R=await import('/web/core/state.js'),s=F.fixture('compact-dock-input',{revision:5});s.focus=100;s.bandwidth=40;R.addUnit(s,'anchor_bulwark');R.addUnit(s,'pulse_array');q.getSettings().uiScale=1;q.loadState(s);q.field.camera.x=20;q.field.camera.z=21;q.field.zoomLevel=1.4;q.field.updateScale();q.field.dirty=true;});await idle();

@@ -126,9 +126,9 @@ body[data-screen=battle] #toast{left:8px;top:var(--battle-toast-top,84px);bottom
 .route-edge.open{stroke:#f2d29a;stroke-opacity:.9;stroke-width:2.5;stroke-dasharray:8 4}
 .route-edge.is-linked{stroke:#f7e5ba;stroke-opacity:1;stroke-width:3;stroke-dasharray:none}
 .map-screen .route-map .map-node.is-linked{opacity:1;filter:none;border-color:#dfcfad}
-.map-screen .route-map .map-node:focus-visible{opacity:1;outline:3px solid #fff1bb;outline-offset:3px}
+.map-screen .route-map .map-node:focus-visible{opacity:1}
 .route-exits{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;color:#d9e3f2}
-.map-screen .route-map .map-node.is-inspected{outline:2px solid #f7dab3;outline-offset:3px}
+
 .service-unit.is-deployed{border-color:#78d8b4;background:linear-gradient(135deg,#285845,#15333b);box-shadow:inset 4px 0 #8be6c1,0 5px 24px #06181944}
 .service-status{display:inline-block;padding:4px 10px;margin-bottom:12px;font-size:11px;color:var(--muted);background:#0b232b}
 .is-deployed .service-status{color:var(--mint);background:#0e322b}

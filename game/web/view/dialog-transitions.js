@@ -58,7 +58,26 @@ export class DialogTransitions {
     return true;
   }
 
-  open() {
+  prepareReplacement() {
+    if (!this.root.childNodes.length || !this.allowsMotion()) return null;
+    const opacity = Number(this.window.getComputedStyle?.(this.root)?.opacity ?? 1);
+    this.close();
+    const previous = this.layer;
+    if (previous) {
+      this.backdropStart = Number.isFinite(opacity) ? opacity : 1;
+      previous.className += ' dialog-swap-layer';
+      previous.style.pointerEvents = 'none';
+      this.setActive(false);
+    }
+    return previous;
+  }
+
+  open(previous = null) {
+    if (previous && previous === this.layer && this.allowsMotion()) {
+      const panel = this.root.querySelector('.modal');
+      if (this.backdropStart < 1) this.animate(this.root, this.backdropStart, 1, ENTER_MS, () => {});
+      if (panel) return this.animate(panel, 0, 1, ENTER_MS, () => {});
+    }
     this.finish();
     if (!this.root.childNodes.length || !this.allowsMotion()) return false;
     return this.animate(this.root, 0, 1, ENTER_MS, () => {});
@@ -68,6 +87,8 @@ export class DialogTransitions {
     if (!this.root.childNodes.length) return this.active;
     const computed = this.window.getComputedStyle?.(this.root);
     const opacity = Number(computed?.opacity ?? 1);
+    const panel = this.root.querySelector?.('.modal');
+    const panelOpacity = panel && this.window.getComputedStyle?.(panel)?.opacity;
     const zoom = this.root.style.zoom || computed?.zoom || '1';
     const previewWidth = this.root.style.getPropertyValue('--preview-width') || computed?.getPropertyValue?.('--preview-width') || '';
     this.finish();
@@ -84,6 +105,7 @@ export class DialogTransitions {
     // Move, rather than duplicate, the outgoing DOM so root is empty before
     // close returns. It is now decoration with no live selectors or controls.
     for (const child of [...this.root.childNodes]) decoration.append(child);
+    if (panelOpacity) panel.style.opacity = panelOpacity;
     for (const element of decoration.querySelectorAll('*')) {
       for (const attribute of [...element.attributes]) {
         if (attribute.name === 'id' || attribute.name === 'name' || attribute.name === 'for' || attribute.name === 'role' ||
@@ -93,7 +115,9 @@ export class DialogTransitions {
     }
     layer.append(decoration); this.document.body.append(layer); this.layer = layer;
     this.setActive(true);
-    this.animate(layer, Number.isFinite(opacity) ? Math.max(0, Math.min(1, opacity)) : 1, 0, EXIT_MS, () => this.finish());
+    this.animate(layer, Number.isFinite(opacity) ? Math.max(0, Math.min(1, opacity)) : 1, 0, EXIT_MS, () => {
+      if (this.layer === layer) { layer.remove(); this.layer = null; this.setActive(false); }
+    });
     return this.active;
   }
 

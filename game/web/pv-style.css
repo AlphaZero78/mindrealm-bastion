@@ -2,6 +2,13 @@
 .menu-secondary .btn{min-width:0}
 .pv-dialog{box-sizing:border-box;width:min(1120px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid #a6b7e15c;border-radius:18px;background:#090d20;color:#f3f3fc;box-shadow:0 24px 100px #0009;overflow:auto}
 .pv-dialog::backdrop{background:#030610d9;backdrop-filter:blur(5px)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .pv-dialog[open]{opacity:1;translate:0 0;transition:opacity 145ms ease-out,translate 160ms var(--ease-switch)}
+ body:not(.reduce-motion) .pv-dialog[open]::backdrop{opacity:1;transition:opacity 145ms ease-out}
+ body:not(.reduce-motion) .pv-dialog.is-closing{opacity:0;translate:0 5px;pointer-events:none}
+ body:not(.reduce-motion) .pv-dialog.is-closing::backdrop{opacity:0}
+ @starting-style{body:not(.reduce-motion) .pv-dialog[open]{opacity:0;translate:0 5px}body:not(.reduce-motion) .pv-dialog[open]::backdrop{opacity:0}}
+}
 .pv-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px}
 .pv-head h2{margin:5px 0 0;font-size:18px;font-weight:600;letter-spacing:1px}
 .pv-head .eyebrow{font-size:9px;letter-spacing:3px;color:#bbd9ff}

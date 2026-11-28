@@ -5,6 +5,7 @@ import {eventModifierInfo} from './core/event-balance.js';
 import {inventoryStatus,items} from './core/inventory.js';
 import {escapeHTML as e} from './ui.js';
 import {controlIcon as icon} from './view/control-icons.js';
+import {revealContent} from './view/interface-motion.js';
 
 // Older saves recorded the future exchanges in parentheses on the receipt.
 export const displayedEventDetail=line=>line.startsWith('获得线索：')?line.split('（')[0]:line;
@@ -47,8 +48,16 @@ export function revealEvent(stage){
  function finish(immediate=false){
   if(done)return false;done=true;cancelAnimationFrame(raf);
   const focused=skip===document.activeElement;
-  prose.textContent=full;options.inert=false;skip.hidden=true;stage.classList.remove('event-revealing');
-  if(immediate)stage.classList.remove('play-entrance');else stage.classList.add('choices-enter');
+  options.inert=false;skip.hidden=true;stage.classList.remove('event-revealing');
+  if(immediate==='skip'&&stage.isConnected&&!document.hidden&&!document.body.classList.contains('reduce-motion')&&waiting.animate){
+   accessible.remove();spoken.removeAttribute('aria-hidden');waiting.removeAttribute('aria-hidden');waiting.style.visibility='visible';
+   const fade=waiting.animate([{opacity:0},{opacity:1}],{id:'interface-reveal',duration:155,easing:'ease-out'});
+   fade.oncancel=fade.onfinish=()=>{if(waiting.parentNode===prose)prose.textContent=full;};
+   stage.classList.remove('play-entrance');revealContent(options);
+  }else{
+   prose.textContent=full;
+   if(immediate)stage.classList.remove('play-entrance');else stage.classList.add('choices-enter');
+  }
   if(focused)options.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
   return true;
  }

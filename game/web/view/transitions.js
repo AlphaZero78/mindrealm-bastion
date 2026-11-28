@@ -3,12 +3,32 @@ const DEFAULT_PIXELS=1920*1080;
 const INTERACTIVE_ATTRIBUTES=new Set(['id','name','for','href','target','action','formaction','autofocus','tabindex','contenteditable','draggable']);
 // These are the only data attributes used by stylesheet selectors. Retain
 // their captured values so removing event metadata does not change layout.
-const VISUAL_DATA_ATTRIBUTES=new Set(['data-screen','data-placing','data-region']);
+const VISUAL_DATA_ATTRIBUTES=new Set(['data-screen','data-placing','data-region','data-switch-rail','data-rail-axis','data-rail-ready','data-rail-visible','data-shelf-panel']);
 const UNSAFE_ELEMENTS=new Set(['SCRIPT','IFRAME','OBJECT','EMBED','AUDIO','VIDEO']);
 
-function freezeStyle(window,source,target){
+function freezeStyle(window,source,target,properties=null){
   const computed=window.getComputedStyle(source);
-  for(const property of computed)target.style.setProperty(property,computed.getPropertyValue(property));
+  for(const property of properties||computed)target.style.setProperty(property,computed.getPropertyValue(property));
+}
+
+// Once IDs and pressed states have been stripped from a visual copy, only
+// declarations that depended on those selectors need their computed values.
+function snapshotRules(document){
+  if(!document?.styleSheets?.length)return null;
+  const byId=new Map(),pressed=new Set();
+  function collect(rules){
+    for(const rule of rules){
+      if(!rule.selectorText){if(rule.cssRules)collect(rule.cssRules);continue;}
+      const destinations=[];
+      for(const [,id] of rule.selectorText.matchAll(/#([a-z_][\w-]*)/gi)){
+        if(!byId.has(id))byId.set(id,new Set());destinations.push(byId.get(id));
+      }
+      if(rule.selectorText.includes('[aria-pressed'))destinations.push(pressed);
+      for(const set of destinations)for(const property of rule.style)set.add(property);
+    }
+  }
+  try{for(const sheet of document.styleSheets)collect(sheet.cssRules);}catch{return null;}
+  return {byId,pressed};
 }
 
 function decoration(element,hideTree=true){
@@ -37,6 +57,7 @@ export class ScreenTransitions{
     this.duration=Math.max(220,Math.min(280,Number.isFinite(duration)?duration:240));
     this.maxSnapshotPixels=Math.max(1,Math.min(DEFAULT_PIXELS,Number.isFinite(maxSnapshotPixels)?maxSnapshotPixels:DEFAULT_PIXELS));
     this.onActiveChange=onActiveChange;this.record=null;this.disposed=false;this.sequence=0;
+    this.snapshotRules=snapshotRules(document);
     this.media=window?.matchMedia?.('(prefers-reduced-motion: reduce)');
     this.onVisibility=()=>{if(this.document.hidden)this.finish('hidden');};
     this.onResize=()=>this.finish('resized');
@@ -56,7 +77,24 @@ export class ScreenTransitions{
       const original=originals[index],copy=copies[index];
       // ID selectors disappear when the clone is sanitized. Freeze only these
       // nodes rather than computing every style on every route-map element.
-      if(index===0||original.hasAttribute('id'))freezeStyle(this.window,original,copy);
+      if(index===0)freezeStyle(this.window,original,copy);
+      else if(original.hasAttribute('id')||original.getAttribute('aria-pressed')==='true'){
+        const rules=this.snapshotRules;
+        if(!rules)freezeStyle(this.window,original,copy);
+        else{
+          const id=rules.byId.get(original.id);if(id)freezeStyle(this.window,original,copy,id);
+          if(original.getAttribute('aria-pressed')==='true')freezeStyle(this.window,original,copy,rules.pressed);
+        }
+      }
+      if(copy.tagName==='VIDEO'&&original.readyState>=2&&original.videoWidth&&original.getBoundingClientRect().width){
+        const frame=this.document.createElement('canvas');
+        const scale=Math.min(1,1280/original.videoWidth,720/original.videoHeight);
+        frame.width=Math.max(1,Math.round(original.videoWidth*scale));frame.height=Math.max(1,Math.round(original.videoHeight*scale));
+        try{
+          frame.getContext('2d').drawImage(original,0,0,frame.width,frame.height);
+          freezeStyle(this.window,original,frame);decoration(frame,false);copy.replaceWith(frame);continue;
+        }catch{/* A video without a drawable frame falls back to the scene's poster. */}
+      }
       if(UNSAFE_ELEMENTS.has(copy.tagName)){copy.remove();continue;}
       for(const attribute of [...copy.attributes]){
         const name=attribute.name.toLowerCase();
@@ -73,14 +111,21 @@ export class ScreenTransitions{
     return {clone,scroll};
   }
 
-  capture({reducedMotion=false}={}){
+  capture({reducedMotion=false,departingDialog=null,guide=null,stackOrder=80,continueFromFrame=false}={}){
+    let carried=null;
+    const prior=this.record;
+    if(continueFromFrame&&prior?.committed&&!reducedMotion&&!this.media?.matches&&!this.document.hidden){
+      const live=this.window.getComputedStyle(this.app);
+      carried={node:prior.overlay,bitmap:prior.bitmap,opacity:this.window.getComputedStyle(prior.overlay).opacity,liveOpacity:live.opacity,transform:live.transform};
+      prior.bitmap=null;
+    }
     this.finish('replaced');
     if(this.disposed||reducedMotion||this.media?.matches||this.document?.hidden||!this.app||this.app.isConnected===false)return null;
     let overlay,bitmap;
     try{
       overlay=this.document.createElement('div');overlay.setAttribute('data-screen-transition','outgoing');decoration(overlay);
       // The persistent page background stays underneath both screen layers.
-      Object.assign(overlay.style,{position:'fixed',inset:'0',width:'100vw',height:'100dvh',overflow:'hidden',zIndex:'80',isolation:'isolate',contain:'layout paint',background:'transparent',opacity:'1'});
+      Object.assign(overlay.style,{position:'fixed',inset:'0',width:'100vw',height:'100dvh',overflow:'hidden',zIndex:String(stackOrder),isolation:'isolate',contain:'layout paint',background:'transparent',opacity:'1'});
       const canvas=this.canvas,rect=canvas?.getBoundingClientRect(),canvasStyle=canvas&&this.window.getComputedStyle(canvas);
       // Hidden canvases retain pixels; copying them would reveal an unseen scene.
       if(canvas&&canvas.width>0&&canvas.height>0&&rect.width>0&&rect.height>0&&canvasStyle.display!=='none'&&canvasStyle.visibility==='visible'&&Number(canvasStyle.opacity)>0){
@@ -92,16 +137,25 @@ export class ScreenTransitions{
         decoration(bitmap);Object.assign(bitmap.style,{position:'absolute',left:`${rect.left}px`,top:`${rect.top}px`,width:`${rect.width}px`,height:`${rect.height}px`,imageRendering:canvasStyle.imageRendering,opacity:canvasStyle.opacity,zIndex:'0'});overlay.append(bitmap);
       }
       const layers=[this.cloneLayer(this.app)];
-      if(this.modalRoot?.childElementCount)layers.push(this.cloneLayer(this.modalRoot,{viewport:true}));
+      if(carried){layers[0].clone.style.opacity=carried.liveOpacity;layers[0].clone.style.transform=carried.transform;}
+      if(guide?.childElementCount&&!guide.hidden)layers.push(this.cloneLayer(guide,{viewport:true}));
+      const dialog=this.modalRoot?.childElementCount?this.modalRoot:departingDialog;
+      if(dialog)layers.push(this.cloneLayer(dialog,{viewport:true}));
       layers.forEach(({clone},index)=>{clone.style.zIndex=String(index+1);overlay.append(clone);});
+      if(carried){
+        carried.node.removeAttribute('data-screen-transition');carried.node.setAttribute('data-transition-frame','');
+        Object.assign(carried.node.style,{position:'absolute',zIndex:String(layers.length+1),opacity:carried.opacity,transition:'none'});
+        overlay.append(carried.node);
+      }
       this.document.body.append(overlay);
       for(const layer of layers)for(const [node,left,top]of layer.scroll){node.scrollLeft=left;node.scrollTop=top;}
       let resolve;const finished=new Promise(done=>{resolve=done;}),ticket=Object.freeze({id:++this.sequence,finished});
-      this.record={ticket,resolve,overlay,bitmap,animations:[],restore:[],raf:null,timer:null,committed:false};
+      this.record={ticket,resolve,overlay,bitmap,carried,animations:[],restore:[],raf:null,timer:null,committed:false};
       this.armTimeout(this.record,500,'uncommitted');this.notify(true);
       return ticket;
     }catch{
       overlay?.remove();if(bitmap){bitmap.width=0;bitmap.height=0;}
+      if(carried?.bitmap){carried.bitmap.width=0;carried.bitmap.height=0;}
       return null;
     }
   }
@@ -116,7 +170,7 @@ export class ScreenTransitions{
     this.armTimeout(record,this.duration+120,'timeout');
     try{
       if(typeof record.overlay.animate!=='function'||typeof this.app.animate!=='function')throw Error('Use CSS transition fallback');
-      for(const [node,frames]of [[record.overlay,[{opacity:1},{opacity:0}]],[this.app,[{opacity:0,transform:startTransform},{opacity:1,transform}]]]){
+      for(const [node,frames]of [[record.overlay,[{opacity:1},{opacity:0}]],[this.app,[{opacity:0,transform:startTransform},{offset:.55,opacity:1},{opacity:1,transform}]]]){
         const animation=node.animate(frames,{duration:this.duration,easing:EASING,fill:'both'});
         // Attach a rejection handler immediately, including when creating the
         // second animation throws before Promise.all can own the pair.
@@ -141,7 +195,7 @@ export class ScreenTransitions{
     const start=()=>{
       if(this.record!==record)return;
       record.raf=null;record.overlay.style.transition=`opacity ${this.duration}ms ${EASING}`;
-      style.transition=`opacity ${this.duration}ms ${EASING}, transform ${this.duration}ms ${EASING}`;
+      style.transition=`opacity ${this.duration*.55}ms ${EASING}, transform ${this.duration}ms ${EASING}`;
       record.overlay.style.opacity='0';style.opacity='1';style.transform=transform;
       this.armTimeout(record,this.duration+34,'finished');
     };
@@ -163,6 +217,7 @@ export class ScreenTransitions{
     for(const animation of record.animations)try{animation.cancel();}catch{}
     for(const [style,property,value,priority]of record.restore){if(value)style.setProperty(property,value,priority);else style.removeProperty(property);}
     record.overlay.remove();if(record.bitmap){record.bitmap.width=0;record.bitmap.height=0;}
+    if(record.carried){record.carried.node.remove();if(record.carried.bitmap){record.carried.bitmap.width=0;record.carried.bitmap.height=0;}record.carried=null;}
     record.animations=[];record.restore=[];record.overlay=null;record.bitmap=null;
     this.notify(false);record.resolve({status});
   }

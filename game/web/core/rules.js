@@ -265,6 +265,10 @@ export function distanceToCore(state,target) {
   const n=state.terrain.size,x=clamp(Math.round(target.x),0,n-1),z=clamp(Math.round(target.z),0,n-1);
   return routeField(state).dist[z*n+x];
 }
+export function rampDirections(state,x,z){
+  const base=cellAt(state,x,z);if(!base)return [];
+  return DIRECTIONS.flatMap((d,index)=>cellAt(state,x+d.x,z+d.z)?.h===base.h+1?[index]:[]);
+}
 export function previewTerrain(state,command) {
   const {x,z,tool,brush='single',direction=0,x2=x,z2=z}=command;
   const result={ok:false,reason:'',cost:0,cells:[],selectionCells:[],barriers:[],paths:[]};
@@ -285,8 +289,8 @@ export function previewTerrain(state,command) {
     if(tool==='raise')after.h=clamp(cell.h+1,0,4);
     if(tool==='lower')after.h=clamp(cell.h-1,0,4);
     if(tool==='flatten')after.h=0;
-    if(tool==='ramp'){const dir=((direction%4)+4)%4,d=DIRECTIONS[dir],other=cellAt(state,p.x+d.x,p.z+d.z);
-      if(!other||other.h!==cell.h+1)return fail('斜坡箭头必须指向高一级的相邻格');after.ramp=cell.ramp===dir?-1:dir;
+    if(tool==='ramp'){
+      if(!rampDirections(state,p.x,p.z).includes(dir))return fail('斜坡箭头必须指向高一级的相邻格');after.ramp=cell.ramp===dir?-1:dir;
     } else if(after.h!==cell.h) after.ramp=-1;
     if(after.h!==cell.h||after.ramp!==cell.ramp)result.cells.push({...p,before:{...cell},after,h:after.h,ramp:after.ramp});
   }

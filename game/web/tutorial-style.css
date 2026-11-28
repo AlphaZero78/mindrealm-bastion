@@ -5,6 +5,15 @@ body:has(#modal-root .modal) #tutorial-root{visibility:hidden}
 .tutorial-cell-ring{fill:#ffb4d452;stroke:#fff1fa;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .tutorial-cell-point{fill:#fff9fd;stroke:#d57bb9;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none;filter:drop-shadow(0 0 5px #fff2fb)}
 .tutorial-target-layer [hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .tutorial-control-ring{transition:x 185ms var(--ease-switch),y 185ms var(--ease-switch),width 185ms var(--ease-switch),height 185ms var(--ease-switch)}
+ body:not(.reduce-motion) .tutorial-guide{transition:top 200ms var(--ease-switch),right 200ms var(--ease-switch),width 200ms var(--ease-switch),transform 200ms var(--ease-switch)}
+ @supports (transition-behavior:allow-discrete){
+  body:not(.reduce-motion) .tutorial-target-label{transition:opacity 125ms ease-out,display 125ms allow-discrete}
+  body:not(.reduce-motion) .tutorial-target-label[hidden]{opacity:0}
+  @starting-style{body:not(.reduce-motion) .tutorial-target-label:not([hidden]){opacity:0}}
+ }
+}
 .tutorial-target-label{position:absolute;transform:translateX(-50%);padding:5px 10px;border:1px solid #f8cfeb;border-radius:8px;background:#273252e8;color:#fff4fd;font-size:11px;line-height:1.4;white-space:nowrap;box-shadow:0 3px 12px #0507164d}
 .tutorial-guide{pointer-events:auto;position:absolute;top:112px;right:22px;width:310px;max-width:calc(100vw - 24px);padding:16px 18px 14px;border:1px solid #b7c7f99c;border-radius:18px;background:rgba(13,20,46,.78);box-shadow:0 12px 34px #05071955,inset 0 1px #f5e7ff40;color:#f6f4ff}
 .tutorial-guide-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
