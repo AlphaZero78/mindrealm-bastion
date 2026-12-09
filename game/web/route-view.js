@@ -14,8 +14,20 @@ const two=value=>String(value).padStart(2,'0');
 const chapters=['第一幕','第二幕','第三幕'];
 const routeTypes=['battle','elite','unknown','shop','camp','workshop','treasure','boss'];
 
+// The saved frontier is authoritative, including in tutorials and resumed expeditions.
+export function reachableRouteNodes(state){
+  const nodes=new Map(state.maps[state.act].nodes.map(node=>[node.id,node]));
+  const queue=availableNodes(state),seen=new Set(queue.map(node=>node.id));
+  for(let i=0;i<queue.length;i++)for(const id of queue[i].next){
+    const node=nodes.get(id);
+    if(!node||node.completed||seen.has(id))continue;
+    seen.add(id);queue.push(node);
+  }
+  return seen;
+}
+
 export function routeBody(state,practice=false){
-  const map=state.maps[state.act],available=availableNodes(state),ids=new Set(available.map(n=>n.id));
+  const map=state.maps[state.act],available=availableNodes(state),ids=new Set(available.map(n=>n.id)),reachable=reachableRouteNodes(state);
   const floor=available[0]?.floor??state.floor,room=practice?null:state.nexus?.[state.act];
   const width=column(Math.max(0,map.floors-1))+118,byId=new Map(map.nodes.map(n=>[n.id,n]));
   function edge(from,to,status){
@@ -28,7 +40,7 @@ export function routeBody(state,practice=false){
   if(room)for(const node of map.nodes.filter(n=>n.floor===0))lines.push(edge(null,node,node.completed?'visited':ids.has(node.id)?'open':'future'));
   const nodes=map.nodes.map(node=>{
     const type=typeOf(node),can=ids.has(node.id),status=can?'available':node.completed?'completed':'locked';
-    return `<button type="button" class="map-node ${type} ${status}" data-action="map-node" data-id="${e(node.id)}" tabindex="${can?0:-1}" aria-describedby="route-tooltip" aria-pressed="false" aria-label="第${node.floor+1}层，第${node.lane+1}道，${labels[type]}，${can?'可进入':node.completed?'已完成':'可查看'}" style="left:${column(node.floor)}px;top:${laneY(node.lane)}%">
+    return `<button type="button" class="map-node ${type} ${status}" data-action="map-node" data-id="${e(node.id)}" tabindex="${can?0:-1}" aria-describedby="route-tooltip" aria-pressed="false" aria-label="第${node.floor+1}层，第${node.lane+1}道，${labels[type]}，${can?'可进入':node.completed?'已完成':reachable.has(node.id)?'后续可达':'当前路线不可达'}" style="left:${column(node.floor)}px;top:${laneY(node.lane)}%">
       <span class="route-symbol">${icon(type,'route-sticker')}</span><span class="route-node-label">${labels[type]}</span>${node.completed?'<span class="node-check">✓</span>':''}</button>`;
   }).join('');
   const ticks=Array.from({length:map.floors},(_,i)=>`<span class="route-tick ${i===floor?'now':''}" style="left:${column(i)}px">${two(i+1)}</span>`).join('');
@@ -61,10 +73,10 @@ export function routeBody(state,practice=false){
         <div class="atlas-legend">${legend}</div></div>
     </aside></div></div>`;
 }
-export function mapDetail(state,id,pinned=false){
+export function mapDetail(state,id,pinned=false,reachable=reachableRouteNodes(state)){
   const map=state.maps[state.act],node=map.nodes.find(n=>n.id===id);
   if(!node)return '';
-  const can=availableNodes(state).some(n=>n.id===id),type=typeOf(node),status=node.completed?'已完成':can?'可前往':'尚未抵达';
+  const can=availableNodes(state).some(n=>n.id===id),type=typeOf(node),status=node.completed?'已完成':can?'可前往':reachable.has(id)?'后续可达':'当前路线不可达';
   const next=map.nodes.filter(n=>node.next.includes(n.id)).sort((a,b)=>a.lane-b.lane);
   return `<header class="route-detail-heading"><div class="route-type-badge">${icon(type)}</div><div><small>第 ${two(node.floor+1)} 层 · 第 ${node.lane+1} 道</small><h3>${labels[type]}</h3></div></header>
   <p class="reader-status">${pinned&&can?'已选定 · 可前往':status}</p><dl class="route-facts"><div><dt>风险</dt><dd>${e(node.risk)}</dd></div><div><dt>收益</dt><dd>${e(node.reward)}</dd></div>
@@ -83,9 +95,10 @@ export function bindJourney(root,state,previous){
   const reduced=()=>root.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const origins=new Map(buttons),nexus=sc.querySelector('.route-nexus');
   if(nexus)origins.set('nexus',nexus);
-  const floor=availableNodes(state)[0]?.floor??state.floor;
+  const available=availableNodes(state),frontier=new Set(available.map(node=>node.id)),reachable=reachableRouteNodes(state);
+  const floor=available[0]?.floor??state.floor;
   const departure=nodes.find(node=>node.completed&&node.floor===floor-1)?.id||(nexus?'nexus':null);
-  const trace=bindRouteTrace(sc.querySelector('.connections'),origins,departure,reduced);
+  const trace=bindRouteTrace(sc.querySelector('.connections'),origins,departure,frontier,reachable,reduced);
   const clampLeft=x=>Math.max(0,Math.min(sc.scrollWidth-sc.clientWidth,x));
   const currentColumn=()=>column(availableNodes(state)[0]?.floor??state.floor)-sc.clientWidth*.25;
   function stop(){cancelAnimationFrame(animation);animation=0;}
@@ -106,19 +119,20 @@ export function bindJourney(root,state,previous){
     else if(center>sc.scrollLeft+sc.clientWidth-pad)glide(center-sc.clientWidth+pad);
   }
   function updateReader(){
-    const next=pinned||inspected,pin=!!pinned;
+    const next=inspected||pinned,pin=!!next&&next===pinned;
     if(next===briefed&&pin===wasPinned)return;
     if(next!==briefed){
       for(const element of linked)element.classList.remove('is-linked');
       linked=[];
-      if(next)for(const edge of edges){
+      if(next&&reachable.has(next.dataset.id))for(const edge of edges){
         const {from,to}=edge.dataset,id=next.dataset.id;if(from!==id&&to!==id)continue;
+        if(!reachable.has(to)||(from===departure?!frontier.has(to):!reachable.has(from)))continue;
         linked.push(edge);const other=buttons.get(from===id?to:from);if(other)linked.push(other);
       }
       for(const element of linked)element.classList.add('is-linked');
     }
     briefed=next;wasPinned=pin;tip.hidden=!next;
-    if(next){tip.innerHTML=mapDetail(state,next.dataset.id,pin);tip.scrollTop=0;revealContent(tip);}
+    if(next){tip.innerHTML=mapDetail(state,next.dataset.id,pin,reachable);tip.scrollTop=0;revealContent(tip);}
     else{tip.replaceChildren();revealContent(intro);}
   }
   const preview=bindChoicePreview(sc,'.map-node','is-inspected',button=>{

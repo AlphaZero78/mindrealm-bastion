@@ -1,6 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ScreenTransitions} from '../../game/web/view/transitions.js';
+import {describeView,passageBetween,routePoint} from '../../game/web/view/scene-motion.js';
+import {reachableRouteNodes,mapDetail} from '../../game/web/route-view.js';
+
+test('an unchosen branch cannot supply a route arrow even if its path later merges',()=>{
+  const node=(id,floor,next,completed=false)=>({id,floor,next,completed,type:'battle',lane:0});
+  const nodes=[node('here',0,['open','blocked'],true),node('old',0,['blocked']),node('open',1,['merge']),node('blocked',1,['merge']),node('merge',2,[])];
+  const state={phase:'map',act:0,nextNodes:['open'],maps:[{nodes}]};
+  assert.deepEqual([...reachableRouteNodes(state)],['open','merge']);
+  assert.match(mapDetail(state,'blocked',true),/当前路线不可达/);
+  assert.doesNotMatch(mapDetail(state,'blocked',true),/class="btn route-commit/);
+  assert.match(mapDetail(state,'merge'),/后续可达/);
+  assert.match(mapDetail(state,'here'),/已完成/);
+  assert.deepEqual(state.nextNodes,['open']);
+});
+
+test('the same encounter develops, holds its illustration for the decision and closes back to the map',()=>{
+  const state={seed:'ink',act:0,phase:'map',currentNode:{id:'r4'}};
+  const map=describeView('run',state);
+  state.phase='node';state.currentNode.eventData={id:'lost_courier'};
+  const story=describeView('run',state);
+  state.currentNode.eventData.outcome={index:0};
+  const receipt=describeView('run',state);
+  assert.equal(passageBetween(map,story).kind,'open');
+  assert.equal(passageBetween(story,receipt).kind,'decision');
+  assert.equal(passageBetween(receipt,map).kind,'close');
+  assert.equal(passageBetween(story,{...receipt,seed:'another'}).kind,'open');
+  assert.equal(passageBetween(story,{...receipt,event:'other'}).kind,'open');
+  assert.equal(passageBetween({kind:'prep'},{kind:'battle'}).kind,'engage');
+  assert.equal(passageBetween({kind:'nexus'},map,true).kind,'chapter');
+});
+
+test('ink starts at the visible route symbol and falls back when the node is off the chart',()=>{
+  let bounds={left:160,top:90,width:40,height:20};
+  const node={dataset:{id:'route-a'},querySelector:()=>({getBoundingClientRect:()=>bounds})};
+  const chart={querySelectorAll:()=>[node],getBoundingClientRect:()=>({left:90,top:50,right:480,bottom:360})};
+  const root={querySelector:()=>chart},screen={innerWidth:900,innerHeight:500};
+  assert.deepEqual(routePoint(root,'route-a',screen),{x:.2,y:.2});
+  bounds={...bounds,left:620};
+  assert.equal(routePoint(root,'route-a',screen),null);
+  assert.equal(routePoint(root,'missing',screen),null);
+});
 
 const css=name=>name.replace(/[A-Z]/g,char=>`-${char.toLowerCase()}`);
 class Style{

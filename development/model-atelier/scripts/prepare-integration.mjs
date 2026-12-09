@@ -1,3 +1,4 @@
+import {selectedPortraitFiles} from './selected-portrait-files.mjs';
 import assert from 'node:assert/strict';
 import { cp, readFile, rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
@@ -12,11 +13,18 @@ const options = new Set(process.argv.slice(3));
 for (const option of options) if (!['--clean-legacy', '--refresh'].includes(option)) throw new Error(`未知参数 ${option}`);
 await readFile(path.join(target, 'package.json'));
 await readFile(path.join(target, 'game/web/core/content.js'));
-await cp(path.join(root, 'release/mindrealm-entity-pack/game'), path.join(target, 'game'), { recursive: true });
-for (const file of ['enemy-rig.test.mjs', 'model-reflection.test.mjs', 'pages.test.mjs', 'runtime-boundary.test.mjs', 'realtime-assets.test.mjs', 'whole-entity-test-helpers.mjs']) {
-  await cp(path.join(root, 'tools/migration', file), path.join(target, 'development/web-tests', file));
+const curated = await selectedPortraitFiles(target);
+const packGame = path.join(root, 'release/mindrealm-entity-pack/game');
+await cp(packGame, path.join(target, 'game'), {
+  recursive: true,
+  filter: file => !curated.has(path.relative(packGame, file).split(path.sep).join('/')),
+});
+if (!curated.size) {
+  for (const file of ['enemy-rig.test.mjs', 'model-reflection.test.mjs', 'pages.test.mjs', 'runtime-boundary.test.mjs', 'realtime-assets.test.mjs', 'whole-entity-test-helpers.mjs']) {
+    await cp(path.join(root, 'tools/migration', file), path.join(target, 'development/web-tests', file));
+  }
+  await cp(path.join(root, 'tools/refresh-asset-manifest.mjs'), path.join(target, 'development/web-tools/refresh-asset-manifest.mjs'));
 }
-await cp(path.join(root, 'tools/refresh-asset-manifest.mjs'), path.join(target, 'development/web-tools/refresh-asset-manifest.mjs'));
 
 if (options.has('--clean-legacy')) {
   const { inventoryAssets } = await import(pathToFileURL(path.join(target, 'development/web-tools/refresh-asset-manifest.mjs')).href);

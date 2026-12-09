@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {relics,talents,messengers} from '../../game/web/core/content.js';
 import {items} from '../../game/web/core/item-content.js';
@@ -6,7 +7,7 @@ import {CONTENT_STICKERS,UI_STICKERS,contentIcon,stickerIcon} from '../../game/w
 import {icon} from '../../game/web/ui.js';
 
 const catalogs={relics,talents,items,messengers};
-test('every collectible, talent, item and messenger has an explicit filled sticker',()=>{
+test('every collectible, talent, item and messenger has an explicit local WebP sticker',async()=>{
  for(const [kind,catalog] of Object.entries(catalogs)){
   assert.deepEqual(Object.keys(CONTENT_STICKERS[kind]).sort(),Object.keys(catalog).sort(),kind);
   for(const id of Object.keys(catalog)){
@@ -14,11 +15,13 @@ test('every collectible, talent, item and messenger has an explicit filled stick
    assert.ok(recipe.motif&&recipe.palette&&recipe.badge,`${kind}/${id}`);
    assert.match(svg,new RegExp(`data-sticker-key="${kind}:${id}"`));
    assert.match(svg,/viewBox="0 0 48 48"/);
-   assert.match(svg,/<g class="sticker-object">/);
-   assert.match(svg,/fill="#[a-fA-F0-9]{6}" stroke="#fff4f0" stroke-width="3.2"/,'filled silhouette and sticker border');
-   assert.ok((svg.match(/fill="#/g)||[]).length>=5,'separate solid body, facets and accent');
-   assert.ok(svg.length<4200,'small SVG budget per catalog icon');
-   assert.doesNotMatch(svg,/\b(?:undefined|NaN)\b|<filter|<image|<script|<animate|url\(|href=|\sid=/i,'icons have no external data, animation or shared definition ids');
+   const path=`/assets/game/icons/${kind}--${id}.webp`;
+   assert.ok(svg.includes(`<image href="${path}" width="48" height="48"`),id);
+   const file=await readFile(new URL(`../../game${path}`,import.meta.url));
+   assert.equal(file.toString('ascii',0,4),'RIFF');
+   assert.equal(file.toString('ascii',8,12),'WEBP');
+   assert.ok(file.length>100,id);
+   assert.doesNotMatch(svg,/<script|<animate|<filter|https?:|data:|\son\w+=/i);
   }
  }
 });

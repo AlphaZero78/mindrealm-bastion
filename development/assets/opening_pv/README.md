@@ -10,7 +10,7 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| [build-expedition-art.py](../../web-tools/build-expedition-art.py) | 从 11c 制作主菜单静帧和 4 秒无声循环，并生成事件插画蒙版。`--chapter-clips` 从原镜头 03 第 6 秒、05 第 4 秒取出噪声边境和记忆工厂的背景。统御核心沿用 11c 的静帧。 |
+| [build-expedition-art.py](../../web-tools/build-expedition-art.py) | 从选定的 `menu-core.jpg` 生成 4 秒无声循环。`--aperture-dir` 可另行生成事件蒙版。 |
 | `creative-brief.json`、`shotlist.json` | 世界观、画面和叙事时间安排。 |
 | `narration.zh-CN.txt` | 便于阅读和修改的完整旁白。 |
 | `cloud-shots.json` | 14 段源镜头的生成提示词和剪辑位置。 |
@@ -50,7 +50,7 @@ Set-Location D:\game_build
 $pvWork = 'D:\game_build_archive\opening-pv-20261025'
 $pvPython = Join-Path $pvWork 'tts-env\Scripts\python.exe'
 $pvFFmpeg = Join-Path $pvWork 'python-runtime\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe'
-& $pvPython development/assets/opening_pv/assemble-film.py --ffmpeg $pvFFmpeg --media-dir "$pvWork\source-clips" --media-manifest development/assets/opening_pv/media-manifest.json --narration-dir "$pvWork\audio-revision-r3\narration" --score "$pvWork\audio-revision-r2\score-cleaned.wav" --title-card "$pvWork\audio-revision-r3\title-card.png" --cached-edits-dir "$pvWork\edit\edits" --no-scene-audio --work-dir "$pvWork\audio-revision-r3\edit" --output 'D:\game_build_release\心域防线_开场PV\心域防线_世界观开场PV_沧桑男声版_135s.mp4'
+& $pvPython development/assets/opening_pv/assemble-film.py --ffmpeg $pvFFmpeg --media-dir "$pvWork\source-clips" --media-manifest development/assets/opening_pv/media-manifest.json --narration-dir "$pvWork\audio-revision-r3\narration" --score "$pvWork\audio-revision-r2\score-cleaned.wav" --title-card "$pvWork\audio-revision-r3\title-card.png" --cached-edits-dir "$pvWork\edit\edits" --no-scene-audio --work-dir "$pvWork\audio-revision-r3\edit" --output 'D:\game_build_archive\opening-pv-20261025\交付成片\心域防线_世界观开场PV_沧桑男声版_135s.mp4'
 ```
 
 合成脚本会检查全部镜头是否齐全，并复用已经完成的剪辑片段。`--no-scene-audio` 明确排除全部源镜头音轨。混音来源及校验值记录在 `soundtrack-provenance.json`。最终检查针对实际成片，包括完整解码、时长、帧数、字幕原文、音轨数据和片尾画面。声音风格的偏好以用户试听选择为准。

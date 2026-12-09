@@ -23,7 +23,8 @@ test('every enemy has a model portrait, a short factual trait and independent mo
  for(const spec of specs){const brief=enemyBrief(spec);assert.equal(brief.movementLabel,spec.air?'飞行':'陆地');assert.equal(brief.siege,spec.ability==='siege');assert.ok(brief.feature.length>0&&brief.feature.length<=24,spec.id);}
  const html=entranceMarkers(state,{entries:['north'],queue:specs.map((spec,i)=>({type:spec.id,entry:'north',at:i})),total:specs.length});
  assert.equal((html.match(/class="entry-enemy"/g)||[]).length,specs.length);
- assert.equal((html.match(/<image href=/g)||[]).length,specs.length);
+ const portraitIds = [...html.matchAll(/<image href="\/assets\/game\/portraits\/([a-z_0-9]+)\.png"/g)].map(match => match[1]);
+ assert.deepEqual(portraitIds.sort(), specs.map(spec => spec.id).sort());
  for(const spec of specs){
   assert.ok(html.includes(`data-id="${spec.id}"`),spec.id);
   assert.ok(html.includes(`<span class="enemy-feature">${enemyBrief(spec).feature}</span>`),spec.id);

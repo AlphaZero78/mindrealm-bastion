@@ -3,7 +3,8 @@ import * as Rules from './core/rules.js';
 import {makeEncounter,startBattle,stepBattle,itemPreview,useItem} from './core/battle.js';
 import {items,inventoryStatus,discardUnits,discardItem} from './core/inventory.js';
 import {inventoryBody,itemArt} from './inventory-view.js';
-import {eventEffectRows,revealEvent} from './event-view.js';
+import {eventEffectRows,revealEvent,refreshEventScene} from './event-view.js';
+import {developIllustration} from './view/event-illustration.js';
 import {compassNames} from './view/terrain-survey.js';
 import {controlIcon as mark} from './view/control-icons.js';
 import {selectGift} from './nexus-view.js';
@@ -18,6 +19,7 @@ import {normalizeDifficulty,difficultyProfile,xpRequirement,upgradeRequirement,C
 import {Battlefield} from './view/battlefield.js';
 import {AudioDirector} from './view/audio.js';
 import {ScreenTransitions} from './view/transitions.js';
+import {describeView,passageBetween,routePoint} from './view/scene-motion.js';
 import {DialogTransitions} from './view/dialog-transitions.js';
 import {normalizeResolution} from './view/display-settings.js';
 import {createRunSeed} from './run-seed.js';
@@ -46,6 +48,8 @@ const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const pvPlayer=new PVPlayer({volume:()=>settings.master,onOpenChange:active=>{audio.setMediaFocus(active);syncSceneMotion();}});
 const field=new Battlefield(canvas,{onCell:cell=>cellClick(cell),onHover:cell=>hoverCell(cell),onEnemyHover:()=>updatePlacementStatus(),onAreaPreview:area=>previewTerrainArea(area),onArea:area=>commitTerrainArea(area),onCancel:()=>cancelSelection(),onError:message=>toast(message,true)});
 let renderedScene=null,routeReader=null,pressureHover=null,entranceIntel=null,finishReading=null,finishActEntry=null,enteringAct=false;
+let presentedView=null;
+const districtPlates=['/assets/game/pv/chapter-frontier.jpg','/assets/game/pv/chapter-factory.jpg',PV_ASSETS.menuPoster];
 let parkedField=null;
 const transitions=new ScreenTransitions({app,canvas,modalRoot,onActiveChange:()=>updateInteraction()});
 const dialogs=new DialogTransitions({root:modalRoot,reducedMotion:()=>settings.reducedMotion,onActiveChange:()=>updateInteraction()});
@@ -160,12 +164,10 @@ function render(fieldChanged=false){
  const wasBattle=document.body.dataset.screen==='battle';
  const priorRoute=routeReader?.snapshot(),priorRails=railPositions(app);
  const priorDrawer=app.querySelector('#footer-drawer:not([hidden])')?.dataset.contents;
- routeReader?.dispose();
  eventConfirmation=null;
  finishActEntry?.(false);
  const showChapter=enteringAct&&screen==='run'&&state?.phase==='map';
  enteringAct=false;
- finishReading?.(true);finishReading=null;
  if(tutorialSession&&screen==='run')progressTutorial();
  ctx.tutorial=settings.tutorial&&!tutorialSession;
  if(screen==='run'&&!state)screen='menu';
@@ -175,9 +177,20 @@ function render(fieldChanged=false){
   parkedField={state:field.state,phase:state?.phase,revision:state?.terrain.revision,buffer:field.bufferGeneration,zoom:field.zoomLevel,scale:field.camera.scale,tool:ctx.terrainTool,unit:ctx.selectedUid,hover:!!field.hover,reduced:settings.reducedMotion||motionPreference.matches};
  }else if(!sidePage&&!battle)parkedField=null;
  const nextScene=sceneIdentity(),changing=renderedScene!==null&&nextScene!==renderedScene;
+ const previousView=presentedView,nextView=describeView(screen,state);
+ const passage=changing?passageBetween(previousView,nextView,showChapter):null;
+ const sameEncounter=nextView.event&&previousView?.event===nextView.event&&previousView.seed===nextView.seed&&previousView.act===nextView.act&&previousView.node===nextView.node;
+ const heldStage=sameEncounter&&['event','outcome'].includes(nextView.kind)?app.querySelector('.event-stage'):null;
+ if(passage){
+  passage.to=nextView.kind;
+  passage.from=previousView.kind;
+  if(previousView.kind==='map')passage.point=routePoint(app,nextView.node||priorRoute?.id,window);
+ }
  const oldPage=!changing&&renderedScene!==null?rememberPage(app):null;
+ const ticket=changing?transitions.capture({reducedMotion:settings.reducedMotion,departingDialog:dialogs.layer,guide:tutorialRoot,stackOrder:showChapter?161:80,continueFromFrame:transitions.active,keepFieldLive:passage?.kind==='engage',readingStage:passage?.kind==='decision'?heldStage:null}):null;
  if(changing)finishInterfaceMotion();
- const ticket=changing?transitions.capture({reducedMotion:settings.reducedMotion,departingDialog:dialogs.layer,guide:tutorialRoot,stackOrder:showChapter?161:80,continueFromFrame:transitions.active}):null;
+ routeReader?.dispose();
+ finishReading?.(true);finishReading=null;
  dialogs.finish();
  app.querySelector('[data-menu-film]')?.pause();
  if(!changing)transitions.finish('refresh');else{clearTimeout(toastTimer);toastNode.className='';}
@@ -194,12 +207,22 @@ function render(fieldChanged=false){
   if(state.phase==='map')app.innerHTML=Screens.mapScreen(state,ctx.mapHover,!!tutorialSession);
   else if(['prep','battle'].includes(state.phase))app.innerHTML=Screens.battleScreen(state,{...ctx,encounter,guidedTutorial:!!tutorialSession});
   else if(state.phase==='reward')app.innerHTML=Screens.rewardScreen(state,!!tutorialSession);
-  else if(state.phase==='node')app.innerHTML=Screens.nodeScreen(state,ctx.shopShelf);
+  else if(state.phase==='node'){
+   const markup=Screens.nodeScreen(state,ctx.shopShelf);
+   if(heldStage)refreshEventScene(app.firstElementChild,markup);
+   else app.innerHTML=markup;
+  }
   else if(state.phase==='nexus')app.innerHTML=Screens.nexusScreen(state);
   else if(state.phase==='interlude')app.innerHTML=Screens.actTransitionScreen(state,settings.reducedMotion);
   else app.innerHTML=Screens.summaryScreen(state,profile);
  }
  document.body.dataset.screen=battle?'battle':screen;
+ const main=app.firstElementChild;
+ if(!previousView&&nextView.kind==='menu')main.classList.add('first-exposure');
+ const place=sidePage?(previousView?.place||PV_ASSETS.menuPoster):screen==='run'?(districtPlates[state.act]||PV_ASSETS.menuPoster):PV_ASSETS.menuPoster;
+ main.dataset.presentation=nextView.kind;
+ main.style.setProperty('--place-plate',`url("${place}")`);
+ presentedView={...nextView,place:app.querySelector('.event-cg,.nexus-cg')?.getAttribute('src')||place};
  const returning=battle&&parkedField?.state===displayState()&&parkedField.phase===state.phase;
  if(battle&&!returning)field.setState(displayState());
  else if(!battle&&!parkedField&&field.state!==demo)field.setState(demo);
@@ -220,15 +243,28 @@ function render(fieldChanged=false){
   if(!sameFrame)field.render(performance.now());
   entranceIntel?.position();
  }
- transitions.commit(ticket);
+ if(passage&&nextView.kind==='map')passage.point=routePoint(app,previousView.node,window);
  metalFlow.setMode(battle?'battle':screen==='run'?state.phase:screen);syncSceneMotion();
+ const stage=app.querySelector('.event-stage');
+ if(stage&&stage!==heldStage)developIllustration(stage);
+ if(stage&&changing){
+  const turn=previousView?.kind==='map'&&nextView.kind==='event';
+  const start=()=>{
+   stage.classList.remove('awaiting-print');
+   if(!stage.isConnected||document.hidden)return;
+   if(turn)audio.play('page');
+   if(app.classList.contains('reduce-motion'))return;
+   stage.classList.add('play-entrance');
+   finishReading=revealEvent(stage,turn?{lead:Math.round(passage.duration*.31)}:{});
+  };
+  if(ticket&&passage){if(passage.kind==='open')stage.classList.add('awaiting-print');passage.onStart=start;}
+  else start();
+ }
+ const presented=transitions.commit(ticket,passage);
+ if(stage?.classList.contains('awaiting-print'))presented.then(()=>stage.classList.remove('awaiting-print'));
  if(showChapter&&!app.classList.contains('reduce-motion')&&!document.hidden){
   finishActEntry=playActEntry(state,app.querySelector('.map-screen'),()=>{finishActEntry=null;updateInteraction();});
   updateInteraction();
- }
- const stage=app.querySelector('.event-stage');
- if(stage&&changing&&!app.classList.contains('reduce-motion')&&!document.hidden){
-  stage.classList.add('play-entrance');finishReading=revealEvent(stage);
  }
  showTutorialGuide();
 }
@@ -297,7 +333,7 @@ function modal(title,body,buttons=[{text:'关闭'}],wide=false){
    });
   }
  }
- field.setSelection(visibleBattle()?activeSelection():{});dialogs.open(previous);updateInteraction();syncSceneMotion();const dialog=modalRoot.querySelector('.modal');requestAnimationFrame(()=>{if(!dialog?.isConnected)return;dialog.scrollTop=0;(dialog.querySelector('[data-pressure-preview][aria-pressed="true"]')||dialog.querySelector('input:not([type="hidden"]):not([hidden]), select:not([hidden])'))?.focus({preventScroll:true});if(!dialog.contains(document.activeElement))dialog.querySelector('[data-modal="close"]')?.focus({preventScroll:true});});
+ field.setSelection(visibleBattle()?activeSelection():{});dialogs.open(previous,dialogFocus);updateInteraction();syncSceneMotion();const dialog=modalRoot.querySelector('.modal');requestAnimationFrame(()=>{if(!dialog?.isConnected)return;dialog.scrollTop=0;(dialog.querySelector('[data-pressure-preview][aria-pressed="true"]')||dialog.querySelector('input:not([type="hidden"]):not([hidden]), select:not([hidden])'))?.focus({preventScroll:true});if(!dialog.contains(document.activeElement))dialog.querySelector('[data-modal="close"]')?.focus({preventScroll:true});});
 }
 function confirm(title,body,run,text='确认'){modal(title,body,[{text:'取消'},{text,primary:true,run}]);}
 function upgradeTarget(u){return `<div class="upgrade-target ${Rules.onField(u)?'is-deployed':''}">${sprite(u.type,'towers','small',u)}<div><span class="tag gold">当前选中 · ${Rules.onField(u)?'已部署':'仓库'}</span><h3>${Catalog.towers[u.type].name} T${u.tier}${u.branch||''}</h3><small>${u.uid}${Rules.onField(u)?` · 位置 ${u.x}, ${u.z}`:''} · 耐久 ${n(u.hp)}</small></div></div>`;}
@@ -316,7 +352,9 @@ function chooseEvent(index,confirmChoice=false){
  if(!preview?.canChoose){setEventConfirmation();render();toast('当前条件不足，请查看选项中的实际得失。',true);return;}
  const selection={...payload,preview:preview.details.join('\n')};
  if(!confirmChoice||JSON.stringify(eventConfirmation)!==JSON.stringify(selection)){setEventConfirmation(selection);return;}
- setEventConfirmation();complete(Run.nodeAction(state,'event',payload),'');
+ const result=Run.nodeAction(state,'event',payload);
+ if(!result.ok)setEventConfirmation();
+ complete(result,'');
 }
 function useItemDialog(uid){
  const entry=state.inventory?.items.find(item=>item.uid===uid),item=items[entry?.type];if(!item)return;
@@ -484,7 +522,7 @@ async function dispatch(action,target){
  if(action==='enemy-info'){catalogInfo('enemies',d.id,d.bossPreview?{...state,floor:Catalog.acts[state.act].floors-1}:state);return;}
  if(action==='unit-info'){unitDialog(d.uid);return;}
  if(action==='map-node'){routeReader?.select(target,target.matches(':focus-visible'));return;}
- if(action==='enter'){if(routeReader?.selectedId!==d.id)return;clearInput();const result=Run.enterNode(state,d.id);if(result.ok){ctx.mapHover=null;ctx.footerCollapsed=false;ctx.warehouseTab='stored';ctx.toolTab='units';field.setState(state);field.frameBoard();}complete(result,'');return;}
+ if(action==='enter'){if(routeReader?.selectedId!==d.id)return;clearInput();const result=Run.enterNode(state,d.id);if(result.ok){ctx.mapHover=null;ctx.footerCollapsed=false;ctx.warehouseTab='stored';ctx.toolTab='units';field.setState(state);field.frameBoard();}complete(result,'',state.currentNode?.eventData?null:'confirm');return;}
  if(action==='select-unit'){selectUnit(d.uid);return;}
  if(action==='clear-selection'){cancelSelection();return;}
  if(action==='move'){selectUnit(d.uid,true);return;}
@@ -599,6 +637,7 @@ document.addEventListener('keydown',event=>{
  }
  if(event.key==='Escape'){
   event.preventDefault();
+  if(transitions.skipNarrative())return;
   if(modalRoot.children.length){closeDialog();return;}
   if(dialogs.active||entranceIntel?.close(true)||routeReader?.dismiss()||finishReading?.('skip'))return;
   if(eventConfirmation)setEventConfirmation();
@@ -633,19 +672,32 @@ function updateHud(){
  if(progress){
   if(progress.max!==needed)progress.max=needed;
   if(progress.value!==xp)progress.value=xp;
-  const description=maxDepth?'已达最高深度':`${xpText} 经验`;
+  const description=maxDepth?'已达到最大精神深度':`${xpText} 经验`;
   if(progress.getAttribute('aria-valuetext')!==description)progress.setAttribute('aria-valuetext',description);
  }
  setHudText('hud-xp-value',xpText);
  setHudText('depth-current',state.depth);
  setHudText('spirit-current',n(state.spirit));
  setHudText('spirit-max',n(state.maxSpirit));
- const spiritBar=byId('hud-spirit-bar'),spiritWidth=`${Math.min(100,Math.max(0,100*state.spirit/state.maxSpirit)).toFixed(1)}%`;
- if(spiritBar&&parseFloat(spiritBar.style.width)!==parseFloat(spiritWidth))spiritBar.style.width=spiritWidth;
+ const meter=byId('hud-spirit');
+ if(meter&&(meter.getAttribute('aria-valuenow')!==String(state.spirit)||meter.getAttribute('aria-valuemax')!==String(state.maxSpirit))){
+  const reading=Screens.spiritDialReading(state.spirit,state.maxSpirit);
+  meter.setAttribute('aria-valuemax',state.maxSpirit);
+  meter.setAttribute('aria-valuenow',state.spirit);
+  meter.style.setProperty('--hud-sweep',reading.sweep);
+  meter.dataset.low=String(reading.low);
+  meter.dataset.wide=String(reading.wide);
+ }
+ setHudText('hud-echo',state.echo||0);
  setHudText('hud-focus',n(state.focus));
  const bw=Rules.bandwidthState(state);
  setHudText('bandwidth-used',bw.used);
  setHudText('bandwidth-cap',bw.cap);
+ const band=byId('hud-bandwidth'),overloaded=bw.disabled.length>0;
+ if(band&&band.dataset.overloaded!==String(overloaded)){
+  band.dataset.overloaded=String(overloaded);
+  setHudText('hud-band-label',overloaded?'带宽过载':'已用 / 有效带宽');
+ }
  const overload=byId('overload')?.firstElementChild;
  if(overload){
   const disabled=bw.disabled.length>0;

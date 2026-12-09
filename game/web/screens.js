@@ -61,15 +61,52 @@ export function enemyDetails(state,spec){
  const current=state?enemyStats(state,spec):spec,base=!state,tactics=tacticDescription(enemyTactics(state,spec.id));
  return `<div class="enemy-profile-intro">${sprite(spec.id,'enemies','big')}<div><strong>${e(enemyBrief(spec,state).feature)}</strong><div class="eyebrow">第 ${spec.act} 幕 · ${base?'图鉴基础数值':`${difficultyLabel(state)} · 本场实际数值`}</div></div></div><div class="stats-grid"><div>${base?'基础生命':'生命上限'} ${n(current.hp)}</div><div>${base?'基础攻击':'攻击'} ${n(current.attack)}</div><div>${base?'基础护甲':'护甲'} ${n(current.armor)}</div><div>${base?'基础死亡压力':'死亡原始压力'} ${n(current.pressure)}</div><div>突破伤害 ${n(current.core_damage)}</div>${!base&&current.damageTaken<1?`<div>伤害减免 ${n((1-current.damageTaken)*100)}%</div>`:''}${base?'':`<div>移动速度 ${n(current.speed)} 格 / 秒</div>`}</div><p>${spec.air?'飞行 · 越过地形':'地面 · 寻路与破障'} · ${spec.kind==='boss'||spec.kind==='elite'?'到达火种后持续攻击':'突破后离场'}</p><section class="enemy-behavior"><h4>行为说明</h4><p>${e(spec.description)}</p>${tactics?`<p>${e(tactics)}</p>`: ''}${spec.mechanics?`<p>${e(spec.mechanics)}</p>`:''}${base&&bossAdvanceDescription(null,spec)?`<p>${e(bossAdvanceDescription(null,spec))}</p>`:''}</section>${base?'':`<p>${enemyAbilityDetails(state,spec)}</p>${difficultyDetails(state)}`}`;
 }
-export function header(state,actions=''){
- const bw=state?Rules.bandwidthState(state):null;
- const maxDepth=state?.depth>=12,requirement=state?xpRequirement(state):1;
- return `<div class="run-hud"><header class="topbar"><div class="brand"><img class="seal" src="/web/favicon.svg" alt=""><div><h1>${state?.phase==='map'?'远征路线':state?acts[state.act]?.name||'心域防线':'心域防线'}</h1><span>${state?`第 ${state.act+1} 幕 · 第 ${Math.max(1,state.floor+1)} 层`:'MINDREALM BASTION'}</span></div></div>${state?`<div class="resources">
- <div class="resource spirit" title="精神稳定耗尽即失败"><span>${mark('spirit')}</span><div><div class="value" id="hud-spirit"><span id="spirit-current">${n(state.spirit)}</span> <small>/ <span id="spirit-max">${n(state.maxSpirit)}</span></small></div><div class="caption">精神稳定${difficultyProfile(state).breachEcho?`<span class="hud-echo" title="防线突破或入幕干扰留下的余震"> · 余震 ${state.echo||0}/${MAX_ECHO}</span>`:''}</div><div class="spirit-meter"><i id="hud-spirit-bar" style="width:${100*state.spirit/state.maxSpirit}%"></i></div></div></div>
- <div class="resource focus" title="用于改造、维护与节点服务">${mark('focus')}<div><div class="value" id="hud-focus">${n(state.focus)}</div><div class="caption">专注</div></div></div>
- <div class="resource band" title="同时维持的构造带宽">${mark('bandwidth')}<div><div class="value" id="hud-bandwidth"><span id="bandwidth-used">${bw.used}</span> <small>/ <span id="bandwidth-cap">${bw.cap}</span></small></div><div class="caption">已用 / 有效带宽</div></div></div>
- <div class="resource depth" title="${state.depth>=12?'已达到最大精神深度':n(state.xp)+' / '+xpRequirement(state)+' 经验'} · 基础抗性 ${n(state.resistance+effects(state).resistance)}">${mark('depth')}<div><div class="value" id="hud-depth"><span id="depth-current">${state.depth}</span><small> / 12</small></div><div class="caption depth-caption"><span>精神深度</span><small id="hud-xp-value">${maxDepth?'已满级':`${n(state.xp)} / ${requirement}`}</small></div><progress class="xp-meter" id="hud-xp-bar" value="${maxDepth?1:Math.min(state.xp,requirement)}" max="${maxDepth?1:requirement}" aria-label="当前升级经验"></progress></div></div></div>`:'<div class="eyebrow">保留自己的频率</div>'}
- <div class="top-actions">${actions}${state?itemBelt(state)+button('inventory',`背包 ${inventoryStatus(state).used}/${inventoryStatus(state).capacity}`,inventoryStatus(state).overflow?'bag-trigger danger':'bag-trigger ghost'):""}${state?ib('build','depth','当前构筑与收藏品','optional'):''}${ib('help','book','操作与规则')}${ib('settings','settings','设置')}${ib('menu','close','返回主菜单')}</div></header></div>`;
+// The sweep leaves a gap below the face for the label. Both render paths use the same scale.
+export function spiritDialReading(spirit, maximum) {
+ const fraction = Math.min(1, Math.max(0, spirit / Math.max(1, maximum)));
+ return {sweep: `${(fraction * 256).toFixed(1)}deg`, low: fraction < .35, wide: n(spirit).length > 3};
+}
+
+function spiritDial(state) {
+ const {sweep, low, wide} = spiritDialReading(state.spirit, state.maxSpirit);
+ return `<div class="spirit-dial" id="hud-spirit" role="meter" aria-label="精神稳定" aria-valuemin="0"
+   aria-valuemax="${state.maxSpirit}" aria-valuenow="${state.spirit}" style="--hud-sweep:${sweep}" data-low="${low}" data-wide="${wide}" title="精神稳定耗尽即失败">
+   <span class="dial-glass" aria-hidden="true"></span><span class="dial-ruler" aria-hidden="true"></span>
+   <span class="dial-pointer" aria-hidden="true"></span>
+   <div class="dial-readout"><strong id="spirit-current">${n(state.spirit)}</strong><small>/ <span id="spirit-max">${n(state.maxSpirit)}</span></small></div>
+   <span class="dial-name">精神稳定</span>
+ </div>`;
+}
+
+export function header(state, actions='') {
+ const utilities=`<nav class="hud-nav" aria-label="游戏操作">${actions}${state?ib('build','depth','当前构筑与收藏品'):''}${ib('help','book','操作与规则')}${ib('settings','settings','设置')}${ib('menu','close','返回主菜单')}</nav>`;
+ const seal='<img class="hud-seal" src="/assets/game/icons/seal--brand.webp" alt="">';
+ if(!state)return `<div class="run-hud"><header class="command-rail desk-rail" aria-label="导航">
+   <div class="hud-wing hud-port"><div class="hud-identity"><h1>心域防线</h1></div></div>
+   <div class="desk-medallion" aria-hidden="true">${seal}</div><div class="hud-wing hud-starboard">${utilities}</div></header></div>`;
+ const bw=Rules.bandwidthState(state), bag=inventoryStatus(state), capped=state.depth>=12;
+ const required=capped?1:xpRequirement(state), xp=capped?1:Math.min(state.xp,required);
+ const xpText=capped?'已满级':`${n(state.xp)} / ${required}`;
+ const echo=difficultyProfile(state).breachEcho?`<small class="hud-echo" title="防线突破或入幕干扰留下的余震">余震 <span id="hud-echo">${state.echo||0}</span>/${MAX_ECHO}</small>`:'';
+ const bandLabel=bw.disabled.length?'带宽过载':'已用 / 有效带宽';
+ return `<div class="run-hud"><header class="command-rail expedition-rail" aria-label="远征状态与操作">
+   <div class="hud-wing hud-port">
+     <div class="hud-identity">${seal}<div><h1>${state.phase==='map'?'远征路线':e(acts[state.act]?.name||'心域防线')}</h1>
+       <span class="hud-position">第 ${state.act+1} 幕 · 第 ${Math.max(1,state.floor+1)} 层</span></div>${echo}</div>
+     <div class="hud-supplies">
+       <div class="resource focus hud-resource" title="用于改造、维护与节点服务">${mark('focus')}<div><strong id="hud-focus">${n(state.focus)}</strong><span class="hud-caption">专注</span></div></div>
+       <div class="resource band hud-resource" id="hud-bandwidth" data-overloaded="${!!bw.disabled.length}" title="已用带宽 / 当前有效带宽">${mark('bandwidth')}<div>
+         <strong><span id="bandwidth-used">${bw.used}</span> <small>/ <span id="bandwidth-cap">${bw.cap}</span></small></strong><span class="hud-caption" id="hud-band-label">${bandLabel}</span></div></div>
+     </div>
+   </div>
+   ${spiritDial(state)}
+   <div class="hud-wing hud-starboard">
+     <div class="resource depth hud-resource" title="基础抗性 ${n(state.resistance+effects(state).resistance)}">${mark('depth')}
+       <div><strong id="hud-depth"><span id="depth-current">${state.depth}</span> <small>/ 12</small></strong><span class="hud-caption">精神深度</span></div>
+       <div class="hud-experience"><small id="hud-xp-value">${xpText}</small><span class="hud-caption">经验</span>
+         <progress class="xp-meter" id="hud-xp-bar" value="${xp}" max="${required}" aria-label="当前升级经验" aria-valuetext="${capped?'已达到最大精神深度':xpText+' 经验'}"></progress></div></div>
+     <div class="hud-tools"><div class="hud-equipment">${itemBelt(state)}${button('inventory',mark('bag')+`<span class="bag-name">背包</span> <span>${bag.used}/${bag.capacity}</span>`,`bag-trigger ${bag.overflow?'danger':'ghost'}`,`aria-label="背包 ${bag.used}/${bag.capacity}"`)}</div>${utilities}</div>
+   </div></header></div>`;
 }
 export const actTransitionScreen=(state,reducedMotion=false)=>actTransitionScene(state,header(state),{reducedMotion});
 export function menu(hasSave,profile,saved=null){
@@ -78,7 +115,7 @@ export function menu(hasSave,profile,saved=null){
  return `<main class="expedition-home" aria-labelledby="home-title">
   <div class="home-scene" aria-hidden="true"><img src="${PV_ASSETS.menuPoster}" alt="" fetchpriority="high"><video muted playsinline loop preload="none" disablepictureinpicture tabindex="-1" data-menu-film></video></div>
   <section class="home-rail">
-    <header class="home-title"><img src="/web/favicon.svg" alt=""><div><h1 id="home-title">心域防线</h1><span lang="en">MINDREALM BASTION</span></div></header>
+    <header class="home-title"><img src="/assets/game/icons/seal--brand.webp" alt=""><div><h1 id="home-title">心域防线</h1><span lang="en">MINDREALM BASTION</span></div></header>
     <nav class="home-dock" aria-label="主菜单"><div class="home-launch">
       <button type="button" class="btn home-primary" data-action="${hasSave?'continue':'new'}">${mark('map')}<span><strong>${hasSave?'继续远征':'开始远征'}</strong>${position?`<small>${e(position)}</small>`:''}</span>${mark('arrow')}</button>
       ${hasSave?button('new','另开新远征','home-new'):''}</div>
@@ -132,7 +169,18 @@ function terrainTools(state,ctx,combat){
 
 
 function page(state,title,eyebrow,subtitle,body,actions='',screenClass=''){return `<main class="app-shell overlay-screen ${screenClass}">${header(state)}<div class="content-screen"><div class="content-heading"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2><p>${subtitle}</p></div>${actions}</div>${body}</div></main>`;}
-function rewardCard(item,id,kind,state){const unit=kind==='unit',c=unit?towers[id]:kind==='relic'?relics[id]:talents[id];return `<article class="choice-card"><span class="tag ${unit?'':'gold'}">${unit?labels[c.role]:c.theme}</span><div class="choice-art">${unit?sprite(id,'towers','big'):contentIcon(kind==='relic'?'relics':'talents',id,'sticker-large')}</div><h3>${c.name}</h3><p>${e(unit?unitEffectText(state,{type:id,tier:1,branch:null,hp:c.hp,x:null,z:null}):c.description)}</p>${unit?`<small>耐久 ${Rules.unitStats(state,{type:id,tier:1,branch:null,hp:c.hp,x:null,z:null}).maxHp} · 带宽 ${Rules.unitStats(state,{type:id,tier:1,branch:null,hp:c.hp,x:null,z:null}).bandwidth} · 占地 ${c.footprint.join('×')}<br>分支 ${c.branches.A.name} / ${c.branches.B.name}</small>`:''}${button('reward',`领取 ${mark('arrow')}`,'primary',`data-id="${id}" aria-label="领取${e(c.name)}"`)}</article>`;}
+function rewardCard(id,kind,state){
+ const unit=kind==='unit',c=unit?towers[id]:kind==='relic'?relics[id]:talents[id];
+ const template=unit?{type:id,tier:1,branch:null,hp:c.hp,x:null,z:null}:null;
+ const stats=unit?Rules.unitStats(state,template):null;
+ const detail=unit?`<div class="reward-unit-details"><dl class="reward-stats">
+   <div><dt>耐久</dt><dd>${stats.maxHp}</dd></div><div><dt>带宽</dt><dd>${stats.bandwidth}</dd></div><div><dt>占地</dt><dd>${c.footprint.join('×')}</dd></div>
+   </dl><small>分支 ${c.branches.A.name} / ${c.branches.B.name}</small></div>`:'';
+ return `<article class="choice-card"><span class="tag ${unit?'':'gold'}">${unit?labels[c.role]:c.theme}</span>
+   <div class="choice-art">${unit?sprite(id,'towers','big'):contentIcon(kind==='relic'?'relics':'talents',id,'sticker-large')}</div>
+   <h3>${c.name}</h3><p>${e(unit?unitEffectText(state,template):c.description)}</p>${detail}
+   ${button('reward',`领取 ${mark('arrow')}`,'primary',`data-id="${id}" aria-label="领取${e(c.name)}"`)}</article>`;
+}
 export function upgradeComparison(state,u,branch,options={}){
  const next={...u,tier:u.tier+1,branch},a=Rules.unitStats(state,u),b=Rules.unitStats(state,next),plan=Rules.growthPreview(state,u,branch,options);
  const rows=[['耐久上限',a.maxHp,b.maxHp],['攻击 / 维修',a.attack,b.attack],['间隔（秒）',a.rate,b.rate],['基础范围',a.range,b.range],['护甲',a.armor,b.armor],['带宽占用',a.bandwidth,b.bandwidth]];
@@ -150,7 +198,7 @@ export function rewardScreen(state,practice=false){
   const cards=reward.kind==='upgrade'?reward.options.map(id=>{
    const [uid,branch]=id.split(':'),u=state.units.find(u=>u.uid===uid),t=towers[u.type],next={...u,tier:u.tier+1,branch};
    return `<article class="choice-card upgrade-offer"><span class="tag">免费升阶 · T${next.tier}${branch}</span><div class="choice-art">${sprite(u.type,'towers','big',next)}</div><h3>${t.branches[branch].name}</h3>${upgradeComparison(state,u,branch,{free:true})}${button('reward','确认这一分支','primary',`data-id="${id}" aria-label="选择${e(t.branches[branch].name)}"`)}</article>`;
-  }).join(''):reward.options.map(id=>rewardCard(null,id,reward.kind,state)).join('');
+  }).join(''):reward.options.map(id=>rewardCard(id,reward.kind,state)).join('');
   content=`<div class="choice-grid">${cards}</div>`;
  }
  return page(state,reward.title,'战斗报酬',practice?'领取后继续引导练习。':reward.kind==='item'?'可收下、替换或放弃本次道具。':'选择一项带入接下来的远征。',queue+content,'','reward-screen');
@@ -218,7 +266,7 @@ export function settingsScreen(settings,returnButton){return page(null,'设置',
  <div class="setting-row"><label for="tutorial-setting">渐进教学</label><input id="tutorial-setting" data-action="tutorial-setting" type="checkbox" role="switch" ${settings.tutorial?'checked':''}></div>
  <small class="setting-help">窗口可自由调整大小。建议使用横屏与鼠标键盘；按 F11 也可切换浏览器全屏。</small></section></div>`,button(returnButton||'back','返回','ghost'));}
 export function helpScreen(){const pricing=Rules.terrainPricing();const parts=[['背包与道具',"顶部背包显示全部构造与容量，已部署和损毁的构造各占 1 格。初始 12 格，最高 20 格；超出时须确认移除部分构造，才能进入下一节点。道具初始 3 个空槽，最高 4 槽；战斗胜利后可能获得，使用后消耗。战斗中可使用减速、超频、防护等道具，选取时暂停。战斗中退出会回到战前，道具效果与消耗一并还原。"],['一局远征',"在三幕、48 层的分支路线中前进。每幕入口进入心神枢纽，随机遇见四位使者中的一位，从其 6 件收藏品中随机展示 3 件，选择一件。地图从左向右推进。点选可达节点可比较风险、收益和去向，按“进入节点”前进。滚轮或拖动可浏览路线，“当前位置”可回到当前层。普通战、精英、营地、商店、未知信号和宝库提供不同选择；未知信号有 75% 概率尝试事件；只抽取本局未经历、两个选项条件均满足的事件，缺少合适事件时揭示为战斗。每个事件可以选择一项方案，或保留资源离开。各幕首领战均须清理全部敌人；前两幕领完奖励后，点击幕间按钮继续。第三幕清场获胜，精神稳定耗尽则失败。"],['部署与带宽',"点击或拖动仓库中的构造，在战场预览完整占地。近战只放 0 级地面，远程只放 1～4 级高台，支援可放任意等高位置。非正方形构造可按 R 转向。首次部署免费；所有存活部署占用带宽。"],['镜头与取消',"WASD 按屏幕方向平移，Q/E 持续旋转，右键拖动视角，滚轮缩放。地形框选时左键选区，右键移动视角。按 F 聚焦火种。右键单击或 Esc 取消部署和地形模式，取消不扣资源。"],['地形与射界',`战前可框选矩形，或用单格、3×3、直线笔刷调整高度和斜坡。可连续编辑，再统一确认。每修改一个格子计一次，重复修改累计。前 ${pricing.step} 次每次 ${pricing.base} 专注，此后每 ${pricing.step} 次单价加 1；同场累计，撤销按原额退款。等高格可通行；高差 1 级需要正确斜坡，否则敌人会破障。直接攻击受地形视线阻挡。`],['高度、压力与抗性',"远程构造每高于目标 1 级，射程 +8%、伤害 +10%。从低处向高处攻击，每级高差基础减伤 12%。死亡压力先按 原始压力÷(1+(距离/6)²) 衰减，再扣除抗性。尽量在远离火种的位置消灭敌人。"],['成长与维护',"首次提升深度需要 400 经验，此后每级所需经验增加 400。每次提升深度，基础带宽增加 3。T2 在深度 2 开放，T3 在深度 5 开放。T1 升 T2 时选择 A/B 分支，T3 沿原分支成长并获得新特性。每次升阶增加 1 点带宽占用。融合需三个同型同阶构造；T2 还须同分支，按总耐久比例继承。维修按损伤比例收费并送回仓库；搬迁或撤回按维护费的 15% 收费。"],['战斗节奏',"确认开战后禁止部署、地形和成长操作。底部操作栏自动收起，也可手动展开。空格暂停，1/2/3 切换速度。敌人分 3～5 群到达，三个入口逐步解锁，南侧火种始终可见；所有增援共享初始编队 10% 的预算。"],['保存与继续',"自动保存到本机当前浏览器。路线、部署、奖励、货架与幕间等待都可继续。战斗中离开会回到本场战前快照。开始新局会先确认覆盖。战斗日志与结算保留失败来源。"]];return page(null,'操作与规则','FIELD MANUAL','展开主题查看操作和规则。',`<div class="manual-sections">${parts.map(([title,text],i)=>`<details class="manual-section" ${i===1?'open':''}><summary>${title}</summary><p>${text}</p></details>`).join('')}</div>`,button('back','返回','ghost'));}
-export function creditsScreen(){return page(null,'制作与致谢','CREDITS / OPEN RESOURCES','素材源自可免费使用的第三方资源，保留原许可和来源。',`<div class="panel panel-body credits-list"><p>游戏设计与实现：心域防线项目</p><p>建筑、敌人、无人机模型与配套动作：心域防线项目原创制作</p><p>实时 3D 渲染：Three.js · MIT</p><p>科幻音效：Kenney · CC0</p><p>自适应战斗音乐：<a href="https://opengameart.org/content/singularity-0" target="_blank" rel="noreferrer">Singularity — vitalezzz</a> · CC0</p><p>菜单、路线与节点音乐：<a href="https://opengameart.org/content/dark-sci-fi-audio-pack" target="_blank" rel="noreferrer">Dark Sci-Fi Audio Pack — SRG774</a> · CC0</p><p>中文像素字体：TakWolf / 缝合像素字体与上游作者 · SIL OFL 1.1</p><p>路线图与道具图标：<a href="https://game-icons.net/" target="_blank" rel="noreferrer">Game-icons.net / Lorc</a> · CC BY 3.0 · 原图保留，界面着色</p><hr><p>愿每一个微小的不同，都能拥有继续响起的空间。</p></div>`,button('back','返回','ghost'));}
+export function creditsScreen(){return page(null,'制作与致谢','CREDITS / OPEN RESOURCES','素材源自可免费使用的第三方资源，保留原许可和来源。',`<div class="panel panel-body credits-list"><p>游戏设计与实现：心域防线项目</p><p>建筑、敌人、无人机模型与配套动作：心域防线项目原创制作</p><p>实时 3D 渲染：Three.js · MIT</p><p>科幻音效：Kenney · CC0</p><p>自适应战斗音乐：<a href="https://opengameart.org/content/singularity-0" target="_blank" rel="noreferrer">Singularity — vitalezzz</a> · CC0</p><p>菜单、路线与节点音乐：<a href="https://opengameart.org/content/dark-sci-fi-audio-pack" target="_blank" rel="noreferrer">Dark Sci-Fi Audio Pack — SRG774</a> · CC0</p><p>中文像素字体：TakWolf / 缝合像素字体与上游作者 · SIL OFL 1.1</p><p>路线与道具符号的设计参考：<a href="https://game-icons.net/" target="_blank" rel="noreferrer">Game-icons.net / Lorc</a> · CC BY 3.0 · 游戏内图标已重新绘制</p><hr><p>愿每一个微小的不同，都能拥有继续响起的空间。</p></div>`,button('back','返回','ghost'));}
 export function codexScreen(profile,tab='towers'){
  if(tab!=='unlocks')return codexBase(profile,tab);
  return page(null,'构筑解锁','ARCHIVE / NEW POSSIBILITIES','消耗记忆碎片，扩展下一次远征的内容池。开局基础属性保持一致。',`<div class="collection-header"><div class="tabs">${button('codex-tab','返回图鉴','ghost','data-tab="towers"')}<span class="tag gold">${profile.fragments} 记忆碎片</span></div></div><div class="choice-grid">${contentUnlocks.map(pack=>{const owned=profile.unlockedContent?.includes(pack.id);return `<article class="choice-card"><span class="tag gold">局外内容解锁</span><div class="choice-art">${icon('book')}</div><h3>${pack.name}</h3><p>${pack.description}</p><small>${pack.relics.map(id=>relics[id].name).join(' · ')}<br>${pack.events.map(id=>events[id].title).join(' · ')}</small>${button('unlock-content',owned?'已加入后续远征':`${pack.cost} 记忆碎片`,'primary',`data-id="${pack.id}" ${owned||profile.fragments<pack.cost?'disabled':''}`)}</article>`;}).join('')}</div>`,button('menu','返回主菜单','ghost'));

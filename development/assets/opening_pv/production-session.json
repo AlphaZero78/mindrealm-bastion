@@ -64,7 +64,7 @@
     "audioAndCaptions": true,
     "runtimeAndResolution": true
   },
-  "finalVideoPath": "D:\\game_build_release\\心域防线_开场PV\\心域防线_世界观开场PV_沧桑男声版_135s.mp4",
+  "finalVideoPath": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\心域防线_世界观开场PV_沧桑男声版_135s.mp4",
   "finalSha256": "f7de0ba5da5085ae3d5edce04d2531f97ade2f3432c292a66fc3bf47a6fd0d07",
   "speechReviewJobIds": [
     114119,
@@ -98,11 +98,11 @@
     "speechDurationIncreasePercent": 15.9785437515634,
     "pitchRatio": 1.0,
     "endCardCorrection": "Shared alphabetic baselines; SimSun 108 px title, 34 px tagline; Times New Roman 28 px subtitle",
-    "output": "D:\\game_build_release\\心域防线_开场PV\\心域防线_世界观开场PV_沧桑男声版_135s.mp4",
+    "output": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\心域防线_世界观开场PV_沧桑男声版_135s.mp4",
     "sha256": "f7de0ba5da5085ae3d5edce04d2531f97ade2f3432c292a66fc3bf47a6fd0d07",
     "bytes": 112805581,
-    "subtitles": "D:\\game_build_release\\心域防线_开场PV\\心域防线_世界观开场PV_沧桑男声版_135s.zh-CN.srt",
-    "narration": "D:\\game_build_release\\心域防线_开场PV\\心域防线_沧桑男声旁白_135s.wav",
+    "subtitles": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\心域防线_世界观开场PV_沧桑男声版_135s.zh-CN.srt",
+    "narration": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\心域防线_沧桑男声旁白_135s.wav",
     "finalReview": "D:\\game_build_archive\\opening-pv-20261025\\audio-revision-r3\\final-review\\revision-verification.json",
     "humanListeningPerformed": false,
     "completedAtUtc": "2026-10-25T14:18:28.965365+00:00"
@@ -139,7 +139,7 @@
     "noiseScope": "User reports additional unlisted artifacts; inspect and replace the original generated audio across the full film.",
     "requestedVoiceDirection": "Deeper male voice with slower pacing",
     "endCardIssue": "Per-character top alignment makes glyph baselines inconsistent; the character 一 in the tagline visibly floats upward.",
-    "voiceAuditions": "D:\\game_build_release\\心域防线_开场PV\\声音试听_参考旁白\\试听说明.json",
+    "voiceAuditions": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\声音试听_参考旁白\\试听说明.json",
     "auditionScript": "城市曾在不同的声音里醒来。后来，记忆被修整，悲伤被归档。偏频者，黑暗正在逼近。守住最后一簇清醒。",
     "auditionDurationEach": 15,
     "choices": [
@@ -148,7 +148,7 @@
         "voice": "冷静纪实",
         "provider": "Qwen3-TTS-12Hz-1.7B-VoiceDesign, self-hosted on user cloud GPU",
         "seed": 2026102504,
-        "file": "D:\\game_build_release\\心域防线_开场PV\\声音试听_参考旁白\\D_冷静纪实_15秒.wav",
+        "file": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\声音试听_参考旁白\\D_冷静纪实_15秒.wav",
         "nativeFile": "D:\\game_build_archive\\opening-pv-20261025\\voice-auditions-r4\\D-native.wav"
       },
       {
@@ -156,7 +156,7 @@
         "voice": "浑厚深沉",
         "provider": "Qwen3-TTS-12Hz-1.7B-VoiceDesign, self-hosted on user cloud GPU",
         "seed": 2026102505,
-        "file": "D:\\game_build_release\\心域防线_开场PV\\声音试听_参考旁白\\E_浑厚深沉_15秒.wav",
+        "file": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\声音试听_参考旁白\\E_浑厚深沉_15秒.wav",
         "nativeFile": "D:\\game_build_archive\\opening-pv-20261025\\voice-auditions-r4\\E-native.wav"
       },
       {
@@ -164,7 +164,7 @@
         "voice": "沧桑微沙",
         "provider": "Qwen3-TTS-12Hz-1.7B-VoiceDesign, self-hosted on user cloud GPU",
         "seed": 2026102506,
-        "file": "D:\\game_build_release\\心域防线_开场PV\\声音试听_参考旁白\\F_沧桑微沙_15秒.wav",
+        "file": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\声音试听_参考旁白\\F_沧桑微沙_15秒.wav",
         "nativeFile": "D:\\game_build_archive\\opening-pv-20261025\\voice-auditions-r4\\F-native.wav"
       }
     ],
@@ -173,7 +173,7 @@
       "voice": "沧桑微沙",
       "provider": "Qwen3-TTS-12Hz-1.7B-VoiceDesign, self-hosted on user cloud GPU",
       "seed": 2026102506,
-      "file": "D:\\game_build_release\\心域防线_开场PV\\声音试听_参考旁白\\F_沧桑微沙_15秒.wav",
+      "file": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\声音试听_参考旁白\\F_沧桑微沙_15秒.wav",
       "nativeFile": "D:\\game_build_archive\\opening-pv-20261025\\voice-auditions-r4\\F-native.wav"
     },
     "fullFilmEditingDeferredByUser": false,
@@ -181,25 +181,25 @@
       {
         "round": 1,
         "status": "all_rejected_by_user",
-        "manifest": "D:\\game_build_release\\心域防线_开场PV\\声音试听\\试听说明.json",
+        "manifest": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\声音试听\\试听说明.json",
         "choices": [
           {
             "id": "A",
             "voice": "Guoliang - Warm & Resonant",
             "voiceId": "1ddd191b2454466e9527983c9dcb4c14",
-            "file": "D:\\game_build_release\\心域防线_开场PV\\声音试听\\A_Guoliang_15秒.wav"
+            "file": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\声音试听\\A_Guoliang_15秒.wav"
           },
           {
             "id": "B",
             "voice": "James Gao",
             "voiceId": "5700258d53664cecb4b21a8154856355",
-            "file": "D:\\game_build_release\\心域防线_开场PV\\声音试听\\B_James_Gao_15秒.wav"
+            "file": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\声音试听\\B_James_Gao_15秒.wav"
           },
           {
             "id": "C",
             "voice": "Martin Li",
             "voiceId": "735c507fdc844be3b1528dd33f7dfb2a",
-            "file": "D:\\game_build_release\\心域防线_开场PV\\声音试听\\C_Martin_Li_15秒.wav"
+            "file": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\声音试听\\C_Martin_Li_15秒.wav"
           }
         ]
       }
@@ -213,7 +213,7 @@
     "selectionConfirmedAtUtc": "2026-10-25T13:48:23.535488+00:00",
     "sourceClipAudioPolicy": "Exclude every generated source clip audio track from the final mix; retain licensed instrumental score and selected narration.",
     "completedAtUtc": "2026-10-25T14:18:28.965365+00:00",
-    "deliveredFile": "D:\\game_build_release\\心域防线_开场PV\\心域防线_世界观开场PV_沧桑男声版_135s.mp4",
+    "deliveredFile": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\心域防线_世界观开场PV_沧桑男声版_135s.mp4",
     "verification": "D:\\game_build_archive\\opening-pv-20261025\\audio-revision-r3\\final-review\\revision-verification.json"
   },
   "audioRevisionHistory": [
@@ -233,9 +233,9 @@
       ],
       "removedEffect": "computerNoise_001.ogg",
       "scorePlanRevision": 3,
-      "baselineVideo": "D:\\game_build_release\\心域防线_开场PV\\心域防线_世界观开场PV_135s.mp4",
+      "baselineVideo": "D:\\game_build_archive\\opening-pv-20261025\\交付成片\\心域防线_世界观开场PV_135s.mp4",
       "baselineSha256": "935a6ac1524581fcbb2b1da771334be8d62d0836d90ab8e7a3a216bb7babb4b1",
-      "outputTarget": "D:/game_build_release/心域防线_开场PV/心域防线_世界观开场PV_沉重男声版_135s.mp4",
+      "outputTarget": "D:/game_build_archive/opening-pv-20261025/交付成片/心域防线_世界观开场PV_沉重男声版_135s.mp4",
       "status": "complete_local_delivery",
       "sourceNativeCodec": "mp3",
       "sourceNativeSampleRate": 44100,

@@ -1,11 +1,12 @@
 const MUSIC_ROOT='/assets/third_party/opengameart/';
 const SFX_ROOT='/assets/third_party/kenney/sci-fi-sounds/';
-export const AUDIO_FILES={calm:`${MUSIC_ROOT}singularity/singularity_calm.mp3`,action:`${MUSIC_ROOT}singularity/singularity_action.mp3`,menu:`${MUSIC_ROOT}dark-sci-fi-audio/title.ogg`,route:`${MUSIC_ROOT}dark-sci-fi-audio/sector.ogg`,node:`${MUSIC_ROOT}dark-sci-fi-audio/transmission.ogg`,victory:`${MUSIC_ROOT}dark-sci-fi-audio/victory.ogg`,hover:`${MUSIC_ROOT}dark-sci-fi-audio/hover.ogg`,click:`${SFX_ROOT}computerNoise_001.ogg`,deploy:`${SFX_ROOT}doorOpen_001.ogg`,shot:`${SFX_ROOT}laserSmall_000.ogg`,heavy:`${SFX_ROOT}laserLarge_001.ogg`,hit:`${SFX_ROOT}impactMetal_002.ogg`,explosion:`${SFX_ROOT}lowFrequency_explosion_000.ogg`,shield:`${SFX_ROOT}forceField_001.ogg`,defeat:`${SFX_ROOT}explosionCrunch_003.ogg`};
+export const AUDIO_FILES={page:'/assets/third_party/kenney/rpg-audio/bookFlip2.ogg',calm:`${MUSIC_ROOT}singularity/singularity_calm.mp3`,action:`${MUSIC_ROOT}singularity/singularity_action.mp3`,menu:`${MUSIC_ROOT}dark-sci-fi-audio/title.ogg`,route:`${MUSIC_ROOT}dark-sci-fi-audio/sector.ogg`,node:`${MUSIC_ROOT}dark-sci-fi-audio/transmission.ogg`,victory:`${MUSIC_ROOT}dark-sci-fi-audio/victory.ogg`,hover:`${MUSIC_ROOT}dark-sci-fi-audio/hover.ogg`,click:`${SFX_ROOT}computerNoise_001.ogg`,deploy:`${SFX_ROOT}doorOpen_001.ogg`,shot:`${SFX_ROOT}laserSmall_000.ogg`,heavy:`${SFX_ROOT}laserLarge_001.ogg`,hit:`${SFX_ROOT}impactMetal_002.ogg`,explosion:`${SFX_ROOT}lowFrequency_explosion_000.ogg`,shield:`${SFX_ROOT}forceField_001.ogg`,defeat:`${SFX_ROOT}explosionCrunch_003.ogg`};
 // EBU R128 measurements of the retained CC0 sources, verified with FFmpeg.
 // Equalize music at playback without rewriting the original licensed files.
 export const MUSIC_LUFS={calm:-18,action:-18,menu:-19.9,route:-12.1,node:-13.2,victory:-14};
 // These short sections of the original computer sound distinguish selection, click and placement.
 export const UI_CUES=Object.freeze({
+  page:Object.freeze({source:'page',offset:.004,duration:.424,rate:1,attack:.012,release:.065,gain:.39,lowpass:5200,highpass:130,priority:3}),
   hover:Object.freeze({source:'click',offset:.025,duration:.045,rate:.9,attack:.004,release:.032,gain:.11,lowpass:1450,highpass:110,priority:0}),
   click:Object.freeze({source:'click',offset:.02,duration:.065,rate:.9,attack:.006,release:.047,gain:.22,lowpass:1900,highpass:110,priority:1}),
   deploy:Object.freeze({source:'click',offset:.24,duration:.18,rate:.85,attack:.012,release:.13,gain:.30,lowpass:1650,highpass:100,priority:2})
@@ -70,6 +71,7 @@ export class AudioDirector{
         this.music.connect(this.lowpass);this.lowpass.connect(this.bossEQ);this.bossEQ.connect(this.compressor);this.sfx.connect(this.compressor);this.ui.connect(this.compressor);this.compressor.connect(this.master);this.master.connect(this.context.destination);
         this.setVolumes(this.volumes);this.timer=setInterval(()=>this.tick(),50);
         this.load('click').catch(()=>{});
+        this.load('page').catch(()=>{});
       }
       if(this.context.state!=='running')await this.context.resume();
       if(this.appliedGeneration!==this.generation)await this.applyScene();return true;

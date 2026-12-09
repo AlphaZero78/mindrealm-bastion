@@ -1,3 +1,4 @@
+import {selectedPortraitFiles} from './selected-portrait-files.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {copyFile, mkdir, readFile, readdir, rename, stat, writeFile} from 'node:fs/promises';
@@ -69,8 +70,13 @@ for(const [before,after]of [
  else assert.ok(battlefield.includes(after),'Battlefield integration contract changed');
 }
 assert.equal((await readFile(path.join(pack,'game/web/view/battlefield.js'),'utf8')).replaceAll('\r\n','\n'),battlefield.replaceAll('\r\n','\n'),'Pack would overwrite unrelated battlefield work');
+const curated = await selectedPortraitFiles(target);
 const records=[];
 for(const relative of [...required].sort()){
+ if(curated.has(relative)){
+  assert.ok(await exists(inside(target,'game/'+relative)),'Missing selected artwork: '+relative);
+  continue;
+ }
  const source=inside(path.join(pack,'game'),relative),destination=inside(path.join(target,'game'),relative),bytes=await readFile(source);
  assert.ok(bytes.length,relative);
  if(relative.endsWith('.glb')){
@@ -102,14 +108,17 @@ for(const file of retired){
  const source=inside(target,file);if(!await exists(source))continue;
  const destination=inside(backup,'retired/'+file);await mkdir(path.dirname(destination),{recursive:true});await rename(source,destination);
 }
-for(const file of ['enemy-rig.test.mjs','model-reflection.test.mjs','entity-batches.test.mjs','pages.test.mjs','runtime-boundary.test.mjs','realtime-assets.test.mjs','whole-entity-test-helpers.mjs']){
- const destination=inside(target,'development/web-tests/'+file);
- if(await exists(destination)){const saved=inside(backup,'overwritten/development/web-tests/'+file);await mkdir(path.dirname(saved),{recursive:true});await copyFile(destination,saved);}
- await copyFile(path.join(atelier,'tools/migration',file),destination);
+// Only legacy integrations need the migration's tests and asset inventory.
+if (!curated.size) {
+ for(const file of ['enemy-rig.test.mjs','model-reflection.test.mjs','entity-batches.test.mjs','pages.test.mjs','runtime-boundary.test.mjs','realtime-assets.test.mjs','whole-entity-test-helpers.mjs']){
+  const destination=inside(target,'development/web-tests/'+file);
+  if(await exists(destination)){const saved=inside(backup,'overwritten/development/web-tests/'+file);await mkdir(path.dirname(saved),{recursive:true});await copyFile(destination,saved);}
+  await copyFile(path.join(atelier,'tools/migration',file),destination);
+ }
+ const inventory=inside(target,'development/web-tools/refresh-asset-manifest.mjs'),savedInventory=inside(backup,'overwritten/development/web-tools/refresh-asset-manifest.mjs');
+ await mkdir(path.dirname(savedInventory),{recursive:true});await copyFile(inventory,savedInventory);
+ await copyFile(path.join(atelier,'tools/refresh-asset-manifest.mjs'),inventory);
 }
-const inventory=inside(target,'development/web-tools/refresh-asset-manifest.mjs'),savedInventory=inside(backup,'overwritten/development/web-tools/refresh-asset-manifest.mjs');
-await mkdir(path.dirname(savedInventory),{recursive:true});await copyFile(inventory,savedInventory);
-await copyFile(path.join(atelier,'tools/refresh-asset-manifest.mjs'),inventory);
 console.log(`MINDREALM_MODELS_INSTALLED entities=49 appearances=${appearances} files=${records.length} retired=${retired.length}`);
 console.log(`Backup: ${backup}`);
 console.log('Refresh the game asset manifest, then run the final game checks.');

@@ -1,544 +1,281 @@
 {
-  "generatedOn": "2026-10-05",
-  "styleRevision": "2026-10-20-user-selected-cg",
-  "note": "Final 48-image user selection: 31 replacements and 17 retained originals. Native dimensions preserved. PNG sources retain original bytes; JPEG sources are converted to PNG with identical decoded RGB pixels. Exact Codex prompts and saved Cursor source briefs are recorded separately.",
+  "version": "0.1.11",
   "assets": [
     {
       "messengerId": "archive_child",
-      "act": 1,
       "path": "game/assets/game/nexus/archive_child.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 2240460,
-      "sha256": "066f5eba7473cafba9da3ae855d6336b288448a337b3646cc98fffabf51687f6",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-narrative-photographic",
-      "finalGenerationFilename": "exec-428048a1-9ba9-43d3-ab13-97d90d7026dc.png",
-      "finalPrompt": "Use case: photorealistic-natural\nAsset type: one dedicated nexus-messenger narrative CG, an observed near-future film still, full-bleed 16:9, native at least 1600x900.\nCharacter and duty: \"Archive Child\", a teenage keeper of recovered memory fragments. Show a boy around fourteen in modest, fully covering, patched old overalls and a faded lavender-gray shirt, safely assembling smooth magnetic memory tiles at a rounded wooden workbench in a quiet shared workshop. He is testing a different arrangement in an open foldable archive case, using both hands to fit two blunt translucent pieces into a small inactive service-construct frame. The pieces carry faint soft photographic colors, no writing. His face shows absorption and a small spark of curiosity when a new fit becomes possible.\nStory: every fragment can be arranged differently. Reused parts, a foldable case and an unfinished small construction communicate resourcefulness, storage and future learning. A few sorted spare pieces sit in shallow trays and a simple desk lamp waits beside them. This is safe patient hand assembly during learning time: no weapons, battle, injuries, hazardous tools, soldering, blades or distress. The equipment is de-energized apart from a tiny harmless optical test light.\nCamera and composition: human eye-height 35mm medium shot from across one corner of the bench, candid rather than posed. The teenager's face, both working hands, magnetic fragments and unfinished construction occupy the central 80 percent with comfortable edge margins for slight crop. The person fills about 55 to 65 percent of image height. Use the whole scene naturally; no empty right-side card zone and no portrait icon framing. A softly focused shelf of reused containers and an ordinary window form the modest background.\nLook and lighting: soft late-afternoon daylight from the workshop window, normal contrast, gentle skin and cloth detail, natural youthfulness, slightly dusty sleeves and worn wood. Quiet gray-lavender, honey-brown and soft neutral metal, tiny restrained optical colors. Moderate depth of field and fine film grain, realistic lived-in social space.\nConstraints: no text, letters, numbers, labels, diagrams, UI, logos, watermarks, black borders or collage. No HDR, oversharpening, edge halos, glossy CGI face, illustration strokes, toy-low-poly appearance, magical powers, large architecture, neon overload or poster pose.",
-      "steps": [
-        {
-          "operation": "generate",
-          "revision": "2026-10-narrative-photographic",
-          "prompt": "Use case: photorealistic-natural\nAsset type: one dedicated nexus-messenger narrative CG, an observed near-future film still, full-bleed 16:9, native at least 1600x900.\nCharacter and duty: \"Archive Child\", a teenage keeper of recovered memory fragments. Show a boy around fourteen in modest, fully covering, patched old overalls and a faded lavender-gray shirt, safely assembling smooth magnetic memory tiles at a rounded wooden workbench in a quiet shared workshop. He is testing a different arrangement in an open foldable archive case, using both hands to fit two blunt translucent pieces into a small inactive service-construct frame. The pieces carry faint soft photographic colors, no writing. His face shows absorption and a small spark of curiosity when a new fit becomes possible.\nStory: every fragment can be arranged differently. Reused parts, a foldable case and an unfinished small construction communicate resourcefulness, storage and future learning. A few sorted spare pieces sit in shallow trays and a simple desk lamp waits beside them. This is safe patient hand assembly during learning time: no weapons, battle, injuries, hazardous tools, soldering, blades or distress. The equipment is de-energized apart from a tiny harmless optical test light.\nCamera and composition: human eye-height 35mm medium shot from across one corner of the bench, candid rather than posed. The teenager's face, both working hands, magnetic fragments and unfinished construction occupy the central 80 percent with comfortable edge margins for slight crop. The person fills about 55 to 65 percent of image height. Use the whole scene naturally; no empty right-side card zone and no portrait icon framing. A softly focused shelf of reused containers and an ordinary window form the modest background.\nLook and lighting: soft late-afternoon daylight from the workshop window, normal contrast, gentle skin and cloth detail, natural youthfulness, slightly dusty sleeves and worn wood. Quiet gray-lavender, honey-brown and soft neutral metal, tiny restrained optical colors. Moderate depth of field and fine film grain, realistic lived-in social space.\nConstraints: no text, letters, numbers, labels, diagrams, UI, logos, watermarks, black borders or collage. No HDR, oversharpening, edge halos, glossy CGI face, illustration strokes, toy-low-poly appearance, magical powers, large architecture, neon overload or poster pose.",
-          "outputFilename": "exec-428048a1-9ba9-43d3-ab13-97d90d7026dc.png",
-          "selected": true
-        }
+      "act": "噪声边境",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4693487,
+      "sha256": "e94b0cee5c3f8fd8042a42fa9e1118bd5560adc201b6fd311843075ed95990a1",
+      "sourceSha256": "4804fb838a1853121656596cfaa9881ffcb4f45089dfe7f6682df3a9995039db",
+      "nativeSize": [
+        3840,
+        2160
       ],
-      "briefZh": "拾忆童子在安静共享工坊里用双手试着拼合圆滑记忆片，为未完成的小型构造寻找新的排列；神情专注而好奇，折叠档案匣中保留着其他片段。 对应“每一段碎片，都能换一种拼法”，通过旧件、存储匣与尚未完成的构造体现未来可能、节用与基础构造成长。少年穿旧工装，活动为安全手工拼装。",
-      "acceptanceZh": "已 view_image。少年面部、两只手和拼装对象居中，中央80%保留关键内容；自然窗光与木工台、旧布料和记忆片温和真实。无危险工具、战斗或伤害情境，无明显畸形、文字或水印，形成职责动作而非图标肖像。",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "method": "original image preview",
-        "storyAndNaturalDetail": "accepted",
-        "sha256": "066f5eba7473cafba9da3ae855d6336b288448a337b3646cc98fffabf51687f6"
-      }
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "A curious brown-haired adolescent in a lilac worn work smock working at a sunlit shared bench. Two distinct small hands and round-edged pieces, no heavy machinery in use. His open folding archive case sits near his elbows. 拾忆童子在工作台上拼接记忆碎片，尝试新的组合。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "e12dd3e1b6dbcd1080560c86c6825dbb4833c6766966f991fb440f7b066d0242",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "拾忆童子在工作台上拼接记忆碎片，尝试新的组合。",
+      "acceptanceZh": "窗光落在少年的指节和桌面上，两手分别拿着一片圆角材料。匣子在身边，未完成的小构造与工具尺度一致。"
     },
     {
       "messengerId": "chorus_weaver",
-      "act": 2,
       "path": "game/assets/game/nexus/chorus_weaver.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 2408888,
-      "sha256": "3628f586c6757eb1c989d7ccc89ac23296f45cfb2d5c9167d13f9e142e9d180e",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-narrative-photographic",
-      "finalGenerationFilename": "exec-a49263e2-1f22-4b38-8173-57c34985fafd.png",
-      "finalPrompt": "Use case: photorealistic-natural. Nexus messenger Chorus Weaver from Mindrealm Bastion: he joins isolated people into a support network so that each position can hear the others.\nCapture an actual moment of communications work in a small near-future resistance workshop. A Black man in his early forties with short curly hair, a few gray beard hairs and patient expressive eyes leans toward a wall-mounted auxiliary signal bus. One hand holds the worn headphone cup against his ear; the other seats a single robust cable connector into the open bus. His mouth has just softened into a small relieved smile as a distant person finally answers. He is fully absorbed in confirming the connection, not looking at the camera. Use practical olive work knitwear, an old fabric utility vest and a headset with a repaired cable, with believable skin and ordinary wear.\nThe signal bus is useful near-future hardware at chest level: two isolated portable relay couplers, a few clearly routed thick cables, hand-adjusted contact clamps and a small plain status lamp. No glowing holograms, graphic waveforms or printed panel text. Through a softly blurred doorway behind him, one colleague in work clothes has lifted a headset and slightly raised a hand to acknowledge the successful line. This is a quiet exchange across distance, not a group portrait. The main man's face and both working hands, the connector and the two relay couplers tell the story of shared support.\nUse a candid 35mm medium shot from the side, with the person, listening gesture and bus occupying the middle 80 percent of the full landscape image. Main action fills around 60 percent of the scene. Keep the face and important hands in the upper-middle. The workshop has a low window, a hanging canvas cable pouch, patched wall panels and everyday tools, gently out of focus. Soft cloudy daylight from the side and a weak neutral work lamp make natural skin tones; subdued olive, worn brown cloth and dull copper, with normal contrast and soft detail. No large factory vista or artificial empty interface column; the full image will be shown as one panel.\nPhotographic style: a naturally exposed 35mm or 50mm live-action near-future drama still. Soft practical diffuse light, moderate depth of field, normal dynamic range, gentle highlight roll-off, real skin and fabric wear with small imperfections. Let expressions, gestures and story objects carry the scene. Background architecture is supportive and softly rendered. No HDR, over-sharpening, crunchy texture, plastic skin, glossy game-render look, aggressive orange-and-teal grading, poster posing, giant face portraits, illustration, magic, robes or medieval hoods. No readable text, numerals, logos, graphic interface, watermark, border, black bars or collage. Believable hands, anatomy, tools and physical connections. Complete 16:9 landscape, at least 1600x900.",
-      "steps": [
-        {
-          "operation": "generate",
-          "revision": "2026-10-narrative-photographic",
-          "prompt": "Use case: photorealistic-natural. Nexus messenger Chorus Weaver from Mindrealm Bastion: he joins isolated people into a support network so that each position can hear the others.\nCapture an actual moment of communications work in a small near-future resistance workshop. A Black man in his early forties with short curly hair, a few gray beard hairs and patient expressive eyes leans toward a wall-mounted auxiliary signal bus. One hand holds the worn headphone cup against his ear; the other seats a single robust cable connector into the open bus. His mouth has just softened into a small relieved smile as a distant person finally answers. He is fully absorbed in confirming the connection, not looking at the camera. Use practical olive work knitwear, an old fabric utility vest and a headset with a repaired cable, with believable skin and ordinary wear.\nThe signal bus is useful near-future hardware at chest level: two isolated portable relay couplers, a few clearly routed thick cables, hand-adjusted contact clamps and a small plain status lamp. No glowing holograms, graphic waveforms or printed panel text. Through a softly blurred doorway behind him, one colleague in work clothes has lifted a headset and slightly raised a hand to acknowledge the successful line. This is a quiet exchange across distance, not a group portrait. The main man's face and both working hands, the connector and the two relay couplers tell the story of shared support.\nUse a candid 35mm medium shot from the side, with the person, listening gesture and bus occupying the middle 80 percent of the full landscape image. Main action fills around 60 percent of the scene. Keep the face and important hands in the upper-middle. The workshop has a low window, a hanging canvas cable pouch, patched wall panels and everyday tools, gently out of focus. Soft cloudy daylight from the side and a weak neutral work lamp make natural skin tones; subdued olive, worn brown cloth and dull copper, with normal contrast and soft detail. No large factory vista or artificial empty interface column; the full image will be shown as one panel.\nPhotographic style: a naturally exposed 35mm or 50mm live-action near-future drama still. Soft practical diffuse light, moderate depth of field, normal dynamic range, gentle highlight roll-off, real skin and fabric wear with small imperfections. Let expressions, gestures and story objects carry the scene. Background architecture is supportive and softly rendered. No HDR, over-sharpening, crunchy texture, plastic skin, glossy game-render look, aggressive orange-and-teal grading, poster posing, giant face portraits, illustration, magic, robes or medieval hoods. No readable text, numerals, logos, graphic interface, watermark, border, black bars or collage. Believable hands, anatomy, tools and physical connections. Complete 16:9 landscape, at least 1600x900.",
-          "outputFilename": "exec-a49263e2-1f22-4b38-8173-57c34985fafd.png",
-          "selected": true
-        }
+      "act": "记忆工厂",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4776257,
+      "sha256": "ba8d663d442fcd277ef84a502c04b6d88fc4534f11b3a5bd07b303d06a724d72",
+      "sourceSha256": "1ad94bc4897006e4fcb8d6df20a3a1295ae26191624e2026b7ae674372d1a585",
+      "nativeSize": [
+        3840,
+        2160
       ],
-      "briefZh": "和声织者把孤立的两组中继接上辅助母线，一手压住耳机确认声音，一手插入实体接头；门后同伴回应，脸上短暂放松的笑容说明网络已让彼此听见。支援覆盖、辅助母线与抵消干扰的职责转化为真实通信工作。",
-      "acceptanceZh": "监听与插接动作明确，面部放松表情和背景同伴回应可读，线缆接头物理关系清楚。主体和关键手部位于中间范围，普通室内散射光与肤色自然；未见明显肢体错误、可读乱码、水印或摆拍姿态。",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "method": "original image preview",
-        "storyAndNaturalDetail": "accepted",
-        "sha256": "3628f586c6757eb1c989d7ccc89ac23296f45cfb2d5c9167d13f9e142e9d180e"
-      }
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "A middle-aged Black man with salt-and-pepper beard, short textured hair and a green knitted work shirt listens with one headphone held against his ear, one hand making ONE physical connection at a wall patch bay. Lived-in neighborhood repair shop with timber shelves, warm window light. 和声织者连接各处的通信线路，让分散的人重新听见彼此。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "9b68ded87f86175f02a0d88f7954f3de1b9cf46a4d24998913c77624426a84b7",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "和声织者连接各处的通信线路，让分散的人重新听见彼此。",
+      "acceptanceZh": "织者一手按耳罩、一手在接线壁前操作，前臂与插接方向一致。暖光和手边的旧元件交代了社区工坊。"
     },
     {
       "messengerId": "crystal_cartographer",
-      "act": 2,
       "path": "game/assets/game/nexus/crystal_cartographer.png",
-      "width": 1280,
-      "height": 720,
-      "bytes": 1010317,
-      "sha256": "d371d3ebe754fbb2e1c53ab22e50d4e94350fa185423aae5cd4c5f6cbafeb8de",
-      "generationMode": "Cursor GenerateImage",
-      "styleRevision": "2026-10-20-user-selected-cg",
-      "finalGenerationFilename": "G1_nexus_crystal_cartographer_attempt1.jpg",
-      "finalPrompt": "TEXT-ONLY ORIGINAL GENERATION. All reference_image_paths and other image-input fields MUST be [] or omitted. Generate a new image from this text. No prior image or failed attempt is an input; repairs also use a new text-to-image call.\nSTYLE: Full-bleed 16:9 cinematic photorealistic science-fiction story still. Human-scale future society under neural-frequency control; candid people, visible functional future clothing, precision composite machinery, photonic memory or field technology. Make the future design clear in costume, the central story object and background construction. Preserve believable optical light, moderate contrast, natural complexions and tactile materials. No text, labels, numbers, logos, UI overlays, borders, collages, fantasy magic, oversized monuments, glossy artificial faces, HDR or sharpening halos.\nANATOMY FIRST: Realistic shoulders, elbows, wrists and hands. Every visible hand belongs to a clearly traceable arm. Correct normal digit structure; occluded digits may remain hidden naturally. No extra or fused fingers, detached thumbs, duplicate hands, broken wrists, intersecting palms or prop shafts passing through skin. Keep the specified simple hand poses and leave physical space between people. Do not disguise a bad grip with blur, gloves or crop. Keep hands large enough to inspect. Equipment rests on real support or a credible single grip.\nSCENE CONTROL: Show the moment before an event decision or a messenger's ordinary work. Intact objects, unopened containers and unconnected sockets stay in that state. Respect the plot. Cast specifications below override generic gender pronouns in the visual notes. People are individuals in a shared future society, with everyday technical clothing rather than stereotyped ceremonial costumes.\nOUTPUT: Highest native 16:9 available; keep original bytes and actual size. No artificial upscaling.\n\nTITLE: 晶图师 / crystal_cartographer\nCAST: A Central Asian woman in her forties wearing a pale mineral-gray field suit.\nPLOT: 刻下山脊的频率。改变落脚之处，也改变答案。\nVISUAL SITUATION: 晶图师在山脊维修步道上用石英共振测绘探针标定可移动落脚板，臂上地图与专注目光交代她在寻找可靠部署位置。“刻下山脊的频率”具体化为测绘、校准地形与改善站位的野外作业。\n\nMANDATORY HAND STAGING: One hand holds a broad survey stylus grip; the other rests flat on the stable instrument stand. The map is a non-text volumetric surface projected from the mounted instrument, not a paper held by extra fingers.\n\nCOMPOSITION: Natural eye-level medium shot with faces and working hands clearly visible inside the central 80%. Show a human-scale workplace, complete heads and the signature device. Maintain physically plausible shoulder-to-elbow-to-wrist continuity. No empty interface panel and no portrait-card framing.",
-      "promptScope": "source-brief",
-      "steps": [
-        {
-          "operation": "generate",
-          "selected": true,
-          "prompt": "TEXT-ONLY ORIGINAL GENERATION. All reference_image_paths and other image-input fields MUST be [] or omitted. Generate a new image from this text. No prior image or failed attempt is an input; repairs also use a new text-to-image call.\nSTYLE: Full-bleed 16:9 cinematic photorealistic science-fiction story still. Human-scale future society under neural-frequency control; candid people, visible functional future clothing, precision composite machinery, photonic memory or field technology. Make the future design clear in costume, the central story object and background construction. Preserve believable optical light, moderate contrast, natural complexions and tactile materials. No text, labels, numbers, logos, UI overlays, borders, collages, fantasy magic, oversized monuments, glossy artificial faces, HDR or sharpening halos.\nANATOMY FIRST: Realistic shoulders, elbows, wrists and hands. Every visible hand belongs to a clearly traceable arm. Correct normal digit structure; occluded digits may remain hidden naturally. No extra or fused fingers, detached thumbs, duplicate hands, broken wrists, intersecting palms or prop shafts passing through skin. Keep the specified simple hand poses and leave physical space between people. Do not disguise a bad grip with blur, gloves or crop. Keep hands large enough to inspect. Equipment rests on real support or a credible single grip.\nSCENE CONTROL: Show the moment before an event decision or a messenger's ordinary work. Intact objects, unopened containers and unconnected sockets stay in that state. Respect the plot. Cast specifications below override generic gender pronouns in the visual notes. People are individuals in a shared future society, with everyday technical clothing rather than stereotyped ceremonial costumes.\nOUTPUT: Highest native 16:9 available; keep original bytes and actual size. No artificial upscaling.\n\nTITLE: 晶图师 / crystal_cartographer\nCAST: A Central Asian woman in her forties wearing a pale mineral-gray field suit.\nPLOT: 刻下山脊的频率。改变落脚之处，也改变答案。\nVISUAL SITUATION: 晶图师在山脊维修步道上用石英共振测绘探针标定可移动落脚板，臂上地图与专注目光交代她在寻找可靠部署位置。“刻下山脊的频率”具体化为测绘、校准地形与改善站位的野外作业。\n\nMANDATORY HAND STAGING: One hand holds a broad survey stylus grip; the other rests flat on the stable instrument stand. The map is a non-text volumetric surface projected from the mounted instrument, not a paper held by extra fingers.\n\nCOMPOSITION: Natural eye-level medium shot with faces and working hands clearly visible inside the central 80%. Show a human-scale workplace, complete heads and the signature device. Maintain physically plausible shoulder-to-elbow-to-wrist continuity. No empty interface panel and no portrait-card framing.",
-          "promptScope": "source-brief",
-          "outputFilename": "G1_nexus_crystal_cartographer_attempt1.jpg",
-          "sourceSha256": "da97bce45bd7673255de7052e9eb5355b9d17d0bcf0241f382d440edec8a8d2a",
-          "tool": "Cursor GenerateImage",
-          "referenceImages": []
-        }
-      ],
-      "briefZh": "晶图师沿山脊测量地形的频率，寻找可靠的落脚与部署位置。她相信改变站位也会改变答案，愿意用测绘经验帮助偏频者利用高低地势。",
-      "sceneBrief": "晶图师沿山脊测量地形的频率，寻找可靠的落脚与部署位置。她相信改变站位也会改变答案，愿意用测绘经验帮助偏频者利用高低地势。",
-      "acceptanceZh": "已查看整图。探针握持手的指节与拇指分界自然，另一手五指平放仪器上沿；投影和仪器支承独立。",
-      "sourceFormat": "JPEG",
-      "sourceSha256": "da97bce45bd7673255de7052e9eb5355b9d17d0bcf0241f382d440edec8a8d2a",
+      "act": "记忆工厂",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4472447,
+      "sha256": "6f02cf8720707b02c8367b52f49e33d61f15c37605834b67573fad1c3b2d95d5",
+      "sourceSha256": "5d9e2c39568a6c31e1b6b6d87c1e72fc67dba2ec650e195fdf8964d99e30ba5a",
       "nativeSize": [
-        1280,
-        720
+        3840,
+        2160
       ],
-      "conversion": "JPEG decoded to RGB PNG; identical pixels and native size",
-      "imageModelDisclosure": "Image model was not disclosed by the generation tool.",
-      "userSelection": {
-        "choice": "new",
-        "exportedAt": "2026-10-20T02:23:08.049Z",
-        "selectionSha256": "3bd59d2be3cd27e966998cb5d67344004ebeaa7bcfa3c2804818f01b39904e40"
-      },
-      "replacedSha256": "2c72187e74dc5b7074d479e99be7ae85da0905e7506f004ae3f2439aad32ded9",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "sha256": "da97bce45bd7673255de7052e9eb5355b9d17d0bcf0241f382d440edec8a8d2a",
-        "notes": "已查看整图。探针握持手的指节与拇指分界自然，另一手五指平放仪器上沿；投影和仪器支承独立。"
-      },
-      "conversationModel": "Grok 4.7 Medium",
-      "promptRecordNote": "Saved source brief; per-attempt prompt additions were not included in the generation receipts.",
-      "generationAttempts": [
-        {
-          "filename": "G1_nexus_crystal_cartographer_attempt1.jpg",
-          "sha256": "da97bce45bd7673255de7052e9eb5355b9d17d0bcf0241f382d440edec8a8d2a",
-          "selected": true,
-          "issues": []
-        }
-      ]
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "An adult East Asian woman in a white insulated field suit with hair pulled back works over a compact terrain instrument on an open mountain survey catwalk. Snow peaks, pale silver daylight, facets on the terrain projection align to the tabletop. 晶图师沿山脊测量，在金属测量台上记录地形。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "7e528a6fb9c8d75d40ac661afc7410d17437294cbf6bca1768f45d6cd0efe920",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "晶图师沿山脊测量，在金属测量台上记录地形。",
+      "acceptanceZh": "白衣测绘员站在有栏杆的山脊平台，地形片平放在仪器上。近处设备、远山和雪面的尺度自然。"
     },
     {
       "messengerId": "far_watcher",
-      "act": 1,
       "path": "game/assets/game/nexus/far_watcher.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 2515173,
-      "sha256": "16e88ceaeb8b2b9df4910f6442ebdf33fa9053407ae0b305f86b42558a39c07f",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-20-user-selected-cg",
-      "finalGenerationFilename": "exec-517b8bd9-fb03-489d-82be-927b8aed9960.png",
-      "finalPrompt": "Use case: photorealistic-natural.\nAsset type: full-bleed cinematic science-fiction narrative CG for the game Mindrealm Bastion.\nGenerate one brand-new standalone 16:9 landscape image from text only. No reference images are supplied. The output must depict the specified scene and current story literally.\nStyle: high-end live-action science-fiction film still, photographed practical sets and physically credible VFX, natural skin texture, believable ages and expressions, optical depth and tangible material weight. Strong future engineering in the main equipment and setting. Real scene depth, varied environmental storytelling and motivated lighting. Avoid illustration, waxy or plastic skin, game-like low-detail renders, generic gray tabletop portraits and a huge empty wall.\nComposition: wide or medium-wide, coherent foreground, middle ground and background. Keep focal faces, hands and story mechanisms comfortably inside frame; leave naturally quieter areas through lighting and depth, without replacing the environment with a blank wall. Do not add UI panels, captions, labels, watermark, split panels or collage. Integrated instruments can carry nonverbal technical graphics.\nAnatomy and structure: each hand belongs to one continuous arm, normal five-digit anatomy with natural occlusion, simple relaxed poses and separated grips. No extra limbs, fused fingers, broken wrists, impossible supports or machinery passing through bodies. Every important device has clear mounting, weight and function. Keep all protagonists fictional and adult unless specifically stated.\n\nTITLE: 望隙者 / nexus_far_watcher\nCURRENT STORY: 在高处读懂来路。让视线先抵达危险。\nSTORY OPTIONS / CHARACTER ROLE: 远界之瞳: 远程在二级及以上高地时伤害 +35%；近战攻击 −15%。 | 透隙长镜: 直接攻击射程 +25%、远程忽略 6 点护甲；所有构造最大耐久 −15%。 | 浮阶印记: 地形改造费用 −70%、搬迁费用 −50%；敌人在距火种 12 格外死亡时压力 −30%。\nUSER FEEDBACK TO FIX: 都有结构性问题\nCAST: An adult North African male lookout in a weathered futuristic observation suit with precise optical equipment.\nSCENE: A high observation terrace above a vast stratified science-fiction city and defensive approach routes. The lookout uses one structurally plausible long-range optical scope: one straight main optical tube, one rear eyepiece, one front objective, a single supported gimbal and three clearly separated tripod legs planted on the terrace. His eye aligns naturally with the rear eyepiece, his head stays clear of the tube, one hand touches a side focus wheel and his other hand rests on a railing. A small secondary ranging sensor is firmly bolted parallel to the main tube with a visible bracket. The scope points out over distant aerial traffic and defensive ridges, where tiny approaching threats are faintly visible. Show real photographic anatomy and mechanical joins; avoid stacked conflicting eyepieces, floating lenses, doubled hands, twisted wrists or impossible tripod intersections.\nREQUIRED VISIBLE ANCHORS: single mechanically coherent scope; eye aligned with rear eyepiece; clear gimbal and planted tripod legs; high terrain with distant approach route.",
-      "promptScope": "exact",
-      "steps": [
-        {
-          "operation": "generate",
-          "selected": true,
-          "prompt": "Use case: photorealistic-natural.\nAsset type: full-bleed cinematic science-fiction narrative CG for the game Mindrealm Bastion.\nGenerate one brand-new standalone 16:9 landscape image from text only. No reference images are supplied. The output must depict the specified scene and current story literally.\nStyle: high-end live-action science-fiction film still, photographed practical sets and physically credible VFX, natural skin texture, believable ages and expressions, optical depth and tangible material weight. Strong future engineering in the main equipment and setting. Real scene depth, varied environmental storytelling and motivated lighting. Avoid illustration, waxy or plastic skin, game-like low-detail renders, generic gray tabletop portraits and a huge empty wall.\nComposition: wide or medium-wide, coherent foreground, middle ground and background. Keep focal faces, hands and story mechanisms comfortably inside frame; leave naturally quieter areas through lighting and depth, without replacing the environment with a blank wall. Do not add UI panels, captions, labels, watermark, split panels or collage. Integrated instruments can carry nonverbal technical graphics.\nAnatomy and structure: each hand belongs to one continuous arm, normal five-digit anatomy with natural occlusion, simple relaxed poses and separated grips. No extra limbs, fused fingers, broken wrists, impossible supports or machinery passing through bodies. Every important device has clear mounting, weight and function. Keep all protagonists fictional and adult unless specifically stated.\n\nTITLE: 望隙者 / nexus_far_watcher\nCURRENT STORY: 在高处读懂来路。让视线先抵达危险。\nSTORY OPTIONS / CHARACTER ROLE: 远界之瞳: 远程在二级及以上高地时伤害 +35%；近战攻击 −15%。 | 透隙长镜: 直接攻击射程 +25%、远程忽略 6 点护甲；所有构造最大耐久 −15%。 | 浮阶印记: 地形改造费用 −70%、搬迁费用 −50%；敌人在距火种 12 格外死亡时压力 −30%。\nUSER FEEDBACK TO FIX: 都有结构性问题\nCAST: An adult North African male lookout in a weathered futuristic observation suit with precise optical equipment.\nSCENE: A high observation terrace above a vast stratified science-fiction city and defensive approach routes. The lookout uses one structurally plausible long-range optical scope: one straight main optical tube, one rear eyepiece, one front objective, a single supported gimbal and three clearly separated tripod legs planted on the terrace. His eye aligns naturally with the rear eyepiece, his head stays clear of the tube, one hand touches a side focus wheel and his other hand rests on a railing. A small secondary ranging sensor is firmly bolted parallel to the main tube with a visible bracket. The scope points out over distant aerial traffic and defensive ridges, where tiny approaching threats are faintly visible. Show real photographic anatomy and mechanical joins; avoid stacked conflicting eyepieces, floating lenses, doubled hands, twisted wrists or impossible tripod intersections.\nREQUIRED VISIBLE ANCHORS: single mechanically coherent scope; eye aligned with rear eyepiece; clear gimbal and planted tripod legs; high terrain with distant approach route.",
-          "promptScope": "exact",
-          "outputFilename": "exec-517b8bd9-fb03-489d-82be-927b8aed9960.png",
-          "sourceSha256": "16e88ceaeb8b2b9df4910f6442ebdf33fa9053407ae0b305f86b42558a39c07f",
-          "tool": "image_gen.imagegen",
-          "referenceImages": []
-        }
-      ],
-      "briefZh": "望隙者在高处观察远方，先于同行者看清危险的来路。他以耐心的观测、射程和视线经验，为尚未抵达的威胁留下准备时间。",
-      "sceneBrief": "A high observation terrace above a vast stratified science-fiction city and defensive approach routes. The lookout uses one structurally plausible long-range optical scope: one straight main optical tube, one rear eyepiece, one front objective, a single supported gimbal and three clearly separated tripod legs planted on the terrace. His eye aligns naturally with the rear eyepiece, his head stays clear of the tube, one hand touches a side focus wheel and his other hand rests on a railing. A small secondary ranging sensor is firmly bolted parallel to the main tube with a visible bracket. The scope points out over distant aerial traffic and defensive ridges, where tiny approaching threats are faintly visible. Show real photographic anatomy and mechanical joins; avoid stacked conflicting eyepieces, floating lenses, doubled hands, twisted wrists or impossible tripod intersections.",
-      "acceptanceZh": "已查看生成结果：眼睛对准后目镜，单主镜筒与辅助传感器各有明确支架，云台、中央支柱及三条支腿关系可辨；调焦与扶栏两手正常。",
-      "sourceFormat": "PNG",
-      "sourceSha256": "16e88ceaeb8b2b9df4910f6442ebdf33fa9053407ae0b305f86b42558a39c07f",
+      "act": "噪声边境",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4636715,
+      "sha256": "66819e25bd3ffef787594993f6886be1a69a7fe48f7bef007e0c08b4b718dbb9",
+      "sourceSha256": "0158b675f94f2748c0a9ec9f826ea21b3e516536e10e9b2264adf56e3558d7c4",
       "nativeSize": [
-        1672,
-        941
+        3840,
+        2160
       ],
-      "conversion": "original PNG bytes",
-      "imageModelDisclosure": "Image model was not disclosed by the generation tool.",
-      "userSelection": {
-        "choice": "codex",
-        "exportedAt": "2026-10-20T02:23:08.049Z",
-        "selectionSha256": "3bd59d2be3cd27e966998cb5d67344004ebeaa7bcfa3c2804818f01b39904e40"
-      },
-      "replacedSha256": "30fa4db747a59720899af2b0838a8158c54ffad840bf2cfef7afc9f712993b55",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "sha256": "16e88ceaeb8b2b9df4910f6442ebdf33fa9053407ae0b305f86b42558a39c07f",
-        "notes": "已查看生成结果：眼睛对准后目镜，单主镜筒与辅助传感器各有明确支架，云台、中央支柱及三条支腿关系可辨；调焦与扶栏两手正常。"
-      },
-      "generationAttempts": [
-        {
-          "filename": "nexus_far_watcher_attempt1.png",
-          "sha256": "16e88ceaeb8b2b9df4910f6442ebdf33fa9053407ae0b305f86b42558a39c07f",
-          "selected": true,
-          "issues": []
-        }
-      ]
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "A middle-aged dark-haired male observer in a patched brown field jacket seen from behind the shoulder, looking through a long TRIPOD-mounted three-element scope high over a muted golden frontier at dawn. Keep each support foot on the platform. 望隙者在高处为三镜观测器调焦，观察远处来路。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "a6127f24f61c00f8e3887b3d826878e7e28cb3b27223f094c0542cd262daf4d0",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "望隙者在高处为三镜观测器调焦，观察远处来路。",
+      "acceptanceZh": "三个光学筒口沿同一轴排列，三脚架的脚落在平台上；观察者的眼睛对准目镜，视线越过城市。"
     },
     {
       "messengerId": "foreign_voice",
-      "act": 3,
       "path": "game/assets/game/nexus/foreign_voice.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 2602395,
-      "sha256": "e1205ad78dc0f943bf652db4bc1308b13b777870cbcfefc7a0b415ab889f2d63",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-20-user-selected-cg",
-      "finalGenerationFilename": "exec-c8b31ba6-1979-4f54-9819-2536cceb1dd7.png",
-      "finalPrompt": "Use case: photorealistic-natural.\nAsset type: full-bleed cinematic science-fiction narrative CG for the game Mindrealm Bastion.\nGenerate one brand-new standalone 16:9 landscape image from text only. No reference images are supplied. The output must depict the specified scene and current story literally.\nStyle: high-end live-action science-fiction film still, photographed practical sets and physically credible VFX, natural skin texture, believable ages and expressions, optical depth and tangible material weight. Strong future engineering in the main equipment and setting. Real scene depth, varied environmental storytelling and motivated lighting. Avoid illustration, waxy or plastic skin, game-like low-detail renders, generic gray tabletop portraits and a huge empty wall.\nComposition: wide or medium-wide, coherent foreground, middle ground and background. Keep focal faces, hands and story mechanisms comfortably inside frame; leave naturally quieter areas through lighting and depth, without replacing the environment with a blank wall. Do not add UI panels, captions, labels, watermark, split panels or collage. Integrated instruments can carry nonverbal technical graphics.\nAnatomy and structure: each hand belongs to one continuous arm, normal five-digit anatomy with natural occlusion, simple relaxed poses and separated grips. No extra limbs, fused fingers, broken wrists, impossible supports or machinery passing through bodies. Every important device has clear mounting, weight and function. Keep all protagonists fictional and adult unless specifically stated.\n\nTITLE: 异声旅人 / nexus_foreign_voice\nCURRENT STORY: 保留不相同的声音。把不同留在这里，世界就还有出口。\nSTORY OPTIONS / CHARACTER ROLE: 异声合奏: 启用的构造同时含近战、远程、支援时，全体攻击 +40%；固定有效带宽 +6，维修费用 +20%。 | 少数者席位: 部署且存活的构造不超过 8 个时，攻击 +65%、护甲 +8；超过后这两项加成消失。 | 万千细语: T1 构造攻击 +80%、最大耐久 +60%、带宽占用 −1（至少 1）；T2/T3 攻击 −20%。\nUSER FEEDBACK TO FIX: 没感受到倾听,也没有科幻感\nCAST: An adult Southeast Asian female traveler who listens, and an adult East African male speaker with a quiet vulnerable expression; distinct everyday technical clothing.\nSCENE: Inside an open-sided futuristic transit shelter during rain, the woman listener leans slightly toward the seated speaker, maintaining warm attentive eye contact, mouth closed and brows relaxed. She is clearly giving him time to speak. The man quietly talks with one modest open-hand gesture; his other hand rests on his own knee. Between them a small physical multichannel acoustic receiver sits on a fixed stand, displaying three distinct gently luminous waveform strands that remain independent rather than merging. Their hands stay separate and no microphone is being thrust at someone. Behind them, a few passengers wait beneath engineered acoustic panels, luminous transit routing strips and a view of passing suspended trains. Emotional listening and preserved distinct voices are equally visible; the future transit environment is detailed and believable.\nREQUIRED VISIBLE ANCHORS: listener clearly attentive and silent; other person speaking; independent waveform channels; advanced lived-in transit shelter.\n\nThe narrative and story options above are context only. Render no written words or text labels.\nCRITICAL ANATOMY REVISION: The male speaker keeps his non-gesturing hand fully inside his own jacket side pocket, with a clear continuous sleeve and pocket opening. His only visible hand makes a calm open-palm speaking gesture with exactly one thumb and four naturally separated fingers. Do not place his hand over his knee. Keep the woman's visible hand relaxed and clearly connected to her arm. Retain the attentive eye contact and clearly futuristic transit shelter. This is a fresh text-only image, with no reference inputs.",
-      "promptScope": "exact",
-      "steps": [
-        {
-          "operation": "generate",
-          "selected": true,
-          "prompt": "Use case: photorealistic-natural.\nAsset type: full-bleed cinematic science-fiction narrative CG for the game Mindrealm Bastion.\nGenerate one brand-new standalone 16:9 landscape image from text only. No reference images are supplied. The output must depict the specified scene and current story literally.\nStyle: high-end live-action science-fiction film still, photographed practical sets and physically credible VFX, natural skin texture, believable ages and expressions, optical depth and tangible material weight. Strong future engineering in the main equipment and setting. Real scene depth, varied environmental storytelling and motivated lighting. Avoid illustration, waxy or plastic skin, game-like low-detail renders, generic gray tabletop portraits and a huge empty wall.\nComposition: wide or medium-wide, coherent foreground, middle ground and background. Keep focal faces, hands and story mechanisms comfortably inside frame; leave naturally quieter areas through lighting and depth, without replacing the environment with a blank wall. Do not add UI panels, captions, labels, watermark, split panels or collage. Integrated instruments can carry nonverbal technical graphics.\nAnatomy and structure: each hand belongs to one continuous arm, normal five-digit anatomy with natural occlusion, simple relaxed poses and separated grips. No extra limbs, fused fingers, broken wrists, impossible supports or machinery passing through bodies. Every important device has clear mounting, weight and function. Keep all protagonists fictional and adult unless specifically stated.\n\nTITLE: 异声旅人 / nexus_foreign_voice\nCURRENT STORY: 保留不相同的声音。把不同留在这里，世界就还有出口。\nSTORY OPTIONS / CHARACTER ROLE: 异声合奏: 启用的构造同时含近战、远程、支援时，全体攻击 +40%；固定有效带宽 +6，维修费用 +20%。 | 少数者席位: 部署且存活的构造不超过 8 个时，攻击 +65%、护甲 +8；超过后这两项加成消失。 | 万千细语: T1 构造攻击 +80%、最大耐久 +60%、带宽占用 −1（至少 1）；T2/T3 攻击 −20%。\nUSER FEEDBACK TO FIX: 没感受到倾听,也没有科幻感\nCAST: An adult Southeast Asian female traveler who listens, and an adult East African male speaker with a quiet vulnerable expression; distinct everyday technical clothing.\nSCENE: Inside an open-sided futuristic transit shelter during rain, the woman listener leans slightly toward the seated speaker, maintaining warm attentive eye contact, mouth closed and brows relaxed. She is clearly giving him time to speak. The man quietly talks with one modest open-hand gesture; his other hand rests on his own knee. Between them a small physical multichannel acoustic receiver sits on a fixed stand, displaying three distinct gently luminous waveform strands that remain independent rather than merging. Their hands stay separate and no microphone is being thrust at someone. Behind them, a few passengers wait beneath engineered acoustic panels, luminous transit routing strips and a view of passing suspended trains. Emotional listening and preserved distinct voices are equally visible; the future transit environment is detailed and believable.\nREQUIRED VISIBLE ANCHORS: listener clearly attentive and silent; other person speaking; independent waveform channels; advanced lived-in transit shelter.\n\nThe narrative and story options above are context only. Render no written words or text labels.\nCRITICAL ANATOMY REVISION: The male speaker keeps his non-gesturing hand fully inside his own jacket side pocket, with a clear continuous sleeve and pocket opening. His only visible hand makes a calm open-palm speaking gesture with exactly one thumb and four naturally separated fingers. Do not place his hand over his knee. Keep the woman's visible hand relaxed and clearly connected to her arm. Retain the attentive eye contact and clearly futuristic transit shelter. This is a fresh text-only image, with no reference inputs.",
-          "promptScope": "exact",
-          "outputFilename": "exec-c8b31ba6-1979-4f54-9819-2536cceb1dd7.png",
-          "sourceSha256": "e1205ad78dc0f943bf652db4bc1308b13b777870cbcfefc7a0b415ab889f2d63",
-          "tool": "image_gen.imagegen",
-          "referenceImages": []
-        }
-      ],
-      "briefZh": "异声旅人停下来倾听一个安静的声音，让不同的人保有各自的表达。他相信差异能为世界留下出口，珍惜那些微小而独立的回应。",
-      "sceneBrief": "Inside an open-sided futuristic transit shelter during rain, the woman listener leans slightly toward the seated speaker, maintaining warm attentive eye contact, mouth closed and brows relaxed. She is clearly giving him time to speak. The man quietly talks with one modest open-hand gesture; his other hand rests on his own knee. Between them a small physical multichannel acoustic receiver sits on a fixed stand, displaying three distinct gently luminous waveform strands that remain independent rather than merging. Their hands stay separate and no microphone is being thrust at someone. Behind them, a few passengers wait beneath engineered acoustic panels, luminous transit routing strips and a view of passing suspended trains. Emotional listening and preserved distinct voices are equally visible; the future transit environment is detailed and believable.",
-      "acceptanceZh": "已查看文字返工后的整图。倾听者闭口侧身关注说话者；说话手有独立拇指与四指，另一手自然收在外衣侧袋，修复了原版膝上指尖重叠疑点。三个独立波形和未来车站环境清楚。",
-      "sourceFormat": "PNG",
-      "sourceSha256": "e1205ad78dc0f943bf652db4bc1308b13b777870cbcfefc7a0b415ab889f2d63",
+      "act": "统御核心",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 5010399,
+      "sha256": "3bae1976e413a9fe4bc5dab83d0cdfa18f09ac12b517bd7c5ac788923b6014a5",
+      "sourceSha256": "6cf66f2baef606d5a93ebcf22db1358112d61af740d707d6143d46f77407aa0a",
       "nativeSize": [
-        1672,
-        941
+        3840,
+        2160
       ],
-      "conversion": "original PNG bytes",
-      "imageModelDisclosure": "Image model was not disclosed by the generation tool.",
-      "userSelection": {
-        "choice": "codex",
-        "exportedAt": "2026-10-20T02:23:08.049Z",
-        "selectionSha256": "3bd59d2be3cd27e966998cb5d67344004ebeaa7bcfa3c2804818f01b39904e40"
-      },
-      "replacedSha256": "464f847ecbe920a5643a55a8d5de39f6483cc068ee1598d31473e5b123f09498",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "sha256": "e1205ad78dc0f943bf652db4bc1308b13b777870cbcfefc7a0b415ab889f2d63",
-        "notes": "已查看文字返工后的整图。倾听者闭口侧身关注说话者；说话手有独立拇指与四指，另一手自然收在外衣侧袋，修复了原版膝上指尖重叠疑点。三个独立波形和未来车站环境清楚。"
-      },
-      "generationAttempts": [
-        {
-          "filename": "nexus_foreign_voice_attempt1.png",
-          "sha256": "3e592f8f18fdc3331ccb37bd42dc26bccf6f9e50f135d85aefd9e25bf09a4d52",
-          "selected": false,
-          "issues": "膝上手局部指尖重叠，指数量关系存在疑点。"
-        },
-        {
-          "filename": "nexus_foreign_voice_attempt2.png",
-          "sha256": "e1205ad78dc0f943bf652db4bc1308b13b777870cbcfefc7a0b415ab889f2d63",
-          "selected": true,
-          "issues": []
-        }
-      ]
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "Two adults share the bench of a busy transit shelter: a middle-aged Black male traveller in a dark scarf leans forward to LISTEN to a woman across a small portable resonator. Two distinct faces and separate hands; quiet sociability in a broad public space. 异声旅人在避雨处递出独立麦克风，鼓励安静的同行者说出自己的声音。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "7287c1ed142e4d71726585fab09c1b0bd9e0a44ba4b43e564085bca7bfe2f05b",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "异声旅人在避雨处递出独立麦克风，鼓励安静的同行者说出自己的声音。",
+      "acceptanceZh": "旅人面对另一位说话者，把小型收音器伸到两人之间。两张脸和中间的谐振器互不重叠，目光对得上。"
     },
     {
       "messengerId": "gate_archivist",
-      "act": 3,
       "path": "game/assets/game/nexus/gate_archivist.png",
-      "width": 1280,
-      "height": 720,
-      "bytes": 763524,
-      "sha256": "433dc2e8b216cbf01b9d885656108c8219fa06e3e1f5062ada69602e83519b97",
-      "generationMode": "Cursor GenerateImage",
-      "styleRevision": "2026-10-20-user-selected-cg",
-      "finalGenerationFilename": "G2_nexus_gate_archivist_attempt1.jpg",
-      "finalPrompt": "TEXT-ONLY ORIGINAL GENERATION. All reference_image_paths and other image-input fields MUST be [] or omitted. Generate a new image from this text. No prior image or failed attempt is an input; repairs also use a new text-to-image call.\nSTYLE: Full-bleed 16:9 cinematic photorealistic science-fiction story still. Human-scale future society under neural-frequency control; candid people, visible functional future clothing, precision composite machinery, photonic memory or field technology. Make the future design clear in costume, the central story object and background construction. Preserve believable optical light, moderate contrast, natural complexions and tactile materials. No text, labels, numbers, logos, UI overlays, borders, collages, fantasy magic, oversized monuments, glossy artificial faces, HDR or sharpening halos.\nANATOMY FIRST: Realistic shoulders, elbows, wrists and hands. Every visible hand belongs to a clearly traceable arm. Correct normal digit structure; occluded digits may remain hidden naturally. No extra or fused fingers, detached thumbs, duplicate hands, broken wrists, intersecting palms or prop shafts passing through skin. Keep the specified simple hand poses and leave physical space between people. Do not disguise a bad grip with blur, gloves or crop. Keep hands large enough to inspect. Equipment rests on real support or a credible single grip.\nSCENE CONTROL: Show the moment before an event decision or a messenger's ordinary work. Intact objects, unopened containers and unconnected sockets stay in that state. Respect the plot. Cast specifications below override generic gender pronouns in the visual notes. People are individuals in a shared future society, with everyday technical clothing rather than stereotyped ceremonial costumes.\nOUTPUT: Highest native 16:9 available; keep original bytes and actual size. No artificial upscaling.\n\nTITLE: 门内记述者 / gate_archivist\nCAST: An older Southern European woman in her sixties in a lavender-gray archive service coat.\nPLOT: 在终点核对初心。你带来的选择，会替你作答。\nVISUAL SITUATION: 依据门内记述者“在终点核对初心”及“你带来的选择，会替你作答”，呈现其在档案室门口核对带缺口的旧凭证，同时把封存档案交回来访者。推车里的成熟构造记忆部件、空白频段载体和档案匣呼应传承、余量保护、恢复与运输类赠礼，淡紫灰工作服呼应源码色彩。\n\nMANDATORY HAND STAGING: The sealed archive case rests on a broad trolley. One hand rests flat on its lid while the other holds one broad old credential by a simple edge grip. The visitor waits with arms lowered; no shared passing grip.\n\nCOMPOSITION: Natural eye-level medium shot with faces and working hands clearly visible inside the central 80%. Show a human-scale workplace, complete heads and the signature device. Maintain physically plausible shoulder-to-elbow-to-wrist continuity. No empty interface panel and no portrait-card framing.",
-      "promptScope": "source-brief",
-      "steps": [
-        {
-          "operation": "generate",
-          "selected": true,
-          "prompt": "TEXT-ONLY ORIGINAL GENERATION. All reference_image_paths and other image-input fields MUST be [] or omitted. Generate a new image from this text. No prior image or failed attempt is an input; repairs also use a new text-to-image call.\nSTYLE: Full-bleed 16:9 cinematic photorealistic science-fiction story still. Human-scale future society under neural-frequency control; candid people, visible functional future clothing, precision composite machinery, photonic memory or field technology. Make the future design clear in costume, the central story object and background construction. Preserve believable optical light, moderate contrast, natural complexions and tactile materials. No text, labels, numbers, logos, UI overlays, borders, collages, fantasy magic, oversized monuments, glossy artificial faces, HDR or sharpening halos.\nANATOMY FIRST: Realistic shoulders, elbows, wrists and hands. Every visible hand belongs to a clearly traceable arm. Correct normal digit structure; occluded digits may remain hidden naturally. No extra or fused fingers, detached thumbs, duplicate hands, broken wrists, intersecting palms or prop shafts passing through skin. Keep the specified simple hand poses and leave physical space between people. Do not disguise a bad grip with blur, gloves or crop. Keep hands large enough to inspect. Equipment rests on real support or a credible single grip.\nSCENE CONTROL: Show the moment before an event decision or a messenger's ordinary work. Intact objects, unopened containers and unconnected sockets stay in that state. Respect the plot. Cast specifications below override generic gender pronouns in the visual notes. People are individuals in a shared future society, with everyday technical clothing rather than stereotyped ceremonial costumes.\nOUTPUT: Highest native 16:9 available; keep original bytes and actual size. No artificial upscaling.\n\nTITLE: 门内记述者 / gate_archivist\nCAST: An older Southern European woman in her sixties in a lavender-gray archive service coat.\nPLOT: 在终点核对初心。你带来的选择，会替你作答。\nVISUAL SITUATION: 依据门内记述者“在终点核对初心”及“你带来的选择，会替你作答”，呈现其在档案室门口核对带缺口的旧凭证，同时把封存档案交回来访者。推车里的成熟构造记忆部件、空白频段载体和档案匣呼应传承、余量保护、恢复与运输类赠礼，淡紫灰工作服呼应源码色彩。\n\nMANDATORY HAND STAGING: The sealed archive case rests on a broad trolley. One hand rests flat on its lid while the other holds one broad old credential by a simple edge grip. The visitor waits with arms lowered; no shared passing grip.\n\nCOMPOSITION: Natural eye-level medium shot with faces and working hands clearly visible inside the central 80%. Show a human-scale workplace, complete heads and the signature device. Maintain physically plausible shoulder-to-elbow-to-wrist continuity. No empty interface panel and no portrait-card framing.",
-          "promptScope": "source-brief",
-          "outputFilename": "G2_nexus_gate_archivist_attempt1.jpg",
-          "sourceSha256": "28437df29505fdcced824aa85c70f240e269b24688033d147011a172d6c6c4fd",
-          "tool": "Cursor GenerateImage",
-          "referenceImages": []
-        }
-      ],
-      "briefZh": "门内记述者守在档案室入口，核对来访者带回的凭证和一路作出的选择。抵达终点时，她让偏频者重新面对出发时的初心，并保留值得传承的记忆。",
-      "sceneBrief": "门内记述者守在档案室入口，核对来访者带回的凭证和一路作出的选择。抵达终点时，她让偏频者重新面对出发时的初心，并保留值得传承的记忆。",
-      "acceptanceZh": "已查看整图。捏持卡片的四指与背侧拇指关系合理，另一手五指清楚地落在箱顶，手腕连续。",
-      "sourceFormat": "JPEG",
-      "sourceSha256": "28437df29505fdcced824aa85c70f240e269b24688033d147011a172d6c6c4fd",
+      "act": "统御核心",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 3976190,
+      "sha256": "fd606d4edc4f0c5d67de2e7eddcdac850e8f34e767db5d37a152d70bcf515f36",
+      "sourceSha256": "bf6a3e8a38660d67bd5f93cdcaf2bb833253e0cb89bfaff01a702e5765b62d2f",
       "nativeSize": [
-        1280,
-        720
+        3840,
+        2160
       ],
-      "conversion": "JPEG decoded to RGB PNG; identical pixels and native size",
-      "imageModelDisclosure": "Image model was not disclosed by the generation tool.",
-      "userSelection": {
-        "choice": "new",
-        "exportedAt": "2026-10-20T02:23:08.049Z",
-        "selectionSha256": "3bd59d2be3cd27e966998cb5d67344004ebeaa7bcfa3c2804818f01b39904e40"
-      },
-      "replacedSha256": "165e96f6a88da28b1278fa037cef21e1ff2ce9a0aea8d6c571a5f2f3dfc7b076",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "sha256": "28437df29505fdcced824aa85c70f240e269b24688033d147011a172d6c6c4fd",
-        "notes": "已查看整图。捏持卡片的四指与背侧拇指关系合理，另一手五指清楚地落在箱顶，手腕连续。"
-      },
-      "conversationModel": "Grok 4.7 Medium",
-      "promptRecordNote": "Saved source brief; per-attempt prompt additions were not included in the generation receipts.",
-      "generationAttempts": [
-        {
-          "filename": "G2_nexus_gate_archivist_attempt1.jpg",
-          "sha256": "28437df29505fdcced824aa85c70f240e269b24688033d147011a172d6c6c4fd",
-          "selected": true,
-          "issues": []
-        }
-      ]
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "An older woman with silver hair swept back and a muted lilac formal work robe holds a worn physical credential horizontally, while her other hand rests on a closed grey archive box. Calm dark threshold, eye-level, patient reserved expression. 门内记述者在档案推车旁核对旧凭证，交接尚未焚毁的记录。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "fee233d107ac559abb1bf461e3f6301b817b828dab62073f335df4473fc45389",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "门内记述者在档案推车旁核对旧凭证，交接尚未焚毁的记录。",
+      "acceptanceZh": "银发记述者一手持旧凭证，一手放在封闭档案盒上。门外天色和内侧灯光划开了档案室的门槛。"
     },
     {
       "messengerId": "oath_keeper",
-      "act": 1,
       "path": "game/assets/game/nexus/oath_keeper.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 2766248,
-      "sha256": "ff0b14fd0e79594192ec6834c68100954e6929a3b1b158fc5f43c2ea194ca50e",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-20-user-selected-cg",
-      "finalGenerationFilename": "exec-429fadd7-bb30-40d4-89ea-49234f0fe966.png",
-      "finalPrompt": "Use case: photorealistic-natural.\nAsset type: full-bleed cinematic science-fiction narrative CG for the game Mindrealm Bastion.\nGenerate one brand-new standalone 16:9 landscape image from text only. No reference images are supplied. The output must depict the specified scene and current story literally.\nStyle: high-end live-action science-fiction film still, photographed practical sets and physically credible VFX, natural skin texture, believable ages and expressions, optical depth and tangible material weight. Strong future engineering in the main equipment and setting. Real scene depth, varied environmental storytelling and motivated lighting. Avoid illustration, waxy or plastic skin, game-like low-detail renders, generic gray tabletop portraits and a huge empty wall.\nComposition: wide or medium-wide, coherent foreground, middle ground and background. Keep focal faces, hands and story mechanisms comfortably inside frame; leave naturally quieter areas through lighting and depth, without replacing the environment with a blank wall. Do not add UI panels, captions, labels, watermark, split panels or collage. Integrated instruments can carry nonverbal technical graphics.\nAnatomy and structure: each hand belongs to one continuous arm, normal five-digit anatomy with natural occlusion, simple relaxed poses and separated grips. No extra limbs, fused fingers, broken wrists, impossible supports or machinery passing through bodies. Every important device has clear mounting, weight and function. Keep all protagonists fictional and adult unless specifically stated.\n\nTITLE: 守诺人 / nexus_oath_keeper\nCURRENT STORY: 为脆弱留下位置。站在这里，本身就是一个回答。\nSTORY OPTIONS / CHARACTER ROLE: 不退誓碑: 近战最大耐久 +60%、受到攻击伤害 −15%；远程攻击 −15%。 | 回声荆冠: 启用中的近战反射所受伤害的 65%，忽略敌人护甲；维修费用 +25%。 | 哨卫契约: 最早部署的三个存活构造护甲 +10；每场开战时火种获得 18 点屏障。\nUSER FEEDBACK TO FIX: 图文无关\nCAST: An adult Black female guardian with a calm determined face, in battle-worn but realistically engineered protective armor.\nSCENE: At the open entrance of a damaged futuristic shelter, the guardian takes a firm grounded stance between an approaching external threat and a visibly fragile small support construct sheltered behind her. She braces a broad rectangular physical shield with one clear handle grip, its lower edge planted on the ground, while her other hand rests gently on the support construct’s armored upper casing. The little construct has damaged but intact delicate sensor fins and leans on a protective stand. A restrained transparent defensive field extends from the planted shield to the door frame, visibly catching scattered dust and sparks outside. Inside the shelter, a warm consciousness core remains safe in its cradle. The body placement must explain the promise: she has left a protected place for the vulnerable and is staying to bear the impact. Keep all hands, shield handles and support contacts physically credible.\nREQUIRED VISIBLE ANCHORS: guardian placed between threat and fragile construct; grounded shield and clear grip; fragile support construct visibly protected; shelter and safe core.",
-      "promptScope": "exact",
-      "steps": [
-        {
-          "operation": "generate",
-          "selected": true,
-          "prompt": "Use case: photorealistic-natural.\nAsset type: full-bleed cinematic science-fiction narrative CG for the game Mindrealm Bastion.\nGenerate one brand-new standalone 16:9 landscape image from text only. No reference images are supplied. The output must depict the specified scene and current story literally.\nStyle: high-end live-action science-fiction film still, photographed practical sets and physically credible VFX, natural skin texture, believable ages and expressions, optical depth and tangible material weight. Strong future engineering in the main equipment and setting. Real scene depth, varied environmental storytelling and motivated lighting. Avoid illustration, waxy or plastic skin, game-like low-detail renders, generic gray tabletop portraits and a huge empty wall.\nComposition: wide or medium-wide, coherent foreground, middle ground and background. Keep focal faces, hands and story mechanisms comfortably inside frame; leave naturally quieter areas through lighting and depth, without replacing the environment with a blank wall. Do not add UI panels, captions, labels, watermark, split panels or collage. Integrated instruments can carry nonverbal technical graphics.\nAnatomy and structure: each hand belongs to one continuous arm, normal five-digit anatomy with natural occlusion, simple relaxed poses and separated grips. No extra limbs, fused fingers, broken wrists, impossible supports or machinery passing through bodies. Every important device has clear mounting, weight and function. Keep all protagonists fictional and adult unless specifically stated.\n\nTITLE: 守诺人 / nexus_oath_keeper\nCURRENT STORY: 为脆弱留下位置。站在这里，本身就是一个回答。\nSTORY OPTIONS / CHARACTER ROLE: 不退誓碑: 近战最大耐久 +60%、受到攻击伤害 −15%；远程攻击 −15%。 | 回声荆冠: 启用中的近战反射所受伤害的 65%，忽略敌人护甲；维修费用 +25%。 | 哨卫契约: 最早部署的三个存活构造护甲 +10；每场开战时火种获得 18 点屏障。\nUSER FEEDBACK TO FIX: 图文无关\nCAST: An adult Black female guardian with a calm determined face, in battle-worn but realistically engineered protective armor.\nSCENE: At the open entrance of a damaged futuristic shelter, the guardian takes a firm grounded stance between an approaching external threat and a visibly fragile small support construct sheltered behind her. She braces a broad rectangular physical shield with one clear handle grip, its lower edge planted on the ground, while her other hand rests gently on the support construct’s armored upper casing. The little construct has damaged but intact delicate sensor fins and leans on a protective stand. A restrained transparent defensive field extends from the planted shield to the door frame, visibly catching scattered dust and sparks outside. Inside the shelter, a warm consciousness core remains safe in its cradle. The body placement must explain the promise: she has left a protected place for the vulnerable and is staying to bear the impact. Keep all hands, shield handles and support contacts physically credible.\nREQUIRED VISIBLE ANCHORS: guardian placed between threat and fragile construct; grounded shield and clear grip; fragile support construct visibly protected; shelter and safe core.",
-          "promptScope": "exact",
-          "outputFilename": "exec-429fadd7-bb30-40d4-89ea-49234f0fe966.png",
-          "sourceSha256": "ff0b14fd0e79594192ec6834c68100954e6929a3b1b158fc5f43c2ea194ca50e",
-          "tool": "image_gen.imagegen",
-          "referenceImages": []
-        }
-      ],
-      "briefZh": "守诺人在庇护所入口护住脆弱的构造，用自己的位置承受外来的压力。对她而言，留下来守护便是一份明确的承诺。",
-      "sceneBrief": "At the open entrance of a damaged futuristic shelter, the guardian takes a firm grounded stance between an approaching external threat and a visibly fragile small support construct sheltered behind her. She braces a broad rectangular physical shield with one clear handle grip, its lower edge planted on the ground, while her other hand rests gently on the support construct’s armored upper casing. The little construct has damaged but intact delicate sensor fins and leans on a protective stand. A restrained transparent defensive field extends from the planted shield to the door frame, visibly catching scattered dust and sparks outside. Inside the shelter, a warm consciousness core remains safe in its cradle. The body placement must explain the promise: she has left a protected place for the vulnerable and is staying to bear the impact. Keep all hands, shield handles and support contacts physically credible.",
-      "acceptanceZh": "已查看生成结果：守护者以落地盾和防御场站在威胁与脆弱支援构造之间，庇护所内火种受保护；握盾与扶构造的两手结构可读。",
-      "sourceFormat": "PNG",
-      "sourceSha256": "ff0b14fd0e79594192ec6834c68100954e6929a3b1b158fc5f43c2ea194ca50e",
+      "act": "噪声边境",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4625599,
+      "sha256": "10cbf6ca2e85b7d99cbf7dc6a8db1d1a5739c23f14b2d7e96156892a667c4292",
+      "sourceSha256": "f2b6427e4b6f3f46f50b226398372612e9786a16f0c3fd2103ae92fb19902539",
       "nativeSize": [
-        1672,
-        941
+        3840,
+        2160
       ],
-      "conversion": "original PNG bytes",
-      "imageModelDisclosure": "Image model was not disclosed by the generation tool.",
-      "userSelection": {
-        "choice": "codex",
-        "exportedAt": "2026-10-20T02:23:08.049Z",
-        "selectionSha256": "3bd59d2be3cd27e966998cb5d67344004ebeaa7bcfa3c2804818f01b39904e40"
-      },
-      "replacedSha256": "69d3b9782488e9dee71c553888c7c8cc708fd7de34f656903304026bc6810578",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "sha256": "ff0b14fd0e79594192ec6834c68100954e6929a3b1b158fc5f43c2ea194ca50e",
-        "notes": "已查看生成结果：守护者以落地盾和防御场站在威胁与脆弱支援构造之间，庇护所内火种受保护；握盾与扶构造的两手结构可读。"
-      },
-      "generationAttempts": [
-        {
-          "filename": "nexus_oath_keeper_attempt1.png",
-          "sha256": "ff0b14fd0e79594192ec6834c68100954e6929a3b1b158fc5f43c2ea194ca50e",
-          "selected": true,
-          "issues": []
-        }
-      ]
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "An adult woman in heavy worn protective work armor braces a broad, grounded industrial shield at the OPEN shelter entrance so a small vulnerable maintenance construct has cover beside her. Upright female defender and the real contact of shield edge on the ground. Cool rain outside, one warm ward lamp behind. 守诺人在门边稳住护板，为脆弱的构造扣好防护束带。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "4e665c39dce63755d5cd205fa27aee96826583938ae1576a6b261cf24337f43e",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "守诺人在门边稳住护板，为脆弱的构造扣好防护束带。",
+      "acceptanceZh": "盾下缘确实抵住入口地面，守诺人和小构造都位于遮挡的一侧，雨水与室内暖光交代了庇护方向。"
     },
     {
       "messengerId": "pulse_diver",
-      "act": 2,
       "path": "game/assets/game/nexus/pulse_diver.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 2176354,
-      "sha256": "8d4d83659135385e69082145816e647985734ed988d30a21894b6de122c25106",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-narrative-photographic",
-      "finalGenerationFilename": "exec-06765d07-e5e8-4fa1-9ca3-11d585ccb315.png",
-      "finalPrompt": "Use case: photorealistic-natural.\nCreate one original landscape 16:9 image, at least 1600x900, for the near-future narrative game Mindrealm Bastion. It should look like an unposed 50mm photograph taken on the set of a quiet live-action rescue drama: natural exposure, soft optical detail, ordinary dynamic range, gently imperfect skin and worn practical clothing. The emotional story is the subject.\nCharacter and story: Pulse Diver, a near-future rescue diver who brings people back from their lowest point and quietly assures them that they are still breathing. In a small damp waterside recovery cabin moments after a successful rescue, the diver braces one gloved hand on a taut return lifeline and passes a compact self-contained emergency breathing device to a recently recovered resistance traveler. The traveler is awake, breathing again and reaching to accept it, exhausted but safe; no visible injury. The rope, their hands and their eye contact should tell the story of the fragile moment after danger has passed.\nThe diver is a believable woman in her early forties with wet short dark hair pushed away from her face, tired eyes and a calm, steady, determined expression. Her scuffed navy-gray protective diving suit, faded muted-burgundy harness, weathered metal fittings and old rubber seals look used by a working rescue professional. Her left hand tensions the safety rope clipped between her harness and a fixed cleat, while her right hand supports the breathing device. The other adult sits on a low bench, turned toward her in three-quarter profile, wearing soaked everyday technical work clothes and a plain dark insulated rescue wrap. Their visible reaching hand meets the device naturally. The device is compact practical near-future equipment: a worn metal body, rubber mouthpiece, short breathing hose and one dim status light, with no writing or display graphics.\nComposition: an intimate waist-up medium two-shot at eye level with a 50mm lens. Both faces, the exchange of hands, the breathing device and the tensioned line occupy the central 80 percent of the image, with the main expressions and hands in the upper and middle area. The people and action occupy roughly 55 to 65 percent of the composition. The diver leans toward the seated traveler, absorbed in helping rather than posing for the camera. Keep generous natural edge margins so the full scene can later be shown as a whole panel.\nSetting and light: the recovery cabin is small and lived-in, with a wet deck, a plain metal bench and a soft glimpse of gray water through an open hatch. The environment quietly supports the action and is softly out of focus. Broad overcast daylight diffuses through the hatch and reflects gently from damp surfaces. Muted navy, gray, worn burgundy and natural skin colors; subtle photographic grain and gentle highlight roll-off. The scene feels still, human and sincere, without theatrical beams or dramatic color grading.\nAvoid HDR, excessive sharpening, crunchy microtexture, exaggerated pores, perfect glossy equipment, plastic skin, video-game screenshot aesthetics, geometric 3D-render aesthetics, illustration brushwork, orange-and-teal blockbuster grading, giant architecture, tiny distant people, heroic poster posing, magic, robes, hoods, symbols, text, letters, numbers, logos, UI, watermark, black bars and collage. Keep believable anatomy and a clear one-hand-to-one-hand exchange, with no extra fingers, duplicated limbs or tangled impossible rope.",
-      "steps": [
-        {
-          "operation": "generate",
-          "revision": "2026-10-narrative-photographic",
-          "prompt": "Use case: photorealistic-natural.\nCreate one original landscape 16:9 image, at least 1600x900, for the near-future narrative game Mindrealm Bastion. It should look like an unposed 50mm photograph taken on the set of a quiet live-action rescue drama: natural exposure, soft optical detail, ordinary dynamic range, gently imperfect skin and worn practical clothing. The emotional story is the subject.\nCharacter and story: Pulse Diver, a near-future rescue diver who brings people back from their lowest point and quietly assures them that they are still breathing. In a small damp waterside recovery cabin moments after a successful rescue, the diver braces one gloved hand on a taut return lifeline and passes a compact self-contained emergency breathing device to a recently recovered resistance traveler. The traveler is awake, breathing again and reaching to accept it, exhausted but safe; no visible injury. The rope, their hands and their eye contact should tell the story of the fragile moment after danger has passed.\nThe diver is a believable woman in her early forties with wet short dark hair pushed away from her face, tired eyes and a calm, steady, determined expression. Her scuffed navy-gray protective diving suit, faded muted-burgundy harness, weathered metal fittings and old rubber seals look used by a working rescue professional. Her left hand tensions the safety rope clipped between her harness and a fixed cleat, while her right hand supports the breathing device. The other adult sits on a low bench, turned toward her in three-quarter profile, wearing soaked everyday technical work clothes and a plain dark insulated rescue wrap. Their visible reaching hand meets the device naturally. The device is compact practical near-future equipment: a worn metal body, rubber mouthpiece, short breathing hose and one dim status light, with no writing or display graphics.\nComposition: an intimate waist-up medium two-shot at eye level with a 50mm lens. Both faces, the exchange of hands, the breathing device and the tensioned line occupy the central 80 percent of the image, with the main expressions and hands in the upper and middle area. The people and action occupy roughly 55 to 65 percent of the composition. The diver leans toward the seated traveler, absorbed in helping rather than posing for the camera. Keep generous natural edge margins so the full scene can later be shown as a whole panel.\nSetting and light: the recovery cabin is small and lived-in, with a wet deck, a plain metal bench and a soft glimpse of gray water through an open hatch. The environment quietly supports the action and is softly out of focus. Broad overcast daylight diffuses through the hatch and reflects gently from damp surfaces. Muted navy, gray, worn burgundy and natural skin colors; subtle photographic grain and gentle highlight roll-off. The scene feels still, human and sincere, without theatrical beams or dramatic color grading.\nAvoid HDR, excessive sharpening, crunchy microtexture, exaggerated pores, perfect glossy equipment, plastic skin, video-game screenshot aesthetics, geometric 3D-render aesthetics, illustration brushwork, orange-and-teal blockbuster grading, giant architecture, tiny distant people, heroic poster posing, magic, robes, hoods, symbols, text, letters, numbers, logos, UI, watermark, black bars and collage. Keep believable anatomy and a clear one-hand-to-one-hand exchange, with no extra fingers, duplicated limbs or tangled impossible rope.",
-          "outputFilename": "exec-06765d07-e5e8-4fa1-9ca3-11d585ccb315.png",
-          "selected": true
-        }
-      ],
-      "briefZh": "潜潮者在潮湿的小型回收舱里拉紧归航缆绳，将便携求生呼吸装置交给刚获救、已经恢复呼吸的偏频者。疲惫而坚定的目光、绳索与递送手势，把“从低谷取回力量”“我记得你仍在呼吸”及归航缆绳、求生频率的职责转为救援后的真实行动。",
-      "acceptanceZh": "两名人物的目光与递送动作清楚；绳索连接固定系缆点，呼吸装置和相接手势可辨；未见明显多余肢体、可读文字、水印或伤害展示。柔和散射光、自然肤色和旧装备磨损符合方向，背景小舱与水面辅助叙事。协调者已实际查看原图并确认本轮风格通过。",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "method": "original image preview",
-        "storyAndNaturalDetail": "accepted",
-        "sha256": "8d4d83659135385e69082145816e647985734ed988d30a21894b6de122c25106"
-      }
-    },
-    {
-      "messengerId": "scarred_dawn",
-      "act": 3,
-      "path": "game/assets/game/nexus/scarred_dawn.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 2630422,
-      "sha256": "2aec189e8563d30c981bd7c5f6303513fa2686910d4079ad0945dbefbc325798",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-20-user-selected-cg",
-      "finalGenerationFilename": "exec-33dbe3b2-a4fa-4870-b69f-815d3d2d8107.png",
-      "finalPrompt": "Use case: photorealistic-natural.\nAsset type: full-bleed cinematic science-fiction narrative CG for the game Mindrealm Bastion.\nGenerate one brand-new standalone 16:9 landscape image from text only. No reference images are supplied. The output must depict the specified scene and current story literally.\nStyle: high-end live-action science-fiction film still, photographed practical sets and physically credible VFX, natural skin texture, believable ages and expressions, optical depth and tangible material weight. Strong future engineering in the main equipment and setting. Real scene depth, varied environmental storytelling and motivated lighting. Avoid illustration, waxy or plastic skin, game-like low-detail renders, generic gray tabletop portraits and a huge empty wall.\nComposition: wide or medium-wide, coherent foreground, middle ground and background. Keep focal faces, hands and story mechanisms comfortably inside frame; leave naturally quieter areas through lighting and depth, without replacing the environment with a blank wall. Do not add UI panels, captions, labels, watermark, split panels or collage. Integrated instruments can carry nonverbal technical graphics.\nAnatomy and structure: each hand belongs to one continuous arm, normal five-digit anatomy with natural occlusion, simple relaxed poses and separated grips. No extra limbs, fused fingers, broken wrists, impossible supports or machinery passing through bodies. Every important device has clear mounting, weight and function. Keep all protagonists fictional and adult unless specifically stated.\n\nTITLE: 残曦 / nexus_scarred_dawn\nCURRENT STORY: 替最后一线光作证。把伤痕带过去，它也属于你。\nSTORY OPTIONS / CHARACTER ROLE: 破晓誓约: 每场战斗中，每个近战构造首次受到普通敌人的致命攻击时保留 1 点耐久；近战攻击 +60%、受到的攻击伤害 −20%。 | 余烬再生: 每场首次将要损毁的启用构造保留 50% 最大耐久；所有构造最大耐久 +20%。 | 最后的电荷: 立即获得 220 专注；全体攻击 +35%、间隔缩短为原来的 1/1.2；最大精神稳定降低 25。\nUSER FEEDBACK TO FIX: 应该是受伤的凄美少女\nCAST: A beautiful young adult woman, explicitly age 22, of mixed East Asian and European heritage, with long dark hair and a fragile yet resolute expression.\nSCENE: At first light after a science-fiction battle, the wounded young woman sits on a low piece of fractured defensive architecture overlooking a devastated city. She wears practical damaged composite armor over fully covering clothing, with a clean bandage over one eye and a small healing cut on one cheek; a forearm is carefully wrapped, injury is restrained and non-graphic. Her exposed good eye holds both grief and determination, her face emotionally delicate and natural. One hand rests loosely on her own knee, the other supports a small dim amber last-charge power core safely in a shallow cradle on her lap, fingers relaxed and readable. Behind her, broken defense constructs retain faint lights amid smoke and a slender dawn beam. The mood is tragic, tender and quietly beautiful, with realistic film photography, natural skin and wind-touched hair. Convey carrying wounds forward and bearing witness to the last light, avoiding a fashion pose, fetishized injury or childlike proportions.\nREQUIRED VISIBLE ANCHORS: visibly young adult wounded woman; eye bandage and restrained healed injuries; tragic beautiful dawn mood; last-charge core; damaged futuristic battlefield.",
-      "promptScope": "exact",
-      "steps": [
-        {
-          "operation": "generate",
-          "selected": true,
-          "prompt": "Use case: photorealistic-natural.\nAsset type: full-bleed cinematic science-fiction narrative CG for the game Mindrealm Bastion.\nGenerate one brand-new standalone 16:9 landscape image from text only. No reference images are supplied. The output must depict the specified scene and current story literally.\nStyle: high-end live-action science-fiction film still, photographed practical sets and physically credible VFX, natural skin texture, believable ages and expressions, optical depth and tangible material weight. Strong future engineering in the main equipment and setting. Real scene depth, varied environmental storytelling and motivated lighting. Avoid illustration, waxy or plastic skin, game-like low-detail renders, generic gray tabletop portraits and a huge empty wall.\nComposition: wide or medium-wide, coherent foreground, middle ground and background. Keep focal faces, hands and story mechanisms comfortably inside frame; leave naturally quieter areas through lighting and depth, without replacing the environment with a blank wall. Do not add UI panels, captions, labels, watermark, split panels or collage. Integrated instruments can carry nonverbal technical graphics.\nAnatomy and structure: each hand belongs to one continuous arm, normal five-digit anatomy with natural occlusion, simple relaxed poses and separated grips. No extra limbs, fused fingers, broken wrists, impossible supports or machinery passing through bodies. Every important device has clear mounting, weight and function. Keep all protagonists fictional and adult unless specifically stated.\n\nTITLE: 残曦 / nexus_scarred_dawn\nCURRENT STORY: 替最后一线光作证。把伤痕带过去，它也属于你。\nSTORY OPTIONS / CHARACTER ROLE: 破晓誓约: 每场战斗中，每个近战构造首次受到普通敌人的致命攻击时保留 1 点耐久；近战攻击 +60%、受到的攻击伤害 −20%。 | 余烬再生: 每场首次将要损毁的启用构造保留 50% 最大耐久；所有构造最大耐久 +20%。 | 最后的电荷: 立即获得 220 专注；全体攻击 +35%、间隔缩短为原来的 1/1.2；最大精神稳定降低 25。\nUSER FEEDBACK TO FIX: 应该是受伤的凄美少女\nCAST: A beautiful young adult woman, explicitly age 22, of mixed East Asian and European heritage, with long dark hair and a fragile yet resolute expression.\nSCENE: At first light after a science-fiction battle, the wounded young woman sits on a low piece of fractured defensive architecture overlooking a devastated city. She wears practical damaged composite armor over fully covering clothing, with a clean bandage over one eye and a small healing cut on one cheek; a forearm is carefully wrapped, injury is restrained and non-graphic. Her exposed good eye holds both grief and determination, her face emotionally delicate and natural. One hand rests loosely on her own knee, the other supports a small dim amber last-charge power core safely in a shallow cradle on her lap, fingers relaxed and readable. Behind her, broken defense constructs retain faint lights amid smoke and a slender dawn beam. The mood is tragic, tender and quietly beautiful, with realistic film photography, natural skin and wind-touched hair. Convey carrying wounds forward and bearing witness to the last light, avoiding a fashion pose, fetishized injury or childlike proportions.\nREQUIRED VISIBLE ANCHORS: visibly young adult wounded woman; eye bandage and restrained healed injuries; tragic beautiful dawn mood; last-charge core; damaged futuristic battlefield.",
-          "promptScope": "exact",
-          "outputFilename": "exec-33dbe3b2-a4fa-4870-b69f-815d3d2d8107.png",
-          "sourceSha256": "2aec189e8563d30c981bd7c5f6303513fa2686910d4079ad0945dbefbc325798",
-          "tool": "image_gen.imagegen",
-          "referenceImages": []
-        }
-      ],
-      "briefZh": "残曦带着旧伤整理修补过的护具，准备继续走向尚存的一线光。她接受伤痕也是经历的一部分，愿意为防线最后的坚持提供支持。",
-      "sceneBrief": "At first light after a science-fiction battle, the wounded young woman sits on a low piece of fractured defensive architecture overlooking a devastated city. She wears practical damaged composite armor over fully covering clothing, with a clean bandage over one eye and a small healing cut on one cheek; a forearm is carefully wrapped, injury is restrained and non-graphic. Her exposed good eye holds both grief and determination, her face emotionally delicate and natural. One hand rests loosely on her own knee, the other supports a small dim amber last-charge power core safely in a shallow cradle on her lap, fingers relaxed and readable. Behind her, broken defense constructs retain faint lights amid smoke and a slender dawn beam. The mood is tragic, tender and quietly beautiful, with realistic film photography, natural skin and wind-touched hair. Convey carrying wounds forward and bearing witness to the last light, avoiding a fashion pose, fetishized injury or childlike proportions.",
-      "acceptanceZh": "已查看生成结果：年轻成年女性有眼部与前臂包扎、微小伤痕和悲伤而坚韧的神情，背景为破晓废墟；放松手及握核心手正常。",
-      "sourceFormat": "PNG",
-      "sourceSha256": "2aec189e8563d30c981bd7c5f6303513fa2686910d4079ad0945dbefbc325798",
+      "act": "记忆工厂",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4987739,
+      "sha256": "be28a52425ad25f714c9867220f211f750914b12ac32f311533158931cd6465c",
+      "sourceSha256": "a71cf56fad61aa3a25c8ca2a75f049b7a5c159d17df8b0bd2379a8457e4f6699",
       "nativeSize": [
-        1672,
-        941
+        3840,
+        2160
       ],
-      "conversion": "original PNG bytes",
-      "imageModelDisclosure": "Image model was not disclosed by the generation tool.",
-      "userSelection": {
-        "choice": "codex",
-        "exportedAt": "2026-10-20T02:23:08.049Z",
-        "selectionSha256": "3bd59d2be3cd27e966998cb5d67344004ebeaa7bcfa3c2804818f01b39904e40"
-      },
-      "replacedSha256": "e6fb2c59a65b84f53e92aa35b41797f361aca0d5edb872518ccb6a3562ed276b",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "sha256": "2aec189e8563d30c981bd7c5f6303513fa2686910d4079ad0945dbefbc325798",
-        "notes": "已查看生成结果：年轻成年女性有眼部与前臂包扎、微小伤痕和悲伤而坚韧的神情，背景为破晓废墟；放松手及握核心手正常。"
-      },
-      "generationAttempts": [
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "Edit the attached reference into the native 4K production still for the same scene. Keep the original framing and camera distance, characters' identities, work clothes, handedness, objects, color story and positions. Re-render the actual subjects and materials in natural optical detail, with believable, individually articulated joints and fingers, fabric under load, weathered paint, and physically coherent soft light. The attached lower-resolution image is the composition reference; do not add decorative graphic marks. One landscape 16:9 cinematic photographic still for the existing game 心域防线 / Mindrealm Bastion, a lived-in near-future civilian city under a governing signal. Keep the people and their manual actions in the left two-thirds, a quiet right edge for the game's text. Wide natural framing, fine realistic textures and gentle optical falloff, no sharpening outlines or HDR, no superimposed text or graphic UI. Preserve the full head-and-hands composition inside the middle 75 percent of the height; render the best native widescreen image, opaque. A rescue diver helps a conscious adult survivor recover breath in a damp, cramped near-future recovery cabin. Side-on two-person medium shot from waist height, enough distance to see both shoulders and elbows clearly. A survivor wrapped to the chin in a silver thermal blanket sits on the LEFT in profile, facing right; their hands remain completely underneath the blanket. Just right of center sits the female rescuer, short wet dark hair, black drysuit with worn red harness, facing the survivor to the LEFT, feet braced below the bench. Re-stage the exact instant AFTER she has secured the return line. The dark, taut line runs visibly from a LOW harness attachment point to a real wall cleat beside the window; no hand is pulling backwards to reach that cleat. Both of the diver's arms stay comfortably IN FRONT of her shoulders. Her near arm comes down from the near shoulder to a visible bent elbow tucked beside her waist, then up and left to a straight wrist; that one hand cradles the lower rigid rim of a clear breathing mask that she offers to the survivor just below their mouth. Her far forearm rests naturally on her own far thigh, the open hand palm down at her knee, well separated from the mask hand and from the blanket. Each hand is joined to a single arm, no crossing or hidden extra fingers. A single flexible hose drops from the mask connector toward the reservoir below; the hose and safety line are separate. Warm caged wall lamp, misted rectangular window with distant waterfront relay structures at dusk, rust-red bench and quiet grey cabin panel to the right. Modest practical rescue work, restrained light and no emergency spectacle. Both people are awake, fully clothed adults. Retain this restrained side view, survivor in a silver foil blanket at left, diver in her red harness at center-right and the distant harbor framed by glass. Give the clear breathing mask physical thickness and a single hose. At working size the mask hand is visibly connected from shoulder to elbow to wrist, while the diver's other hand rests visibly on her own knee. Keep the same unobtrusive right edge.",
+      "promptSha256": "582bbb90e8fbeca4f6cb23da9293563093fb38f2e31985200c352ea113dcb9f9",
+      "referenceImages": 1,
+      "revision": 3,
+      "briefZh": "潜潮者收紧归航缆绳，在潮湿的回收舱里帮助同伴恢复呼吸。",
+      "acceptanceZh": "救援者坐在舱底，一手托住面罩下缘，另一手落在自己膝上，归航绳扣在舱壁上。",
+      "userFeedback": "手臂扭曲",
+      "quality": "max",
+      "complexity": "high",
+      "operation": "edit",
+      "references": [
         {
-          "filename": "nexus_scarred_dawn_attempt1.png",
-          "sha256": "2aec189e8563d30c981bd7c5f6303513fa2686910d4079ad0945dbefbc325798",
-          "selected": true,
-          "issues": []
+          "masterSha256": "730c6a06376bdba910700f6db9518428273b7d8e03b3b3333be76c5a74e47e76",
+          "runtimeSha256": "3647419f93e3c6800fd7cfcbb78fefcc6d4193aaf79ab0a0631170e97f259259",
+          "uploadSha256": "6421e6ae39c1ca65df1249640b7ba30fff6a5eff2593597d7ffb742842547d65",
+          "bytes": 188628
         }
       ]
     },
     {
-      "messengerId": "seed_healer",
-      "act": 1,
-      "path": "game/assets/game/nexus/seed_healer.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 2192789,
-      "sha256": "e42c1de82d417b4cdf808ca3ee9ae06edf57aeb53318c828be39cc2e477255e7",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-narrative-photographic",
-      "finalGenerationFilename": "exec-89baa008-6967-4194-9346-9d2bbecdfc17.png",
-      "finalPrompt": "Use case: photorealistic-natural\nAsset type: one dedicated nexus-messenger narrative CG, a candid near-future film still, full-bleed 16:9, native at least 1600x900.\nCharacter and duty: \"Seed Healer\", a real human physician-technician who repairs still-living memories and keeps the waking ember steady. In a small improvised care room, an older woman physician in a faded rose-gray work overshirt gently steadies an exhausted adult traveler's hand while reconnecting a fine flexible memory filament inside a palm-sized portable ember stabilizer. The traveler is awake, fully clothed and watching her, reassured by her quiet attention. The stabilizer rests safely between their hands on a padded support; its warm low light remains present. She uses a small blunt optical service probe on the device, never on human skin.\nStory and expression: the healer's face shows patient concentration and kindness rather than a theatrical smile. One hand supports the patient's uncertain grip, the other makes a tiny careful adjustment. A clean patch of flexible protective material and a modest aftercare kit sit within reach. The image expresses repairing what still works and allowing scars to remain, with no battle, gore or human injury.\nCamera and composition: eye-height 50mm medium two-person scene, observed quietly from beside the cot. The healer is the main character; both meaningful faces, their shared hands, the small ember device and aftercare materials remain in the central 80 percent with comfortable edge margins for a slight crop. People occupy about 55 to 65 percent of image height. Use the full width naturally, with a real cot, folded cloth and a soft curtain as context. This is active compassionate work, not a portrait icon or poster pose.\nLook and lighting: gentle window daylight filtered through a plain cloth curtain, normal contrast, soft realistic skin detail, ordinary wrinkles, gray hair tied back and natural fabric folds. Warm beige, faded rose and neutral worn metal, a very restrained amber device pulse. Moderate lens depth of field, soft highlight rolloff, fine unobtrusive grain. The room feels clean, modest and inhabited.\nConstraints: no text, letters, numbers, readable labels, UI, diagrams, logos, watermarks, collage or black borders. No HDR, excessive sharpening, texture halos, glossy CGI skin, painterly strokes, fantasy healing magic, saintly halo, giant architecture, saturated neon or posed medical advertisement.",
-      "steps": [
-        {
-          "operation": "generate",
-          "revision": "2026-10-narrative-photographic",
-          "prompt": "Use case: photorealistic-natural\nAsset type: one dedicated nexus-messenger narrative CG, a candid near-future film still, full-bleed 16:9, native at least 1600x900.\nCharacter and duty: \"Seed Healer\", a real human physician-technician who repairs still-living memories and keeps the waking ember steady. In a small improvised care room, an older woman physician in a faded rose-gray work overshirt gently steadies an exhausted adult traveler's hand while reconnecting a fine flexible memory filament inside a palm-sized portable ember stabilizer. The traveler is awake, fully clothed and watching her, reassured by her quiet attention. The stabilizer rests safely between their hands on a padded support; its warm low light remains present. She uses a small blunt optical service probe on the device, never on human skin.\nStory and expression: the healer's face shows patient concentration and kindness rather than a theatrical smile. One hand supports the patient's uncertain grip, the other makes a tiny careful adjustment. A clean patch of flexible protective material and a modest aftercare kit sit within reach. The image expresses repairing what still works and allowing scars to remain, with no battle, gore or human injury.\nCamera and composition: eye-height 50mm medium two-person scene, observed quietly from beside the cot. The healer is the main character; both meaningful faces, their shared hands, the small ember device and aftercare materials remain in the central 80 percent with comfortable edge margins for a slight crop. People occupy about 55 to 65 percent of image height. Use the full width naturally, with a real cot, folded cloth and a soft curtain as context. This is active compassionate work, not a portrait icon or poster pose.\nLook and lighting: gentle window daylight filtered through a plain cloth curtain, normal contrast, soft realistic skin detail, ordinary wrinkles, gray hair tied back and natural fabric folds. Warm beige, faded rose and neutral worn metal, a very restrained amber device pulse. Moderate lens depth of field, soft highlight rolloff, fine unobtrusive grain. The room feels clean, modest and inhabited.\nConstraints: no text, letters, numbers, readable labels, UI, diagrams, logos, watermarks, collage or black borders. No HDR, excessive sharpening, texture halos, glossy CGI skin, painterly strokes, fantasy healing magic, saintly halo, giant architecture, saturated neon or posed medical advertisement.",
-          "outputFilename": "exec-89baa008-6967-4194-9346-9d2bbecdfc17.png",
-          "selected": true
-        }
+      "messengerId": "scarred_dawn",
+      "path": "game/assets/game/nexus/scarred_dawn.png",
+      "act": "统御核心",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4716879,
+      "sha256": "49011e9956f513015a51317f23c31a658fbd486bffc7fa535c191d3906bb5ce6",
+      "sourceSha256": "9b3743451db0bc3ffd3953e0ca0b955df55f9c65df5c98e32ca7d081f56d9a5c",
+      "nativeSize": [
+        3840,
+        2160
       ],
-      "briefZh": "续火医师在简洁护理室里扶稳来访者的手，用细小光学探针对便携火种装置接续记忆线，来访者抬眼看着她，神情逐渐安心。 通过持续照护与修补装置表现“修补仍在跳动的记忆”，对应精神稳定恢复、支援维修、余温护理等赠礼；没有战斗或人身伤害情境。",
-      "acceptanceZh": "已 view_image。医师的表情、探针手和被共同托住的火种构成中心动作，主要内容处于中央80%；柔和窗光、普通皱纹和玫灰衣料自然。未见明显手指畸形、文字、水印或图标化站姿，装置服务动作与人体清楚分离。",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "method": "original image preview",
-        "storyAndNaturalDetail": "accepted",
-        "sha256": "e42c1de82d417b4cdf808ca3ee9ae06edf57aeb53318c828be39cc2e477255e7"
-      }
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "A weathered woman with long dark hair and a cloth medical eye bandage, wearing a charcoal protective coat, checks her OLD repaired gauntlet against one knee at dawn. The far city is injured but lived in. No victory pose, warm muted sun and realistic slate debris. 残曦在晨光中收紧修补过的护臂，带着旧伤与最后一枚电池准备出发。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "6a64affebbd3866186107893f1e735ede4b6fae7c7d430a85e37582123bf9ca3",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "残曦在晨光中收紧修补过的护臂，带着旧伤与最后一枚电池准备出发。",
+      "acceptanceZh": "残曦的眼部旧伤、包扎和有磨痕的护臂得到保留，手指在收紧腕带。身后晨光柔和，未演成胜利姿态。"
+    },
+    {
+      "messengerId": "seed_healer",
+      "path": "game/assets/game/nexus/seed_healer.png",
+      "act": "噪声边境",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4651887,
+      "sha256": "3bde52b885cf4ebb71bb5b8e629d0a92718c573974475321c01b5a5f97dbd670",
+      "sourceSha256": "b477fa1e3fd3f7b74158fa3394bbaf61372e97a750dca4f6565367ede75e401a",
+      "nativeSize": [
+        3840,
+        2160
+      ],
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "A senior grey-haired woman in a faded rose linen blouse with an optical probe, carefully repairing a palm-sized ember device resting on a patient’s open palm on a daybed. Modest sunlit care room, restrained skin tones, seen at the hour of a home visit. 续火医师在来访者身边修复便携火种，观察火光和对方的神情。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "9c8906f5e2d29bd2ea10017545a44dc35328660526b80bf013df440058382607",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "续火医师在来访者身边修复便携火种，观察火光和对方的神情。",
+      "acceptanceZh": "续火医师靠在床边，病人的掌心稳稳托住火种装置，探针从上方接近接口。手指所属的人和受力位置都清楚。"
     },
     {
       "messengerId": "star_judge",
-      "act": 3,
       "path": "game/assets/game/nexus/star_judge.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 1978974,
-      "sha256": "d678aa450500db4735d4394ca2d9fd27e2a2aa2357867290679d7dda26c3a0fc",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-narrative-photographic",
-      "finalGenerationFilename": "exec-f37a599a-094d-44d2-bd06-2639f3d84a75.png",
-      "finalPrompt": "Use case: photorealistic-natural\nAsset: narrative messenger CG, Star Judge / 星衡官, whose role is to weigh the final choice.\nCreate a candid photographic 50 mm film still, 16:9, native 2048x1152 requested and at least 1600x900. Human-scale near-future realism, natural exposure, gentle optical detail, normal contrast and believable depth of field. This is a character performing their duty, not a posed portrait or icon.\n\nCharacter and action: an older South Asian woman with short silver-streaked hair and plain reading glasses wears a muted ocher work waistcoat over a soft charcoal shirt. She leans sideways over a compact chest-high calibration stand, carefully aligning a mechanical micrometer against a small optical targeting cartridge. Beside it, a protective-frequency capacitor rests in the other shallow cradle of the same balancing fixture. Her hands are precise and patient; her thoughtful face looks toward a visitor just outside the frame, as if explaining a serious tradeoff. After establishing the neutral calibration, she leaves the final adjustment dial turned toward the visitor rather than turning it for them. A visitor's relaxed hand at the edge of the fixture can suggest the conversation, but the Star Judge remains the main person.\n\nConnection to the setting: her gifts concern focused damage against major threats, precision targeting and stronger ember protection with costs elsewhere. The two finished components and measured calibration express these alternatives. Her belief is that the weight of a decision belongs to the person still able to choose. Convey that through respectful attention and an offered control, not through written words.\n\nSetting: a small quiet calibration room adjoining a refuge, ordinary shelves of spare parts, a worn chair, pale plaster, a window and practical matte equipment. Subtle warm brass and cream accents echo the title without costumes or star imagery. No grand tribunal, cosmic stage or giant architecture.\n\nPhotography: unposed three-quarter medium shot, 50 mm lens, realistic f/4 depth of field, soft cloudy window light with mild warm lamp fill. Natural skin and worn cotton, gentle metal reflections, slight grain, soft fine detail, no HDR, no glossy CGI.\n\nComposition: her body, expressive face, both hands, micrometer, targeting cartridge, protection capacitor and offered dial stay within the central 80 percent of the image. Keep key actions in the middle and upper part so a side-panel crop retains them. The frame should feel like witnessing a real calibration conversation, with the outer edges softly quiet, not symmetrical posing.\n\nAvoid: text, digits, readable scales, UI, logos, watermarks, border, collage; ceremonial robes, judge's costume, literal star-shaped pupils, magic scales, fantasy symbols, giant buildings, tiny humans, neon wash, sharpened outlines, plastic skin, game-3D look, painterly or illustrated appearance.",
-      "steps": [
-        {
-          "operation": "generate",
-          "revision": "2026-10-narrative-photographic",
-          "prompt": "Use case: photorealistic-natural\nAsset: narrative messenger CG, Star Judge / 星衡官, whose role is to weigh the final choice.\nCreate a candid photographic 50 mm film still, 16:9, native 2048x1152 requested and at least 1600x900. Human-scale near-future realism, natural exposure, gentle optical detail, normal contrast and believable depth of field. This is a character performing their duty, not a posed portrait or icon.\n\nCharacter and action: an older South Asian woman with short silver-streaked hair and plain reading glasses wears a muted ocher work waistcoat over a soft charcoal shirt. She leans sideways over a compact chest-high calibration stand, carefully aligning a mechanical micrometer against a small optical targeting cartridge. Beside it, a protective-frequency capacitor rests in the other shallow cradle of the same balancing fixture. Her hands are precise and patient; her thoughtful face looks toward a visitor just outside the frame, as if explaining a serious tradeoff. After establishing the neutral calibration, she leaves the final adjustment dial turned toward the visitor rather than turning it for them. A visitor's relaxed hand at the edge of the fixture can suggest the conversation, but the Star Judge remains the main person.\n\nConnection to the setting: her gifts concern focused damage against major threats, precision targeting and stronger ember protection with costs elsewhere. The two finished components and measured calibration express these alternatives. Her belief is that the weight of a decision belongs to the person still able to choose. Convey that through respectful attention and an offered control, not through written words.\n\nSetting: a small quiet calibration room adjoining a refuge, ordinary shelves of spare parts, a worn chair, pale plaster, a window and practical matte equipment. Subtle warm brass and cream accents echo the title without costumes or star imagery. No grand tribunal, cosmic stage or giant architecture.\n\nPhotography: unposed three-quarter medium shot, 50 mm lens, realistic f/4 depth of field, soft cloudy window light with mild warm lamp fill. Natural skin and worn cotton, gentle metal reflections, slight grain, soft fine detail, no HDR, no glossy CGI.\n\nComposition: her body, expressive face, both hands, micrometer, targeting cartridge, protection capacitor and offered dial stay within the central 80 percent of the image. Keep key actions in the middle and upper part so a side-panel crop retains them. The frame should feel like witnessing a real calibration conversation, with the outer edges softly quiet, not symmetrical posing.\n\nAvoid: text, digits, readable scales, UI, logos, watermarks, border, collage; ceremonial robes, judge's costume, literal star-shaped pupils, magic scales, fantasy symbols, giant buildings, tiny humans, neon wash, sharpened outlines, plastic skin, game-3D look, painterly or illustrated appearance.",
-          "outputFilename": "exec-f37a599a-094d-44d2-bd06-2639f3d84a75.png",
-          "selected": true
-        }
+      "act": "统御核心",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4697056,
+      "sha256": "d5295e9fc5cafd16ec2e245bcb61c739350515989e2c035af6864c96cc4cc714",
+      "sourceSha256": "f8ceb1f8331260a447ff6b0c00d89d58648d4bee0de89d8860cee52f65cc63b2",
+      "nativeSize": [
+        3840,
+        2160
       ],
-      "briefZh": "依据星衡官“称量最后一次选择”和“权重属于仍能作出选择的人”，以她校准两个方案部件并看向来访者的具体行动呈现职责。瞄准模块对应首领/精英与精确攻击赠礼，防护电容对应火种屏障和抗性；最终调整盘朝向来访者，表达成本需由选择者承担。暖赭色衣物呼应源码色彩。",
-      "acceptanceZh": "已通过 view_image 检查：使者正在使用测量器，视线与来访者形成交流，身体、双手、两种部件和校准盘均集中画面中央80%；人物自然，动作非端正摆拍。光线柔和、普通校准室、正常对比，未见明显手部畸形、可读文字、水印或图标化表现。",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "method": "original image preview",
-        "storyAndNaturalDetail": "accepted",
-        "sha256": "d678aa450500db4735d4394ca2d9fd27e2a2aa2357867290679d7dda26c3a0fc"
-      }
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "A silver-haired elderly woman with reading spectacles and ochre work vest, at her precise brass bench balance. She aligns two small machined weights on supported trays and looks over her glasses toward the visitor; no magical floating scales. 星衡官校准瞄准与防护部件，望向来访者，等待最后的选择。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "0b8f6684432de809fc4c2a28557ac8775af1d0dc085ce5d101aac18b3367f4da",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "星衡官校准瞄准与防护部件，望向来访者，等待最后的选择。",
+      "acceptanceZh": "星衡官把两个砝码分别放到左右盘上，横梁有固定支点。她越过眼镜看向来访者，动作和视线互相配合。"
     },
     {
       "messengerId": "winter_listener",
-      "act": 2,
       "path": "game/assets/game/nexus/winter_listener.png",
-      "width": 1672,
-      "height": 941,
-      "bytes": 1910730,
-      "sha256": "6f628cfe84bdb25e91d3685a8675e471d21c4e916d9a058aaf91d9c893e48cff",
-      "generationMode": "built-in imagegen",
-      "styleRevision": "2026-10-narrative-photographic",
-      "finalGenerationFilename": "exec-6c2394cf-7697-48e6-bc25-c56751cd14ae.png",
-      "finalPrompt": "Make one precise anatomical correction to this natural live-action Winter Listener scene. Remove the extra gloved hand and forearm touching the door-frame sensor just behind the left side of the man's head. That isolated hand is an unwanted third limb. Leave the contact sensor attached to the frame and its listening cable intact, with no hand holding it. The man must have exactly two arms: his visible near arm extends forward in the existing gentle wait gesture, and his other arm hangs naturally at his side as already shown. Preserve his face, gaze, hair, jacket, the foreground companion, snow, shelter, lighting, camera framing and natural soft photographic texture exactly. Do not add anything or change the mood. Keep the image free of text, logos, UI and watermarks.",
-      "steps": [
-        {
-          "operation": "generate",
-          "revision": "2026-10-narrative-photographic",
-          "prompt": "Use case: photorealistic-natural. Nexus messenger Winter Listener from Mindrealm Bastion: he makes the impact arrive slowly and treats quiet as time to respond.\nA near-future pressure listener pauses a companion at the entrance of a small winter service shelter. He is an East Asian man in his late thirties with wind-tousled dark hair, slightly cold-reddened cheeks and a calm, alert expression. He wears a faded blue-gray insulated work jacket, a plain wool neck warmer and old protective gloves. A small wired earpiece lets him hear a contact microphone clamped to the metal door frame. One hand is carefully adjusting the rubber-mounted damping sleeve beside the sensor; the other extends low and flat in a clear, gentle wait gesture toward a companion just outside the frame. His eyes remain on the snowy passage, listening for the pressure surge to settle. No heroic pose, no hand held to an ear, no weapon.\nThe companion is only a soft partial shoulder near an edge, beginning to pause in response. The contact microphone, a small mechanical mass damper, cable and plain adjustment knob are useful physical tools. The action connects sensing an approaching shock, slowing its transmission and buying time for another person. No magic freezing or glowing sound waves.\nUse a candid eye-level 35mm medium shot from just beside the hatch. The listener's face, tuning hand, wait gesture and sensor occupy the central 80 percent, filling around 55 percent of the full image. Keep the important hands and face in the upper and middle area. A small shelter, damp door gasket, hanging work gloves and snow just beyond the threshold support the story. The snowy exterior is soft and modest, without giant architecture or a panoramic blizzard.\nSoft overcast snow light fills the shelter naturally, with quiet blue-gray wool, dull cream paint and normal skin warmth. Gentle contrast, normal highlight range and soft photographic detail. This is a thoughtful waiting moment in a real cold workplace. The full nexus image will be shown as one panel, so no large artificial blank UI column.\nPhotographic style: a naturally exposed 35mm or 50mm live-action near-future drama still. Soft practical diffuse light, moderate depth of field, normal dynamic range, gentle highlight roll-off, real skin and fabric wear with small imperfections. Let expressions, gestures and story objects carry the scene. Background architecture is supportive and softly rendered. No HDR, over-sharpening, crunchy texture, plastic skin, glossy game-render look, aggressive orange-and-teal grading, poster posing, giant face portraits, illustration, magic, robes or medieval hoods. No readable text, numerals, logos, graphic interface, watermark, border, black bars or collage. Believable hands, anatomy, tools and physical connections. Complete 16:9 landscape, at least 1600x900.",
-          "outputFilename": "exec-fbd29306-bd23-4213-bcbb-562de6de9bee.png",
-          "selected": false
-        },
-        {
-          "operation": "edit",
-          "revision": "2026-10-narrative-photographic",
-          "prompt": "Make one precise anatomical correction to this natural live-action Winter Listener scene. Remove the extra gloved hand and forearm touching the door-frame sensor just behind the left side of the man's head. That isolated hand is an unwanted third limb. Leave the contact sensor attached to the frame and its listening cable intact, with no hand holding it. The man must have exactly two arms: his visible near arm extends forward in the existing gentle wait gesture, and his other arm hangs naturally at his side as already shown. Preserve his face, gaze, hair, jacket, the foreground companion, snow, shelter, lighting, camera framing and natural soft photographic texture exactly. Do not add anything or change the mood. Keep the image free of text, logos, UI and watermarks.",
-          "outputFilename": "exec-6c2394cf-7697-48e6-bc25-c56751cd14ae.png",
-          "selected": true,
-          "inputFilenames": [
-            "exec-fbd29306-bd23-4213-bcbb-562de6de9bee.png"
-          ]
-        }
+      "act": "记忆工厂",
+      "width": 2400,
+      "height": 1350,
+      "bytes": 4313287,
+      "sha256": "c5dac22570c54e5b8fd468904cab8714e56e12545ebd251af368baa0b68d96e4",
+      "sourceSha256": "3b0fe8e6600c2759f87ec82a8654109c12bc7469158c243549fb15107a1b2ac6",
+      "nativeSize": [
+        3840,
+        2160
       ],
-      "briefZh": "听雪客在风雪中的小型检修舱门口，通过门框接触式传感器监听尚未抵达的冲击，以平稳的拦停手势让同伴留在安全处等待。把“安静，是给自己留下反应的时间”与减速、压力吸收的职责表现为现场判断和保护他人的行动。",
-      "acceptanceZh": "初稿传感器旁出现多余手臂，第二次仅移除该处肢体。复核后两条手臂关系正常，拦停手势、耳机、接触传感器与关注同伴的眼神清楚；风雪散射光自然，没有神秘法术、可读乱码或水印。",
-      "coordinatorReview": {
-        "visualReviewed": true,
-        "method": "original image preview",
-        "storyAndNaturalDetail": "accepted",
-        "sha256": "6f628cfe84bdb25e91d3685a8675e471d21c4e916d9a058aaf91d9c893e48cff"
-      }
+      "generationMode": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "finalPrompt": "A middle-aged East Asian man in a blue quilted work jacket and a single headset, visibly affected by the cold, holding one open gloved palm up to stop his companion inside a repair booth. Frame-mounted contact sensor and a white snowy exterior. 听雪客在雪中的哨所监听远处冲击，抬手示意同行者暂缓前进。 The frozen moment BEFORE a choice; do not depict any resolution. Realistic editorial photograph for 心域防线 (Mindrealm Bastion), a signal-governed civilian city. Anchor the frame in this PARTICULAR locale, person, colors and time of day; practical equipment adapted by offset-frequency survivors. Avoid casts from the other stations. One quiet right edge for the UI. Believable anatomical contact, articulated shoulders, correct reflection planes and shadow direction. Natural exposure, realistic cloth and skin tonal gradients, moderate contrast, modest lens falloff instead of digital sharpening. No edge halos, decorative text or graphic overlay.",
+      "promptSha256": "66bd56de80ff6df941728341446317f3f40a089eb2fe6eebf449ef8c447b6d4b",
+      "referenceImages": 0,
+      "revision": 1,
+      "briefZh": "听雪客在雪中的哨所监听远处冲击，抬手示意同行者暂缓前进。",
+      "acceptanceZh": "戴手套的手掌朝向同伴，门框传感器和桌面仪器都有固定位置。舱内暖灯与室外雪天把前后景分开。"
     }
-  ],
-  "updatedOn": "2026-10-20"
+  ]
 }

@@ -55,6 +55,20 @@ test('video focus silences game audio without changing or losing volume preferen
  }finally{audio.dispose();}
 });
 
+test('opening an event plays a short paper recording through the interface volume',async()=>{
+  const audio=harness();
+  try{
+    assert.match(AUDIO_FILES.page,/rpg-audio\/bookFlip2\.ogg$/);
+    audio.buffers.set('page',{duration:.43});
+    audio.setVolumes({ui:0});await audio.play('page');assert.equal(audio.activeEffects.size,0);
+    audio.setVolumes({ui:.5});await audio.play('page');
+    const voice=audio.interactionVoice;
+    assert.equal(voice.source.buffer,audio.buffers.get('page'));
+    assert.ok(voice.source.stops[0]-voice.source.started[0]<.45);
+    assert.equal(voice.gain.gain.events.at(-1).value,0);
+  }finally{audio.dispose();}
+});
+
 test('click and deployment use distinct short tonal sections with a zero-ended envelope on the UI bus',async()=>{
   const records={};
   for(const name of ['click','deploy','hover']){

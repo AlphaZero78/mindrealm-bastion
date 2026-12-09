@@ -1,5 +1,6 @@
 import {eventFor,towers} from './core/content.js';
-import {eventStory,eventArtPath} from './core/event-stories.js';
+import {eventStory} from './core/event-stories.js';
+import {eventLandscape} from './view/event-illustration.js';
 import {eventPreview} from './core/state.js';
 import {eventModifierInfo} from './core/event-balance.js';
 import {inventoryStatus,items} from './core/inventory.js';
@@ -33,17 +34,42 @@ export function eventScene(state,hud){
   const preview=eventPreview(state,index),fx=choice.effects;
   return `<article class="event-choice ${preview.canChoose?'':'unavailable'}" data-event-card="${index}" style="--order:${index}"><div class="event-action-track"><button class="event-choice-button" data-action="event-choice" data-index="${index}" aria-expanded="false" aria-controls="event-confirmation-${index}" ${preview.canChoose?'':'disabled'}><strong class="event-option-title">${e(story.choices[index].label)}</strong><span class="event-effects-body"><span class="event-result">${eventEffectRows(preview.details,preview.failures)}</span><span class="event-choice-cue" aria-hidden="true">${icon('arrow')}</span></span><span class="event-choice-hint" ${preview.canChoose?'hidden':''}>条件不足</span></button><button type="button" class="event-confirmation" id="event-confirmation-${index}" data-action="event-confirm" data-index="${index}" aria-label="确认：${e(story.choices[index].label)}" hidden>${icon('check')}<span>确认</span></button></div>${fx.recycle?`<label class="event-material">回收库存构造<select data-event-unit="${index}" aria-label="选择要回收的库存构造">${bag.stored.map(u=>`<option value="${u.uid}" ${u.uid===preview.recycleUid?'selected':''}>${e(towers[u.type].name)} T${u.tier}${u.branch||''} · ${u.uid}</option>`).join('')||'<option value="">没有可回收的库存构造</option>'}</select></label>`:''}${fx.consume_item?`<label class="event-material">需交出的道具<select data-event-item="${index}" aria-label="选择要交出的道具">${bag.items.map(item=>`<option value="${item.uid}" ${item.uid===preview.itemUid?'selected':''}>${e(items[item.type].name)}</option>`).join('')||'<option value="">没有可交换的道具</option>'}</select></label>`:''}</article>`;
  }).join('');
- const art=eventArtPath(data.id);
- return `<main class="app-shell event-screen">${hud}<section class="event-stage ${outcome?'is-outcome':''}" aria-label="${e(event.title)}"><div class="event-landscape"><img class="event-atmosphere" src="${art}" alt="" aria-hidden="true"><div class="event-aperture"><img class="event-cg" src="${art}" alt="${e(event.title)}的场景插画" fetchpriority="high"></div></div><div class="event-shade" aria-hidden="true"></div><div class="event-location">${outcome?'事件回响':'未知信号'}</div><div class="event-story-wrap"><div class="event-story"><header class="event-title-ribbon"><h2>${e(event.title)}</h2><button type="button" class="event-skip" data-action="event-skip" hidden>显示全文</button></header><p class="event-prose">${e(branch?branch.text:story.intro)}</p></div></div><div class="event-options-wrap"><div class="event-options" aria-label="${outcome?'事件结果':'可选行动'}">${options}${!outcome&&data.designVersion===2?'<button class="event-decline" data-action="event-decline">保留资源，继续赶路</button>':''}</div></div></section></main>`;
+ return `<main class="app-shell event-screen">${hud}<section class="event-stage ${outcome?'is-outcome':''}" aria-label="${e(event.title)}">${eventLandscape(data.id,event.title)}<div class="event-shade" aria-hidden="true"></div><div class="event-location">${outcome?'事件回响':'未知信号'}</div><div class="event-story-wrap"><div class="event-story"><header class="event-title-ribbon"><h2>${e(event.title)}</h2><button type="button" class="event-skip" data-action="event-skip" hidden>显示全文</button></header><p class="event-prose">${e(branch?branch.text:story.intro)}</p></div></div><div class="event-options-wrap"><div class="event-options" aria-label="${outcome?'事件结果':'可选行动'}">${options}${!outcome&&data.designVersion===2?'<button class="event-decline" data-action="event-decline">保留资源，继续赶路</button>':''}</div></div></section></main>`;
 }
 
-export function revealEvent(stage){
+// The instrument and the illustration remain connected while the decision is signed.
+// Only changed HUD values or slots are patched, including inventory paid to an event.
+function patchHud(live,next){
+ if(live.isEqualNode(next))return;
+ if(live.nodeType!==next.nodeType||live.nodeName!==next.nodeName){live.replaceWith(next.cloneNode(true));return;}
+ if(live.nodeType===Node.TEXT_NODE){live.nodeValue=next.nodeValue;return;}
+ for(const attr of [...live.attributes])if(!next.hasAttribute(attr.name))live.removeAttribute(attr.name);
+ for(const attr of next.attributes)if(live.getAttribute(attr.name)!==attr.value)live.setAttribute(attr.name,attr.value);
+ if(live.childNodes.length!==next.childNodes.length){live.replaceChildren(...next.childNodes);return;}
+ const children=[...next.childNodes];
+ children.forEach((node,i)=>patchHud(live.childNodes[i],node));
+}
+
+export function refreshEventScene(main,markup){
+ const template=document.createElement('template');template.innerHTML=markup;
+ const next=template.content,stage=main.querySelector('.event-stage');
+ patchHud(main.querySelector('.run-hud'),next.querySelector('.run-hud'));
+ stage.classList.toggle('is-outcome',!!next.querySelector('.is-outcome'));
+ stage.classList.remove('choices-enter','event-revealing','play-entrance','awaiting-print');
+ for(const selector of ['.event-location','.event-prose','.event-options']){
+  const live=stage.querySelector(selector),fresh=next.querySelector(selector);
+  if(!live.isEqualNode(fresh))live.replaceWith(fresh);
+ }
+}
+
+export function revealEvent(stage,{lead=stage.classList.contains('is-outcome')?85:250}={}){
  const prose=stage.querySelector('.event-prose'),options=stage.querySelector('.event-options'),skip=stage.querySelector('.event-skip');
  const full=prose.textContent,letters=Array.from(full),spoken=document.createElement('span'),waiting=document.createElement('span');
  const accessible=document.createElement('span');accessible.className='sr-only';accessible.textContent=full;
  spoken.setAttribute('aria-hidden','true');waiting.setAttribute('aria-hidden','true');waiting.style.visibility='hidden';waiting.textContent=full;
- prose.replaceChildren(accessible,spoken,waiting);options.inert=true;skip.hidden=false;stage.classList.add('event-revealing');
- const started=performance.now(),lead=stage.classList.contains('is-outcome')?70:190,duration=Math.min(1500,Math.max(500,letters.length*15));
+ const receipt=stage.classList.contains('is-outcome');
+ prose.replaceChildren(accessible,spoken,waiting);options.inert=!receipt;skip.hidden=false;stage.classList.add('event-revealing');
+ const started=performance.now(),duration=Math.min(1350,Math.max(440,letters.length*13));
  let raf=0,last=0,done=false;
  function finish(immediate=false){
   if(done)return false;done=true;cancelAnimationFrame(raf);
@@ -56,7 +82,7 @@ export function revealEvent(stage){
    stage.classList.remove('play-entrance');revealContent(options);
   }else{
    prose.textContent=full;
-   if(immediate)stage.classList.remove('play-entrance');else stage.classList.add('choices-enter');
+   if(immediate)stage.classList.remove('play-entrance');else if(!receipt)stage.classList.add('choices-enter');
   }
   if(focused)options.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
   return true;

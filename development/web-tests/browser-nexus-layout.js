@@ -5,6 +5,15 @@ async page=>{
  await page.evaluate(()=>{const q=window.__mindrealm;q.getSettings().reducedMotion=true;q.getSettings().tutorial=false;q.newRun('nexus-live');});
  const opening=await page.evaluate(()=>({phase:window.__mindrealm.getState().phase,items:window.__mindrealm.getState().inventory.items.length,cards:document.querySelectorAll('[data-action="nexus-gift"]').length}));
  if(opening.phase!=='nexus'||opening.items!==0||opening.cards!==3)throw Error(JSON.stringify(opening));
+ const originalViewport=page.viewportSize()||await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
+ await page.setViewportSize({width:390,height:844});
+ const portrait=await page.locator('.nexus-cg').evaluate(async image=>{
+  await image.decode();
+  const art=image.getBoundingClientRect(),gifts=document.querySelector('.gift-counter').getBoundingClientRect();
+  return {width:art.width,height:art.height,artBottom:art.bottom,giftsTop:gifts.top,fit:getComputedStyle(image).objectFit};
+ });
+ if(portrait.fit!=='contain'||Math.abs(portrait.width/portrait.height-16/9)>.01||portrait.artBottom>portrait.giftsTop+1)throw Error('Portrait gift panel must sit below the entire illustration '+JSON.stringify(portrait));
+ await page.setViewportSize(originalViewport);
  const original=await page.evaluate(()=>JSON.stringify(window.__mindrealm.getState()));
  await page.locator('[data-action="nexus-gift"]').first().click();await page.keyboard.press('Escape');
  if(original!==await page.evaluate(()=>JSON.stringify(window.__mindrealm.getState())))throw Error('Cancel changed nexus state');

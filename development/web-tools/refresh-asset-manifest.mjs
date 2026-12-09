@@ -3,6 +3,8 @@ import { readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { towers, enemies, messengers, events } from '../../game/web/core/content.js';
+import { CONTENT_STICKERS, UI_STICKERS, iconAssetPath } from '../../game/web/view/sticker-icons.js';
+import { CONTROL_ICONS } from '../../game/web/view/control-icons.js';
 import { AUDIO_FILES } from '../../game/web/view/audio.js';
 import { ENTITY_ART } from '../../game/web/view/entity-art.js';
 import { MODEL_PORTRAITS } from '../../game/web/view/model-portraits.js';
@@ -17,6 +19,7 @@ const licensePaths = [
   'game/assets/third_party/game-icons/LICENSE.txt',
   'game/assets/third_party/fusion-pixel-font/OFL.txt',
   'game/assets/third_party/kenney/sci-fi-sounds/License.txt',
+  'game/assets/third_party/kenney/rpg-audio/License.txt',
   'game/assets/third_party/opengameart/singularity/LICENSE.txt',
   'game/assets/third_party/opengameart/dark-sci-fi-audio/LICENSE.txt',
   'game/assets/third_party/node/LICENSE.txt',
@@ -72,7 +75,11 @@ export async function runtimeAssetPaths(root = projectRoot) {
     ...Object.values(PV_ASSETS).map(path => path.slice(1)),
     ...[BOULDER_MODEL,...Object.values(ROCK_MAPS)].map(path=>path.slice(1)),
     ...cssAssets,
-    ...Object.values(messengers).map(m=>`assets/third_party/game-icons/${m.art}.svg`),
+    ...Object.entries(CONTENT_STICKERS).flatMap(([group, entries]) => Object.keys(entries).map(id => iconAssetPath(group, id).slice(1))),
+    ...Object.keys(UI_STICKERS).map(id => iconAssetPath('ui', id).slice(1)),
+    ...CONTROL_ICONS.map(id => iconAssetPath('control', id).slice(1)),
+    ...Object.values(messengers).map(m => iconAssetPath('symbol', m.art).slice(1)),
+    ...['brand', 'frontier', 'factory', 'core'].map(id => iconAssetPath('seal', id).slice(1)),
     ...Object.keys(events).map(id=>`assets/game/events/${id}.png`),
     ...Object.values(NEXUS_ART).map(art=>art.path.slice(1)),
     ...Object.values(MODEL_PORTRAITS).map(art=>art.path.slice(1)),

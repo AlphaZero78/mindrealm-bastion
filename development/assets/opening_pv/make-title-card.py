@@ -34,7 +34,7 @@ def main():
     background = np.uint8(np.clip(background + grain, 0, 255))
     image = Image.fromarray(background).resize((width, height), Image.Resampling.BICUBIC)
     draw = ImageDraw.Draw(image)
-    # Geometry comes from game/web/favicon.svg; only the cinematic palette changes.
+    # The film keeps the original title emblem in its cinematic palette.
     def emblem_points(points):
         return [((960 + (x - 32) * 1.35) * scale, (314 + (y - 32) * 1.35) * scale) for x, y in points]
     outer = emblem_points([(32, 7), (54, 21), (54, 45), (32, 57), (10, 45), (10, 21), (32, 7)])

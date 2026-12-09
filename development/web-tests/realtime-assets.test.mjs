@@ -88,18 +88,19 @@ test('CG provenance covers the live assets with exact sizes, hashes and recorded
       const data = await bytes(art.path);
       assert.equal(createHash('sha256').update(data).digest('hex'), art.sha256, art.path);
       assert.equal(data.readUInt32BE(16), art.width); assert.equal(data.readUInt32BE(20), art.height); assert.equal(data.length, art.bytes);
-      assert.ok(['built-in imagegen', 'Cursor GenerateImage'].includes(art.generationMode));
-      const selected = art.steps.filter(step => step.selected); assert.equal(selected.length, 1);
-      assert.equal(selected[0].prompt, art.finalPrompt); assert.equal(selected[0].outputFilename, art.finalGenerationFilename);
-      if (art.nativeSize) assert.deepEqual(art.nativeSize, [art.width, art.height]);
-      if (art.generationMode === 'Cursor GenerateImage') {
-        assert.equal(art.promptScope, 'source-brief'); assert.ok(art.promptRecordNote); assert.match(art.sourceSha256, /^[a-f0-9]{64}$/); assert.deepEqual(selected[0].referenceImages, []);
+      assert.ok(['built-in imagegen', 'OpenAI Images API'].includes(art.generationMode));
+      assert.equal(createHash('sha256').update(art.finalPrompt).digest('hex'), art.promptSha256);
+      assert.match(art.sourceSha256, /^[a-f0-9]{64}$/);
+      assert.ok(art.nativeSize[0] >= art.width && art.nativeSize[1] >= art.height, art.path);
+      const references = art.references ?? [];
+      assert.equal(art.referenceImages, references.length, art.path);
+      for (const reference of references) {
+        assert.match(reference.masterSha256, /^[a-f0-9]{64}$/);
+        assert.match(reference.uploadSha256, /^[a-f0-9]{64}$/);
+        assert.ok(reference.bytes > 0 && reference.bytes <= 250_000, art.path);
       }
-      assert.ok(art.briefZh && art.acceptanceZh);
-      for (const step of art.steps) {
-        assert.ok(step.prompt); assert.ok(step.outputFilename);
-        if (step.operation === 'edit') assert.ok(step.inputFilenames?.length);
-      }
+      if (references.length) assert.equal(art.operation, 'edit', art.path);
+      assert.ok(art.revision >= 1 && art.briefZh && art.acceptanceZh);
     }
   }
 });

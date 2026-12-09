@@ -1,0 +1,3183 @@
+{
+  "version": "0.1.11",
+  "assets": [
+    {
+      "id": "event--abandoned_relay",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/abandoned_relay.png",
+      "masterSha256": "602a5b76714e61cbb7672027bcef74cfbf4080b510dc7f190135012f4c602951"
+    },
+    {
+      "id": "event--archived_voice",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/archived_voice.png",
+      "masterSha256": "c7c8d88bd312087324629e19502e476b703baca7af796faf044c4aede1ce495b"
+    },
+    {
+      "id": "event--assembly_line",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/assembly_line.png",
+      "masterSha256": "34283f833b9501f18a33ee5383e87e76dd7a43d80a895a2849d3bdc74b48fb20"
+    },
+    {
+      "id": "event--breach_plan",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/breach_plan.png",
+      "masterSha256": "e95f622b56718d21684ca846255a2588912db991949fe38ef33734c46324a2e9"
+    },
+    {
+      "id": "event--clean_signal",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/clean_signal.png",
+      "masterSha256": "e2ed2a22a021dced9a1529fbff6f99b7524db65e4193f8fb6f9f3e41484af63f"
+    },
+    {
+      "id": "event--closed_shop",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/closed_shop.png",
+      "masterSha256": "a33b387a6966daff4fae4f25ab0c297fe2bea600361b21cb6f552e609ae32a3e"
+    },
+    {
+      "id": "event--control_key",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/control_key.png",
+      "masterSha256": "453c82050d01900ac9d3cb384c18a932c188293d8006be18d8e1a9a595ede460"
+    },
+    {
+      "id": "event--cooling_well",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/cooling_well.png",
+      "masterSha256": "00c1e22b121e74ec1a77ed8dd9151bd609ea30209ad6ca96c471941b04050707"
+    },
+    {
+      "id": "event--defense_clinic",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/defense_clinic.png",
+      "masterSha256": "5e8e084b560b42da280a2aaf6e4e0482acf99906a826112bff94b67e26f69a4e"
+    },
+    {
+      "id": "event--echo_foundry",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/echo_foundry.png",
+      "masterSha256": "a0d2c72f63ba7383c0d112dc3ed28858df90706fdbbc678016543f3548104a72"
+    },
+    {
+      "id": "event--false_memory",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/false_memory.png",
+      "masterSha256": "42fb12f62ea44da775335ef29c1f13ca995bb4c65068cabdc43145bc9d4fa9b2"
+    },
+    {
+      "id": "event--field_brewer",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/field_brewer.png",
+      "masterSha256": "0cea1c6e7fd74aa1d553b5fcd79635a2a5c20ec4df006d8adfd1d164e13b171c"
+    },
+    {
+      "id": "event--final_broadcast",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/final_broadcast.png",
+      "masterSha256": "a08e9dd769b01f0947d4f17a90ae6857199bfc7b9c43c987eccd1271c6436901"
+    },
+    {
+      "id": "event--forbidden_archive",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/forbidden_archive.png",
+      "masterSha256": "50d8d5cf6f4f73f906e427c290178fdbf047c71317a5fe28b49b0887d1b695c1"
+    },
+    {
+      "id": "event--frequency_twin",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/frequency_twin.png",
+      "masterSha256": "1377fe3cfde1f86fe586840b9f125be7705d5cdc255d9ec62a48e934b26aa658"
+    },
+    {
+      "id": "event--identity_checkpoint",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/identity_checkpoint.png",
+      "masterSha256": "55f7af166bac800cf0493d1ffff769f8c15041cdbbed6f29b7df9c76ecde65e1"
+    },
+    {
+      "id": "event--last_logistics",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/last_logistics.png",
+      "masterSha256": "cfa5cddb8de3472c3049a7812ee49adfb0e7a3e4888ce8bc3f3349e089fc6fbe"
+    },
+    {
+      "id": "event--last_workshop",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/last_workshop.png",
+      "masterSha256": "eeda4b1d1d58c72f357d2a093c926344c4d0b13c347cb62d34a538fd8dc8e19a"
+    },
+    {
+      "id": "event--lost_courier",
+      "revision": 4,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/lost_courier.png",
+      "masterSha256": "204c3724e934085b32b8330ab0166898ad93a4317677f1ceabd9ec7551019b5b",
+      "feedback": "女人的手怎么回事",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "max",
+      "complexity": "high"
+    },
+    {
+      "id": "event--maintenance_strike",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/maintenance_strike.png",
+      "masterSha256": "51297221a3c450291487dcf15674359c3e2ce82acf94fbd54766c16e6a13db88"
+    },
+    {
+      "id": "event--many_voices",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/many_voices.png",
+      "masterSha256": "7e06f020b38ec682b3176b7122d1ea0c5f89586008b6cf528f6c6b2e3d4024c6"
+    },
+    {
+      "id": "event--mass_memory",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/mass_memory.png",
+      "masterSha256": "6de80517e48cfee8b824f681d9d975e9a0c519ab35e898aaad55bb8f2daf6064"
+    },
+    {
+      "id": "event--memory_press",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/memory_press.png",
+      "masterSha256": "674d8a5ef3f8d90da20454ef943ac5362c0f97281970146f4a0f31c6d0c7f4aa"
+    },
+    {
+      "id": "event--memory_tax",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/memory_tax.png",
+      "masterSha256": "415a2aeed6520cc6501bb5652717e2a9d81e4c00b57470d953c2a61a5b82d32b"
+    },
+    {
+      "id": "event--narrow_channel",
+      "revision": 3,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/narrow_channel.png",
+      "masterSha256": "a96f308613d160674cecd8af2992ceab312c3f3e6af032158f16bd991a5d9356",
+      "feedback": "手臂扭曲",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "max",
+      "complexity": "high"
+    },
+    {
+      "id": "event--noise_market",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/noise_market.png",
+      "masterSha256": "df345a15b73656bb1b4224313c8306b5f5f728cb628e8fac6acf8372da26e021"
+    },
+    {
+      "id": "event--quiet_room",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/quiet_room.png",
+      "masterSha256": "bae6536c3e2cbbb31e70546fecf89f046e4403a73b2c0396050be37ab21bda5f"
+    },
+    {
+      "id": "event--resistance_pool",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/resistance_pool.png",
+      "masterSha256": "5d7808e540c366d46c0a0c615310e6aec237289fe46d7a2c560ce3b28dd358c7"
+    },
+    {
+      "id": "event--resonance_storm",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/resonance_storm.png",
+      "masterSha256": "480a4809ac21886fd72a57992f9ae17c38356f114b8c46bed43b4095ebcc965b"
+    },
+    {
+      "id": "event--resonance_vault",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/resonance_vault.png",
+      "masterSha256": "5fc14faf85ea1ca5ff777150fcad70657f2f3cb537993ef995ba89daf77df2ca"
+    },
+    {
+      "id": "event--scrap_bridge",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/scrap_bridge.png",
+      "masterSha256": "9e3251d9bac2186732d23d86052cb1346e7cc543e7e5613f5c299224cca75a5f"
+    },
+    {
+      "id": "event--signal_distillery",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/signal_distillery.png",
+      "masterSha256": "9f48d14524ec97cd2c46f8f4859558f71a3253f9068be30934dfac13386f93a9"
+    },
+    {
+      "id": "event--silent_exchange",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/silent_exchange.png",
+      "masterSha256": "fab4cd88cfacb9c365c9ed232928572020c8ca017d3ea6d564b802fc4dc38e0f"
+    },
+    {
+      "id": "event--split_identity",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/split_identity.png",
+      "masterSha256": "4a6f07708fe2870dcea4830937336f2fe11815ed185cc12c5c8474972654bd31"
+    },
+    {
+      "id": "event--stress_test",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/stress_test.png",
+      "masterSha256": "8deb3132d2edb7953d6af3d7d3dfc7a99c569bb4a84c378c953c736ac8d27d30"
+    },
+    {
+      "id": "event--unstable_lift",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/events/unstable_lift.png",
+      "masterSha256": "1a6864b1d9a8bbfb0bfe5a9afd902c704a03eecf64e9f1e110d4c35f47b39eaf"
+    },
+    {
+      "id": "nexus--archive_child",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/archive_child.png",
+      "masterSha256": "4804fb838a1853121656596cfaa9881ffcb4f45089dfe7f6682df3a9995039db"
+    },
+    {
+      "id": "nexus--chorus_weaver",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/chorus_weaver.png",
+      "masterSha256": "1ad94bc4897006e4fcb8d6df20a3a1295ae26191624e2026b7ae674372d1a585"
+    },
+    {
+      "id": "nexus--crystal_cartographer",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/crystal_cartographer.png",
+      "masterSha256": "5d9e2c39568a6c31e1b6b6d87c1e72fc67dba2ec650e195fdf8964d99e30ba5a"
+    },
+    {
+      "id": "nexus--far_watcher",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/far_watcher.png",
+      "masterSha256": "0158b675f94f2748c0a9ec9f826ea21b3e516536e10e9b2264adf56e3558d7c4"
+    },
+    {
+      "id": "nexus--foreign_voice",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/foreign_voice.png",
+      "masterSha256": "6cf66f2baef606d5a93ebcf22db1358112d61af740d707d6143d46f77407aa0a"
+    },
+    {
+      "id": "nexus--gate_archivist",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/gate_archivist.png",
+      "masterSha256": "bf6a3e8a38660d67bd5f93cdcaf2bb833253e0cb89bfaff01a702e5765b62d2f"
+    },
+    {
+      "id": "nexus--oath_keeper",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/oath_keeper.png",
+      "masterSha256": "f2b6427e4b6f3f46f50b226398372612e9786a16f0c3fd2103ae92fb19902539"
+    },
+    {
+      "id": "nexus--pulse_diver",
+      "revision": 3,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/pulse_diver.png",
+      "masterSha256": "a71cf56fad61aa3a25c8ca2a75f049b7a5c159d17df8b0bd2379a8457e4f6699",
+      "feedback": "手臂扭曲",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "max",
+      "complexity": "high"
+    },
+    {
+      "id": "nexus--scarred_dawn",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/scarred_dawn.png",
+      "masterSha256": "9b3743451db0bc3ffd3953e0ca0b955df55f9c65df5c98e32ca7d081f56d9a5c"
+    },
+    {
+      "id": "nexus--seed_healer",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/seed_healer.png",
+      "masterSha256": "b477fa1e3fd3f7b74158fa3394bbaf61372e97a750dca4f6565367ede75e401a"
+    },
+    {
+      "id": "nexus--star_judge",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/star_judge.png",
+      "masterSha256": "f8ceb1f8331260a447ff6b0c00d89d58648d4bee0de89d8860cee52f65cc63b2"
+    },
+    {
+      "id": "nexus--winter_listener",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/nexus/winter_listener.png",
+      "masterSha256": "3b0fe8e6600c2759f87ec82a8654109c12bc7469158c243549fb15107a1b2ac6"
+    },
+    {
+      "id": "plate--chapter-frontier",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/pv/chapter-frontier.jpg",
+      "masterSha256": "920722ca6b84f634283d2b9299f02e3dba8fd03f9eff2ae14af7cc9e8805e201"
+    },
+    {
+      "id": "plate--chapter-factory",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/pv/chapter-factory.jpg",
+      "masterSha256": "3eb3dc2fdc3f6959b4402c841dd3a11f1ed938165e89c2b0a3ca73a764f1461f"
+    },
+    {
+      "id": "plate--menu-core",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/pv/menu-core.jpg",
+      "masterSha256": "287cf5973f6af0064740a2e4587a178517fb8f366d2036e9968e331a8cad523f"
+    },
+    {
+      "id": "plate--opening-pv-poster",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/pv/opening-pv-poster.jpg",
+      "masterSha256": "c568ab593166924390db9f4a51d42cd62c2c3e4bc96ebf80a59d334698168088"
+    },
+    {
+      "id": "relics--elevated_lens",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--elevated_lens.webp",
+      "masterSha256": "6d29658e1850596cdd9582fd5348da6c992a5b061b9188dfb613fbc6477f0cc7"
+    },
+    {
+      "id": "relics--clear_horizon",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--clear_horizon.webp",
+      "masterSha256": "9601529b02661c52d6772878c8740c3b71c36c498cd1850f375e36778ac9ce06"
+    },
+    {
+      "id": "relics--skyhook_rounds",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--skyhook_rounds.webp",
+      "masterSha256": "26b1db36bc9e0100c17391cd90c7d5bf3e91af1f71101ce90d4a5898ae1a9486"
+    },
+    {
+      "id": "relics--calibrated_scope",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--calibrated_scope.webp",
+      "masterSha256": "7d5bcc62a327ae52f37c5bcb06c58ffa153414e030ae7ae362903af5b1f261c3"
+    },
+    {
+      "id": "relics--overlook_protocol",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--overlook_protocol.webp",
+      "masterSha256": "68dd046f69e2de5390235ffce34ab5cadfbbe3e4468129a5281259ea05599914"
+    },
+    {
+      "id": "relics--impact_lattice",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--impact_lattice.webp",
+      "masterSha256": "b86d25142d7fb4256dd31d764812f79a1ff2d12e824a44522d3689ed7e68d830"
+    },
+    {
+      "id": "relics--return_current",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--return_current.webp",
+      "masterSha256": "5d6e4e546cae4aa304516f80fe2b5e69e7c4e2314033c7af71a183071a644cd7"
+    },
+    {
+      "id": "relics--cheap_relocation",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--cheap_relocation.webp",
+      "masterSha256": "9662757921e67986a02c6d29f2bbaeab392683aacbec08bf9286746442c3dbb0"
+    },
+    {
+      "id": "relics--repair_reserve",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--repair_reserve.webp",
+      "masterSha256": "2e7e15bad2011428ab504d1c1a10a5744aa4b449d82bd9b467b04bfe7420ad22"
+    },
+    {
+      "id": "relics--lasting_anchor",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--lasting_anchor.webp",
+      "masterSha256": "886c14006687c1a3c7cc9dd186895ab6a9b48bbeed9b0d0d275804a3b2bfc51a"
+    },
+    {
+      "id": "relics--mesh_network",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--mesh_network.webp",
+      "masterSha256": "ab3fee4392a46b22e7c5626fe6711520d29ce925c4309eef46e517e79f673796"
+    },
+    {
+      "id": "relics--shared_clock",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--shared_clock.webp",
+      "masterSha256": "0c8047f58720d5ffd107fd437d8c9b527909a808c7b4d21acb8e549d3745f15d"
+    },
+    {
+      "id": "relics--maintenance_loop",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--maintenance_loop.webp",
+      "masterSha256": "46fe395c5cac275665b14a3b9295bcba199325374497a41335b54d75a23a478b"
+    },
+    {
+      "id": "relics--redundant_relay",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--redundant_relay.webp",
+      "masterSha256": "384bfce617336b1e259813c5f1b12687eee5902b1e95c96eac98f6ecd4fd277f"
+    },
+    {
+      "id": "relics--local_shield",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--local_shield.webp",
+      "masterSha256": "b910addf841f0a421b8239034bb08e6e430ab4b9c08775f6528b8690f31250ad"
+    },
+    {
+      "id": "relics--distant_silence",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--distant_silence.webp",
+      "masterSha256": "ddce2b15cf54a0191afe89c3da9686e6444d3644abc0001a1a96dd6b66839855"
+    },
+    {
+      "id": "relics--resistance_prism",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--resistance_prism.webp",
+      "masterSha256": "51b822824405a357852585105661f29108accb1bdc53973c693c5bc7c6f49be0"
+    },
+    {
+      "id": "relics--slow_decay",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--slow_decay.webp",
+      "masterSha256": "37eb3ac7495232ada74457245d1a0db9e6bcbf21cbc8f410f1540100cc702f21"
+    },
+    {
+      "id": "relics--clean_kill",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--clean_kill.webp",
+      "masterSha256": "e2b4ab4d7de382f2ee7bb71e79c5d78dcd4d12f6227b9f9859aac6ff70b9c83a"
+    },
+    {
+      "id": "relics--pulse_absorber",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--pulse_absorber.webp",
+      "masterSha256": "ca257297ac38888e0d1fe85b71f226a49721ae5a07e6c1e5a28a3566abbf53b8"
+    },
+    {
+      "id": "relics--redline_amplifier",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--redline_amplifier.webp",
+      "masterSha256": "7c149e1704b5da34fd246fb502e39db2a3128c04b56c0743f738778a1efe296f"
+    },
+    {
+      "id": "relics--crisis_focus",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--crisis_focus.webp",
+      "masterSha256": "b3e57f432c8b3aba5a997205222a45e06e2620baaf475b3566230ec1622cfac4"
+    },
+    {
+      "id": "relics--pain_filter",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--pain_filter.webp",
+      "masterSha256": "9926f660febe7072a1ed74d8e3b02d54d1337156eb10da1d955a63b9894625f3"
+    },
+    {
+      "id": "relics--final_resolve",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--final_resolve.webp",
+      "masterSha256": "197d72095ee9b5ef6cf9c323eba57c9dd0152707d29f3d58bce1375559a2c32b"
+    },
+    {
+      "id": "relics--volatile_clarity",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--volatile_clarity.webp",
+      "masterSha256": "d9573ee3fcc0349b5358448f377f8de586eb14af22cdc1833093a2eadc2002be"
+    },
+    {
+      "id": "relics--wide_channel",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--wide_channel.webp",
+      "masterSha256": "a7d0b1f0b73a8eafaa753213a640b69f824ff29a889fd6c0cc376d03cf1f435c"
+    },
+    {
+      "id": "relics--compact_encoding",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--compact_encoding.webp",
+      "masterSha256": "eedc57dfd4efcc57f1aff9c5dcfadff21ea2f6fa6bb338990e0b203ebe674262"
+    },
+    {
+      "id": "relics--overload_buffer",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--overload_buffer.webp",
+      "masterSha256": "50389d365c1b68fb00afe037e90a6b833863533845c88a888524eb05beda95f6"
+    },
+    {
+      "id": "relics--signal_dividend",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--signal_dividend.webp",
+      "masterSha256": "a5fcf1fc93b8beee4917c30cb1b3d3f415fc049d647c4da0fca5e0f2e13662ff"
+    },
+    {
+      "id": "relics--relay_efficiency",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--relay_efficiency.webp",
+      "masterSha256": "4cb5c7f570115c37c9d55f5eef9ba9244b4874c59da67d98d4a2b2c04d676169"
+    },
+    {
+      "id": "relics--nexus_horizon",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_horizon.webp",
+      "masterSha256": "85a8c1e6b9345f11b3dcc684c3542621d9dd0ea98d9d32e33440ab05d3a1ea49"
+    },
+    {
+      "id": "relics--nexus_lens",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_lens.webp",
+      "masterSha256": "ac784d01db2bbb41fa9fd896d923e18e9aa48d8ae9aa0db6514c7208ca77b358"
+    },
+    {
+      "id": "relics--nexus_terraces",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_terraces.webp",
+      "masterSha256": "24c050124c7ad1f9b44f62a5bd4b0960461378c2c7fb447f6a9361276ba464f4"
+    },
+    {
+      "id": "relics--nexus_watchline",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_watchline.webp",
+      "masterSha256": "51f412f49b77fea9720cc5d525ef5dfc0134f62d42040814692c507c8c789046"
+    },
+    {
+      "id": "relics--nexus_floating_stairs",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_floating_stairs.webp",
+      "masterSha256": "67923d3af58fb86ee7035875593e8609fcb18f57250235df094a86ecf27e7a1f"
+    },
+    {
+      "id": "relics--nexus_target_notes",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_target_notes.webp",
+      "masterSha256": "9650ed6d379f3455ad94eea431fdc1239b69593e33ea3f23f3d373b941f2d3e2"
+    },
+    {
+      "id": "relics--nexus_bastion",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_bastion.webp",
+      "masterSha256": "b51a012cb5bc9c6457659039c57c97f22a8428d2bbaa2b80927c29ab1db4e767"
+    },
+    {
+      "id": "relics--nexus_thorns",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_thorns.webp",
+      "masterSha256": "45cd01cb8f4e08be86ebc94e219a2171c77b33f2dccb697e0720c8fdcbf1689f"
+    },
+    {
+      "id": "relics--nexus_sentinel",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_sentinel.webp",
+      "masterSha256": "c3fb1e353ef52789f49de042ab2b233ddb1ee862ca40c083b571f52fa4e2ff1a"
+    },
+    {
+      "id": "relics--nexus_shared_burden",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_shared_burden.webp",
+      "masterSha256": "3ec6d3c2fe46c6e9c9692ead054ab6a9be5831b4b3204845e34686bebd94a761"
+    },
+    {
+      "id": "relics--nexus_rebuke",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_rebuke.webp",
+      "masterSha256": "b0325204cc099c19760277faf10cca7ce03ab34e4ae8e403f99ed9090c9a069e"
+    },
+    {
+      "id": "relics--nexus_watch_rotation",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_watch_rotation.webp",
+      "masterSha256": "6cfa73691a37817d7b89c338c88894057a13b946f9fe7950513f87d72ef248b6"
+    },
+    {
+      "id": "relics--nexus_second_skin",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_second_skin.webp",
+      "masterSha256": "3b48a35bcc0378bd80b93f5acbaad55f30dbabb5fb160c818cfa740203455b34"
+    },
+    {
+      "id": "relics--nexus_stitch",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_stitch.webp",
+      "masterSha256": "5e11604a311e66d1f2941b9aea9af53652c9a889a1b659f7535ab6cdbab4b8b9"
+    },
+    {
+      "id": "relics--nexus_aftercare",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_aftercare.webp",
+      "masterSha256": "0df5afeb9df5f32a4501824d0953ff04a2514b4f825d6320f9057da5a64e1e59"
+    },
+    {
+      "id": "relics--nexus_patchwork",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_patchwork.webp",
+      "masterSha256": "6f22ddf03d775cef7f79b686185a840e84f76c9ebee470dfffe67528d1821e2f"
+    },
+    {
+      "id": "relics--nexus_calm_pulse",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_calm_pulse.webp",
+      "masterSha256": "1711d5114d4da6bf4159e66c3ce34d8c3d2397d4fa6de890554d223da44b4ff7"
+    },
+    {
+      "id": "relics--nexus_suture",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_suture.webp",
+      "masterSha256": "ed69b6e15fd59b793e893eee8a290d33e8999ff975f3011241819c201a7c5156"
+    },
+    {
+      "id": "relics--nexus_credit",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_credit.webp",
+      "masterSha256": "dd275d1143747a4dbbaa329f30f3e5ff6da054b587d15d388e0c4711e1a76d1f"
+    },
+    {
+      "id": "relics--nexus_blueprint",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_blueprint.webp",
+      "masterSha256": "5bd81325da704c5de0e4df6bf66031c763875f6763e68198e968deb878fd6b87"
+    },
+    {
+      "id": "relics--nexus_small_voices",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_small_voices.webp",
+      "masterSha256": "6146870313bad7c34d205ee91b26a71e08fb29c71ed665c402f640255143881a"
+    },
+    {
+      "id": "relics--nexus_portable_archive",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_portable_archive.webp",
+      "masterSha256": "e60fd81f923b604fba2dd8a1104d8b2f7c774108317f4b5f159fbcbd36647dc9"
+    },
+    {
+      "id": "relics--nexus_study_credit",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_study_credit.webp",
+      "masterSha256": "fa7311d2d0412943d2275af7f7d2e91c33d1dd2e3c0e02e4e68ab05c19c72a91"
+    },
+    {
+      "id": "relics--nexus_thrifty",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_thrifty.webp",
+      "masterSha256": "d8c9d076e9bcfa297a0a0563732c06eb5dc0fee3b85d63dec8ac696f1b731b60"
+    },
+    {
+      "id": "relics--nexus_crown",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_crown.webp",
+      "masterSha256": "f05d3657215db3f190ba3ffd70334e66d50dbd3261a3eb36fac212ec9d62a81f"
+    },
+    {
+      "id": "relics--nexus_skyfire",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_skyfire.webp",
+      "masterSha256": "a801aca2cd6c0fe548cb693499fa656c71852eeaf2b2eb8c15c42f2aee92dba2"
+    },
+    {
+      "id": "relics--nexus_airlock",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_airlock.webp",
+      "masterSha256": "f60c04a39d0ca6bf09bcd8c140bbd5d3801d44560364c3d21efb97c291caf28a"
+    },
+    {
+      "id": "relics--nexus_crossfire",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_crossfire.webp",
+      "masterSha256": "c115ecc188bfd6589b1e06912f17b9b53c6868f13614763a3c9b1a536837737e"
+    },
+    {
+      "id": "relics--nexus_survey_wings",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_survey_wings.webp",
+      "masterSha256": "6ce8708099555862709aa433c4094065b61f6fc745a0120878649f2df4e553e0"
+    },
+    {
+      "id": "relics--nexus_moving_terrace",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_moving_terrace.webp",
+      "masterSha256": "306c72071e4f851f2446f97f39b31c858d3d9efa837becd26f44f9bde117edea"
+    },
+    {
+      "id": "relics--nexus_choir",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_choir.webp",
+      "masterSha256": "7042953da086214dd219c5460fc4bc622c8b906c79885d2c26b285f340798aed"
+    },
+    {
+      "id": "relics--nexus_clock",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_clock.webp",
+      "masterSha256": "07afa9f06e741a0ecfbcf6a40cd7ee14336815470a37f8891a955b3f95f2175e"
+    },
+    {
+      "id": "relics--nexus_open_channel",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_open_channel.webp",
+      "masterSha256": "7e6e6ba3511ca5184ecb6363eeb48d46489d2ef513fe471a3c86839b89b34ace"
+    },
+    {
+      "id": "relics--nexus_harmonic_bridge",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_harmonic_bridge.webp",
+      "masterSha256": "2a52bc2bd012a1f8e9133ca564ebedab86ce72ba458ef05aeded6c550a18f829"
+    },
+    {
+      "id": "relics--nexus_auxiliary_bus",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_auxiliary_bus.webp",
+      "masterSha256": "be43c23cf7cb066627ab3c23bc676b5402022e6c8bfcda2be60807ec15f65d03"
+    },
+    {
+      "id": "relics--nexus_resonant_workshop",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_resonant_workshop.webp",
+      "masterSha256": "5d7f069ee79c086dc2ce3f0b58b1e6b7de8fc49d57b326ccc631d0e8bfdd7c32"
+    },
+    {
+      "id": "relics--nexus_stillness",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_stillness.webp",
+      "masterSha256": "b388946c811dc39f08e90cac7117ba8f584184c05f0bacc3dd3e832a612d0052"
+    },
+    {
+      "id": "relics--nexus_silence",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_silence.webp",
+      "masterSha256": "58cfe2177ee9e03b04d0fd23e481bec9a44af606aae6e0c4f37d45a28970aaf5"
+    },
+    {
+      "id": "relics--nexus_distance",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_distance.webp",
+      "masterSha256": "dc3eed88927cde8524a28c1ac4b184c2428791fbdb931bbe9c337b0577f6cd2f"
+    },
+    {
+      "id": "relics--nexus_quiet_margin",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_quiet_margin.webp",
+      "masterSha256": "e5b69db90de818fca516e73b1dd329654c51feb89cf16809b9b9185e17e544d0"
+    },
+    {
+      "id": "relics--nexus_distant_snow",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_distant_snow.webp",
+      "masterSha256": "34de26dacb5e347744479e113583b231955ee36437ac124c0c5c1d91f0c34197"
+    },
+    {
+      "id": "relics--nexus_slow_echo",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_slow_echo.webp",
+      "masterSha256": "603bf818759f15014ce19914cb7893374f7ccd6b3911a5467a302abd37c63c64"
+    },
+    {
+      "id": "relics--nexus_red_tide",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_red_tide.webp",
+      "masterSha256": "17cd306fd0dbb94ac56da627a7d3467194e615a8577f851cdd69551720cdd7b5"
+    },
+    {
+      "id": "relics--nexus_lifeline",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_lifeline.webp",
+      "masterSha256": "728dc6be3a05bf577ea9303b70b151047ba94c3ac1d2a635a6702608a52190df"
+    },
+    {
+      "id": "relics--nexus_sacrifice",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_sacrifice.webp",
+      "masterSha256": "8841d0456ceffdfb358e100bd17e9ce4aea7b755dbafe66191b84d558007dbe2"
+    },
+    {
+      "id": "relics--nexus_deep_reserve",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_deep_reserve.webp",
+      "masterSha256": "538c6c01fdc0ed6a48701a6553358b79b9905870dbd7984006c8d28e53fffbd5"
+    },
+    {
+      "id": "relics--nexus_survival_pulse",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_survival_pulse.webp",
+      "masterSha256": "8214efb12e8a096806e7febca7c8c6061d3f7376dfa013f3bb4ec2ffb8b9694f"
+    },
+    {
+      "id": "relics--nexus_return_tide",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_return_tide.webp",
+      "masterSha256": "f13d4453674006c7d67403b6afdd78b17844c9ae63046969e3caf031bd06cc04"
+    },
+    {
+      "id": "relics--nexus_verdict",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_verdict.webp",
+      "masterSha256": "e11ede60aeffa06df2496580d31fee8bb9f6c683fb8eabd7d8cf955b3d3235bc"
+    },
+    {
+      "id": "relics--nexus_precision",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_precision.webp",
+      "masterSha256": "345b4460d8fa740ad650b44aa1dfaf1a44aa0d7f59efe176e364da813ea6d099"
+    },
+    {
+      "id": "relics--nexus_quiet_end",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_quiet_end.webp",
+      "masterSha256": "4a2cbb6f54d601fbd20be2e2659dfbf09481ff3d5200cf91483658198422e8b1"
+    },
+    {
+      "id": "relics--nexus_decree_breaker",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_decree_breaker.webp",
+      "masterSha256": "2582dec435958fba0e9e6e39af6c7df140a3c7b9965d4a6ddf1d4729a78a5530"
+    },
+    {
+      "id": "relics--nexus_last_measure",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_last_measure.webp",
+      "masterSha256": "da691a86102631b0e1f18b9779c8ea0f52105dbf9caf418754295a28cf290872"
+    },
+    {
+      "id": "relics--nexus_signal_dam",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_signal_dam.webp",
+      "masterSha256": "3fc6bcbaf5eb0025902cf5c428194bfe0cc58a223fc1589e4020b79fa947d878"
+    },
+    {
+      "id": "relics--nexus_ensemble",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_ensemble.webp",
+      "masterSha256": "64051cde2678a712dd1a760b381d4fa293aa53f098e0518ca381d1b87a8755d5"
+    },
+    {
+      "id": "relics--nexus_few",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_few.webp",
+      "masterSha256": "e458df947a424c53890ea69019e9a693da5d3e186508a04d1ce43a3fb5745840"
+    },
+    {
+      "id": "relics--nexus_many",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_many.webp",
+      "masterSha256": "863030979afdab9751c1a2d14eb4a8b34fd9554fb2ccd66a3347c8fa778cad5e"
+    },
+    {
+      "id": "relics--nexus_open_ensemble",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_open_ensemble.webp",
+      "masterSha256": "99819267523aac52aa358e2948261de289c4445eacee2bd6f972912416c35611"
+    },
+    {
+      "id": "relics--nexus_soloist",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_soloist.webp",
+      "masterSha256": "4ce5d4c608b6d0ee88602eb0163f1eb0aac8bce99043f7b9ecc897521365c5f3"
+    },
+    {
+      "id": "relics--nexus_first_notes",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_first_notes.webp",
+      "masterSha256": "8480afd1a3fb993447fa30c1e7f4159a37a98a3e9f9887213c7bbe011df1294b"
+    },
+    {
+      "id": "relics--nexus_legacy",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_legacy.webp",
+      "masterSha256": "14e52b5819d4285c2ae25f0642e0f90afa9b964ac9cedae515b3f92d52ca6294"
+    },
+    {
+      "id": "relics--nexus_reserve",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_reserve.webp",
+      "masterSha256": "22b1a45b84db3a81670939396940b107f70d39b444d17ce866ce9e326b63d114"
+    },
+    {
+      "id": "relics--nexus_home",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_home.webp",
+      "masterSha256": "0184c4f92584d4a2dbf542094a1b137fa5b194efd24d3f162f5031c2cd78fbcb"
+    },
+    {
+      "id": "relics--nexus_last_blueprint",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_last_blueprint.webp",
+      "masterSha256": "fca694d512f922f1503706153b0c583250d3bc2cdbd044a1f3b57010c8a55908"
+    },
+    {
+      "id": "relics--nexus_unspent_signal",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_unspent_signal.webp",
+      "masterSha256": "f962e1b885cd204959d57367daead9cf1906021e5da09319387b9e0d3178d956"
+    },
+    {
+      "id": "relics--nexus_archive_cart",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_archive_cart.webp",
+      "masterSha256": "685b77bba7ad6e248d12fef95ed19c29c4a1e77dabc4b0303b0f6530859171b9"
+    },
+    {
+      "id": "relics--nexus_last_stand",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_last_stand.webp",
+      "masterSha256": "40358f977d5cb56a33bc978636a3086a2db439de4e11b3ac686b527492a252ce"
+    },
+    {
+      "id": "relics--nexus_rebirth",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_rebirth.webp",
+      "masterSha256": "683b7b7c9cc89585114254eca1b79f2af3a4cc7fc26186069f84f80040ff6267"
+    },
+    {
+      "id": "relics--nexus_final_charge",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_final_charge.webp",
+      "masterSha256": "64bc6cabc0f17506fa0a42519063a6e0f39036f298f11d45986c1d4b664127b8"
+    },
+    {
+      "id": "relics--nexus_daybreak_guard",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_daybreak_guard.webp",
+      "masterSha256": "67003965de596887ac07e06dd0a6cd14e2000da15c0528f79ea53b987599496b"
+    },
+    {
+      "id": "relics--nexus_ember_return",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_ember_return.webp",
+      "masterSha256": "3eec1339c7bc31423a06cb249fa00d3c95c1a04a6890dd424ecd2344f861bff0"
+    },
+    {
+      "id": "relics--nexus_dawn_overclock",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/relics--nexus_dawn_overclock.webp",
+      "masterSha256": "bd839b0589429dcbfab0e0a71254f1444d6605ee6c97da248163064684244067"
+    },
+    {
+      "id": "talents--height_mastery",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--height_mastery.webp",
+      "masterSha256": "b2b79689a448182e4f3ac24975cfdbad886abf253e97794eab99c0006f4cf359"
+    },
+    {
+      "id": "talents--target_solution",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--target_solution.webp",
+      "masterSha256": "74b17a6650611542b069c18c86470f05ce40a266e35c5dc363badbff6778293b"
+    },
+    {
+      "id": "talents--clear_line",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--clear_line.webp",
+      "masterSha256": "3401b7bcec7635a05afb94b45cc33de0d7d2cf9f5af9f1a33dd9b087679086a1"
+    },
+    {
+      "id": "talents--mortar_math",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--mortar_math.webp",
+      "masterSha256": "af715d5e54ca91fb5a190ae543338bb9012f66a41837e528c60e210561a673dd"
+    },
+    {
+      "id": "talents--unbroken_line",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--unbroken_line.webp",
+      "masterSha256": "8116339fd6b4512a8cce7272b568ea81210c2c34c2a2d6ce4835be397761bc94"
+    },
+    {
+      "id": "talents--counter_rhythm",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--counter_rhythm.webp",
+      "masterSha256": "74253fb5327d46363b563248665128d38113b30df243b51cd3affb6d63cbaa86"
+    },
+    {
+      "id": "talents--hardened_footing",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--hardened_footing.webp",
+      "masterSha256": "82f1df6624d967deec4f05dcb85ac34c9b2baecce3dde754c41ecb5c0c3f16a9"
+    },
+    {
+      "id": "talents--field_patch",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--field_patch.webp",
+      "masterSha256": "c690b73c6b69bdbb0060729d87dbac2c9980afefa105c53b1566f48133966a2f"
+    },
+    {
+      "id": "talents--linked_support",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--linked_support.webp",
+      "masterSha256": "917b6abc33b837670871a715c7a740a0be4ca293fe83f5609964c83908a03fec"
+    },
+    {
+      "id": "talents--triage_logic",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--triage_logic.webp",
+      "masterSha256": "9761500f1db1f5c8dbf65005498781deb67bae0aa4aba8f368813e0060d35df2"
+    },
+    {
+      "id": "talents--shield_memory",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--shield_memory.webp",
+      "masterSha256": "5dc421f39b8325b05b8fb3f15c0ccd72004cae4b013303dd0c0cfc519c8fb1ca"
+    },
+    {
+      "id": "talents--distributed_clock",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--distributed_clock.webp",
+      "masterSha256": "c64465398117eafea3adefc5e6e20714ce5d8c98c5532980b11de6c02ed285f1"
+    },
+    {
+      "id": "talents--distance_doctrine",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--distance_doctrine.webp",
+      "masterSha256": "223131a8663a77dc2b8a74d93dbc88e070f5308815f024be135ec237081d0ee6"
+    },
+    {
+      "id": "talents--resistance_memory",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--resistance_memory.webp",
+      "masterSha256": "b215cb6e1465de9cf5d17eb877be02b0014a7fb326c29934b4c72b0e135db138"
+    },
+    {
+      "id": "talents--early_warning",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--early_warning.webp",
+      "masterSha256": "404bf271c73987b4b28760d6be93dbbc8f68d65ac9698db9cbd23a9e2ca256b5"
+    },
+    {
+      "id": "talents--soft_impact",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--soft_impact.webp",
+      "masterSha256": "ed7e91872fe9889bb10604c5d9b2c440e320fa05a02de21cf636b7a33fcd25e5"
+    },
+    {
+      "id": "talents--crisis_accuracy",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--crisis_accuracy.webp",
+      "masterSha256": "228069ef39739c9157ec0e3c0f73aacb91e4a3bd2dc71996772bcd09937a6b97"
+    },
+    {
+      "id": "talents--calm_aftershock",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--calm_aftershock.webp",
+      "masterSha256": "723cd74c78d2a27fd8f913bc49f0df6c5e3921791e10abdffbb8855e965732cb"
+    },
+    {
+      "id": "talents--risk_conversion",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--risk_conversion.webp",
+      "masterSha256": "dff275afae3e06d8b2bb2ec734111d501ecbe13c77980ae9015e3c357b39a63d"
+    },
+    {
+      "id": "talents--wakeful_rage",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--wakeful_rage.webp",
+      "masterSha256": "e1ac5960f9c30d847b031f6969a6ce7c4fc0de68eb4e5f83c7f4bb952e62bcd5"
+    },
+    {
+      "id": "talents--expanded_bus",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--expanded_bus.webp",
+      "masterSha256": "17f1d0a76bd0b15a86d621cb8d594c209ce9fda1272995c1f7146b41aab830b6"
+    },
+    {
+      "id": "talents--graceful_overload",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--graceful_overload.webp",
+      "masterSha256": "f954044a31454971ecdb366e05205fa04761fbf83122712b4bda260806d62d42"
+    },
+    {
+      "id": "talents--priority_channel",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--priority_channel.webp",
+      "masterSha256": "f81b43e7f87468110d15add597a2f8b749e4518032224bb1f26d66b0e823f9ff"
+    },
+    {
+      "id": "talents--relay_feedback",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/talents--relay_feedback.webp",
+      "masterSha256": "3ed4fb9fa3b56a16817c841b395e281f2e5b0556ccc627b384f59418147736ff"
+    },
+    {
+      "id": "items--clarity",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--clarity.webp",
+      "masterSha256": "3d55565c77efcaba6b7f9ced671c4c0433e265191d3e047b21e6dad6f56ece45"
+    },
+    {
+      "id": "items--repair_foam",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--repair_foam.webp",
+      "masterSha256": "9525615f263f630fa97a5b216e3126861dcb2a68b14a2e56b8301f08a44af126"
+    },
+    {
+      "id": "items--focus_cell",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--focus_cell.webp",
+      "masterSha256": "59ea68df10682113607a721bb9780e1bafa0c761bada1a57fc545d2f0ad5f1b0"
+    },
+    {
+      "id": "items--stasis",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--stasis.webp",
+      "masterSha256": "1a4733da966c610fd15551e204397089589c80d391b600a920951e6675d909fd"
+    },
+    {
+      "id": "items--overclock",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--overclock.webp",
+      "masterSha256": "fd986a429cc45546ed8032dc85921a8b5f914b656ee180ed19b34216504964c0"
+    },
+    {
+      "id": "items--barrier",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--barrier.webp",
+      "masterSha256": "36e127bd08d5acd8f528304ed47de5a8526e7ea4627acc213b22e78ff8748312"
+    },
+    {
+      "id": "items--insulator",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--insulator.webp",
+      "masterSha256": "d2f259087a1aa0c5bff5f1dcc6f5cbc1252d614de16d89f00e64716589ae1740"
+    },
+    {
+      "id": "items--pulse_bomb",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--pulse_bomb.webp",
+      "masterSha256": "4dbed5f77aa03cedf0cd8fbb13c7f62316b7444aeea89b5092a9314076abbc7d"
+    },
+    {
+      "id": "items--cleanser",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--cleanser.webp",
+      "masterSha256": "45f14b2caa4c91525f82f38b0f2bc8e0fbe9f8e6d00028f21014d8528616d914"
+    },
+    {
+      "id": "items--fortify",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/items--fortify.webp",
+      "masterSha256": "9b4028311e9f3f3229353eca8208677179ca5054c0242e5f66b0242501914609"
+    },
+    {
+      "id": "messengers--far_watcher",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--far_watcher.webp",
+      "masterSha256": "9cd3a80bc1109b93de92333ef03781ea39917c49968d2cbb972d10d6d8c79afe"
+    },
+    {
+      "id": "messengers--oath_keeper",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--oath_keeper.webp",
+      "masterSha256": "3a1f03c0ddc9c9fb8901b3114f0dc1ba9d674cce6449abd1bdca76f6d7dda167"
+    },
+    {
+      "id": "messengers--seed_healer",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--seed_healer.webp",
+      "masterSha256": "b1d4b48b7b73c1d4669cc9c460ddcc582a3ba388a13500c455c8ee631b862a6e"
+    },
+    {
+      "id": "messengers--archive_child",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--archive_child.webp",
+      "masterSha256": "81a7547629a4aa0b76e43950fd5f3ad02a5433bf9c6a6997532f7a9dbd0a18a1"
+    },
+    {
+      "id": "messengers--crystal_cartographer",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--crystal_cartographer.webp",
+      "masterSha256": "0b4aafb0d56173fffa338e2acc645294334a946deb310cece5a0374ad6e6ccae"
+    },
+    {
+      "id": "messengers--chorus_weaver",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--chorus_weaver.webp",
+      "masterSha256": "ee3ba12f2ae36303a1c86cebfa591f662b39200691757fa829512a1a648296fe"
+    },
+    {
+      "id": "messengers--winter_listener",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--winter_listener.webp",
+      "masterSha256": "56ae072fe9801e750715ae36eda583f079f7cd5b46cfd819ca578adfc5c43d06"
+    },
+    {
+      "id": "messengers--pulse_diver",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--pulse_diver.webp",
+      "masterSha256": "ee5bfd5c6ba9679909723a3f432fafaf65555587c92ca393f4f33c76b155b430"
+    },
+    {
+      "id": "messengers--star_judge",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--star_judge.webp",
+      "masterSha256": "9392c5989c32141626c230b999a354365b4fbf852d2c2c49a2f102c36e1e731a"
+    },
+    {
+      "id": "messengers--foreign_voice",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--foreign_voice.webp",
+      "masterSha256": "0330deec55165133116b5d97fa95bbf46bd03fb063e13d32674c10a197d8b805"
+    },
+    {
+      "id": "messengers--gate_archivist",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--gate_archivist.webp",
+      "masterSha256": "544f05ea0c27746f8c229397f5bf8b8c569ba57123bc018e7cd15b75eca973e0"
+    },
+    {
+      "id": "messengers--scarred_dawn",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/messengers--scarred_dawn.webp",
+      "masterSha256": "74bcc0c9007eeaa8216c56a53c76da8bf154dbd344a6c1ea3bf9623997562da6"
+    },
+    {
+      "id": "ui--heart",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--heart.webp",
+      "masterSha256": "e2444e72bc5acd709e336dedf0a731f3a6df63ab99d03c764cef0c4e58fda334"
+    },
+    {
+      "id": "ui--repair",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--repair.webp",
+      "masterSha256": "824f983ae591c99fe6bc8382d359639f8811dfcec3f4b25dfba1590896d6b016"
+    },
+    {
+      "id": "ui--snow",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--snow.webp",
+      "masterSha256": "7d4a7846375e6df7609c6ae65ec553aa21ab2afae92cf9092c96d28676cb826a"
+    },
+    {
+      "id": "ui--attack",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--attack.webp",
+      "masterSha256": "520a85812e14dcfbafd8751829372ce4b4dbbffdf583b45f759d37cf5a23ef2a"
+    },
+    {
+      "id": "ui--resistance",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--resistance.webp",
+      "masterSha256": "d4453746fa5066deec285d63e8a07ec45646b2138ff9706fe6464e1bc9c3962a"
+    },
+    {
+      "id": "ui--burst",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--burst.webp",
+      "masterSha256": "1c3195564b59f3500be9fe577f65325f94df6ad9039d0aebefc3169b517e06c4"
+    },
+    {
+      "id": "ui--armor",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--armor.webp",
+      "masterSha256": "9a48487b6d1d66ef221f3dfebc33848157fb78f5a9f5aab0e13ef99fa1ca0721"
+    },
+    {
+      "id": "ui--battle",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--battle.webp",
+      "masterSha256": "dee1c9d587cc85b29f266d653448b23905e0cbfcf760b9206cf6b7a309d7dd6f"
+    },
+    {
+      "id": "ui--elite",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--elite.webp",
+      "masterSha256": "c91ec738d616abf34a8ecf76b9e1bc54d64a82da68a899aa1d54a589610ee636"
+    },
+    {
+      "id": "ui--boss",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--boss.webp",
+      "masterSha256": "766bcf78dd4d9edf74671f5697a08a4091bea000ce492614cc80c3525799363b"
+    },
+    {
+      "id": "ui--camp",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--camp.webp",
+      "masterSha256": "8f1cc7044a1dfb05a56bec7029c5401b3614268b5ff171f31e2119db66f06bc7"
+    },
+    {
+      "id": "ui--workshop",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--workshop.webp",
+      "masterSha256": "c27f42060efc53e5202b47244436dcbe97ea454204f85bee7296ce2abe5d5355"
+    },
+    {
+      "id": "ui--shop",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--shop.webp",
+      "masterSha256": "ffdbde9dc20ab58a663424954299c7c7f99e2c6193047e350af8436ea7a8342a"
+    },
+    {
+      "id": "ui--treasure",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--treasure.webp",
+      "masterSha256": "81e4ce0b916a10eb5e3fd430a7df5d262b0f174066ad10957ba12e4895550759"
+    },
+    {
+      "id": "ui--event",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--event.webp",
+      "masterSha256": "41a5b5b3bb07364c09c37a1bb3609a8922fba3b96528ee1a309028b6f94c3836"
+    },
+    {
+      "id": "ui--unknown",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--unknown.webp",
+      "masterSha256": "4902cbfce41cef9054f2e34677a50526f4227171954a565b9af87c207c350ed2"
+    },
+    {
+      "id": "ui--spirit",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--spirit.webp",
+      "masterSha256": "9c74613863adafad060432af2ebf7ef58e5925aab08591a846284f8d8ca6e08b"
+    },
+    {
+      "id": "ui--focus",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--focus.webp",
+      "masterSha256": "15a74c7e4c7a8d4b42e0595166438767069c9c52b986ba06068e52329b3de4aa"
+    },
+    {
+      "id": "ui--bandwidth",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--bandwidth.webp",
+      "masterSha256": "8ef6c673ffaf3af26039a8bcbc5f6287d90c7c44f4f5a1cfcf5961d4b7b24668"
+    },
+    {
+      "id": "ui--depth",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--depth.webp",
+      "masterSha256": "5e1f2e289d41e062d88b72988bc094ac6135b2b316487e0f555b062be8129134"
+    },
+    {
+      "id": "ui--map",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--map.webp",
+      "masterSha256": "6e6af4418ab1c5bf648bbcbcb88fb5189a97c6cb453796e47026bdfe1593f67b"
+    },
+    {
+      "id": "ui--settings",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--settings.webp",
+      "masterSha256": "994b42a0d6376e48ef85613ef7ac794fe15c7d349348c0fd42b53e053fd575fe"
+    },
+    {
+      "id": "ui--book",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--book.webp",
+      "masterSha256": "ecdff5090fee21221ebdeb9b4d813831ed74932b47afdab1aac4d6e8abaccce7"
+    },
+    {
+      "id": "ui--play",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--play.webp",
+      "masterSha256": "0c36ae0004fd02ceb0c1db81c9f1c0f3988da2dee7d6021d71c9558f7bebed45"
+    },
+    {
+      "id": "ui--pause",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--pause.webp",
+      "masterSha256": "3821409e1387c1b7ae1507a6c930bf4f56899a5ea4e98c2a9e8609c02885315f"
+    },
+    {
+      "id": "ui--close",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--close.webp",
+      "masterSha256": "aaf6fb57b8a4270fb4bd06ee38e5fb64fb4a822c7079449fad8a0f9eb8fe096f"
+    },
+    {
+      "id": "ui--check",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--check.webp",
+      "masterSha256": "17b447313aaa580ecc4c405539654c39371a50c71476efc77bdfca148c23ee9c"
+    },
+    {
+      "id": "ui--arrow",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--arrow.webp",
+      "masterSha256": "6796c3dcd995c3a0880aadde9f03ef264d6260bbabb60d250934101145133c31"
+    },
+    {
+      "id": "ui--lock",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--lock.webp",
+      "masterSha256": "8d7c9c02e8eba27f0d4172ffd8193b0cc758d3f3ce9e09c9cf60dc4e536851a4"
+    },
+    {
+      "id": "ui--shield",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--shield.webp",
+      "masterSha256": "7aa69e10d125e77ff6c963312eefd4d04d6820c0e7f245295eee88064737b36e"
+    },
+    {
+      "id": "ui--ranged",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--ranged.webp",
+      "masterSha256": "1ae84b17887241e56f8c34701b950d37f0d7a51f518ebc0a34685309f3e026aa"
+    },
+    {
+      "id": "ui--melee",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--melee.webp",
+      "masterSha256": "20a9930afeece11bb305c02a483a88ce1cba84ce149c74060f66c69ba1395398"
+    },
+    {
+      "id": "ui--support",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--support.webp",
+      "masterSha256": "143e05e221dfaad8d7a798ed866b173697d0eaee8b3b21cee89afe83cb8a46c9"
+    },
+    {
+      "id": "ui--undo",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--undo.webp",
+      "masterSha256": "78c2b21b114b43695b932b2e9633729972705c54184566332edb31038c990bdf"
+    },
+    {
+      "id": "ui--raise",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--raise.webp",
+      "masterSha256": "5a1825ba0add16c7bdf986c9558ec2e5687112d20a8833ce4cd2755e5e18ec28"
+    },
+    {
+      "id": "ui--lower",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--lower.webp",
+      "masterSha256": "9583fa02e7e4524615a2cdcf153cdbe6cc539b0593dfd06dfb97f43268b5352d"
+    },
+    {
+      "id": "ui--ramp",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--ramp.webp",
+      "masterSha256": "fa5dd7404d886856a938f310f48f67c484c4218cea43d830274ce0d790bc933a"
+    },
+    {
+      "id": "ui--flatten",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--flatten.webp",
+      "masterSha256": "08049ecb053ec13a555e4781cb221f829785cb3f11bf8b3cef82bba77e6ea81f"
+    },
+    {
+      "id": "ui--sound",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--sound.webp",
+      "masterSha256": "6177037acbb822eaef4ecb2ace79d5de70f0d8583210cfbbc5b6de0239f032e6"
+    },
+    {
+      "id": "ui--info",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--info.webp",
+      "masterSha256": "a80f47bea21b50e29aa2ba82dbee4ed8ba6ec39643dc0a90710e6e1c1612ad53"
+    },
+    {
+      "id": "ui--range",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--range.webp",
+      "masterSha256": "c51bc39c128c498cd2e53af049e5b08fd919f34a2ddb0dbd98ddcdf4c3c2a936"
+    },
+    {
+      "id": "ui--warning",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--warning.webp",
+      "masterSha256": "0b507a86fd11985c1fb7f2925aa2f7b1bfef4a99fa43dd2dde847714a657a7c7"
+    },
+    {
+      "id": "ui--tutorial",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--tutorial.webp",
+      "masterSha256": "657014254f941faea9fd6b90bba150ea536a9eebc04b3c5eb6abca1ce21dd8e4"
+    },
+    {
+      "id": "ui--gift",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--gift.webp",
+      "masterSha256": "ab0ba0a5ec788de8caecef1a44f108ef0f3d3953765c0cc33d03648c0af9ec33"
+    },
+    {
+      "id": "ui--talent",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--talent.webp",
+      "masterSha256": "a9ed1aa82743c937d4a6403690d996a98e85f89ab44b9249358b4eb4bcf89ee5"
+    },
+    {
+      "id": "ui--relic",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--relic.webp",
+      "masterSha256": "7899edb6c8e4744544d86574edd16a30780ad595c2ec9fb6d30c94331a98e998"
+    },
+    {
+      "id": "ui--fragments",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--fragments.webp",
+      "masterSha256": "ec67c00a1d046c08f2ef2925892e0a955aec5b4c12bd493eebc0639d841a377e"
+    },
+    {
+      "id": "ui--fragment",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--fragment.webp",
+      "masterSha256": "ec67c00a1d046c08f2ef2925892e0a955aec5b4c12bd493eebc0639d841a377e"
+    },
+    {
+      "id": "ui--inventory",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--inventory.webp",
+      "masterSha256": "213f98d3d6461c589e17d38917170d78d0c6fd5c2e458efb9cdf83538b977ecd"
+    },
+    {
+      "id": "ui--capacity",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--capacity.webp",
+      "masterSha256": "3216e5391d5311d7fdc6dea6b0fd78ee4fd6c539ee4aac803578d6ae70eacad5"
+    },
+    {
+      "id": "ui--upgrade",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--upgrade.webp",
+      "masterSha256": "e6d12c5891d67a3514c704e87470b9fc9cb5aefa44c9dda9e289e5b2a7715d06"
+    },
+    {
+      "id": "ui--move",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--move.webp",
+      "masterSha256": "ec706bba355428300322b18dfd156821cb5bd81900d5bc5e79283a80040a1bf4"
+    },
+    {
+      "id": "ui--speed",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--speed.webp",
+      "masterSha256": "cbbf43d315f2abdfe7ce2c73f09821ada49b8f3440967fec60e91e1303f6706c"
+    },
+    {
+      "id": "ui--time",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--time.webp",
+      "masterSha256": "2e69d5d00a0d040cbefab815df6c2897d7444c97be34eb4515955d9bfd49178c"
+    },
+    {
+      "id": "ui--xp",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--xp.webp",
+      "masterSha256": "06ca6db31ed95c92ac509c2bed836b667d6cc69d1313754f26eadaa3331f03fa"
+    },
+    {
+      "id": "ui--fullscreen",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--fullscreen.webp",
+      "masterSha256": "ce3039f4bb4bd33dee5836f746e1b94eb43dd24ded0088e2096879e6e28e3fd8"
+    },
+    {
+      "id": "ui--save",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--save.webp",
+      "masterSha256": "e86c46edba138a3006112f018646504321c638066ebb66dd6d0d110b293edaab"
+    },
+    {
+      "id": "ui--refresh",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/ui--refresh.webp",
+      "masterSha256": "fa31311f65a0f99a09daa62c3e94bc8d680c1c7bfa4439e361bf78bf2af3a609"
+    },
+    {
+      "id": "control--arrow",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--arrow.webp",
+      "masterSha256": "3a3f3b14bb0a1974cc02c15c10e96c620ed7dcabebba17fb6c4e1fcf9ac651e6"
+    },
+    {
+      "id": "control--back",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--back.webp",
+      "masterSha256": "8adefd6ceaad00ef3eff193c7de816702f66be75cf0414f74059866e88bc027a"
+    },
+    {
+      "id": "control--close",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--close.webp",
+      "masterSha256": "e14e8d4e63eeac6d14d75f5c0453725a810a03eb5e32b12002993daa6e220233"
+    },
+    {
+      "id": "control--check",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--check.webp",
+      "masterSha256": "6f2488956c38bf094c6c97688ccc5558c88b66283e8b470021c5ed05e550365e"
+    },
+    {
+      "id": "control--play",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--play.webp",
+      "masterSha256": "03dd0a4aab2639a41ee536ab20d6037693e0e52a7dfbed029e71824108b6c859"
+    },
+    {
+      "id": "control--pause",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--pause.webp",
+      "masterSha256": "10b0e4bf47e86a1e8e91169c9c1d3c2586492eddba6f3498ca429b1addc46eb2"
+    },
+    {
+      "id": "control--settings",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--settings.webp",
+      "masterSha256": "eb96e6b45d612ce1bdc359493fbb82bc67eff68b009c54b7c44c62a4c2e8eed6"
+    },
+    {
+      "id": "control--tutorial",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--tutorial.webp",
+      "masterSha256": "fc22ad52c5c93f92aa913d3fd93fc302cf28ac9b5023e00de0dd85e2214a3a5c"
+    },
+    {
+      "id": "control--book",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--book.webp",
+      "masterSha256": "4cbac75868e9facf21aa9896991cd2c81e6628d0c5c5b7959dc779e7b2f10bf5"
+    },
+    {
+      "id": "control--map",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--map.webp",
+      "masterSha256": "79c6dca6a8e8b51af8ac967c3b6c4c455f0954cd25c30005780df094ded66f34"
+    },
+    {
+      "id": "control--locate",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--locate.webp",
+      "masterSha256": "000e4aa3574747919a8e608016742fbd632d4564172e803a2daca38cea0c27ef"
+    },
+    {
+      "id": "control--spirit",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--spirit.webp",
+      "masterSha256": "dbcda12a40b20207eebaa38c15841ed38f894524899b069da9f579b5fb434257"
+    },
+    {
+      "id": "control--focus",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--focus.webp",
+      "masterSha256": "2a075faae8610ccb7db7ee000d93a1f5bf4378343e9cbb62fae1fa95cb1d0aed"
+    },
+    {
+      "id": "control--bandwidth",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--bandwidth.webp",
+      "masterSha256": "3682a8dde9b768c76b2981c3c2d2d74e617ac3c3d46af0bd6b6cbc6db74a5e11"
+    },
+    {
+      "id": "control--depth",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--depth.webp",
+      "masterSha256": "cc5c4c5073370c44653e5f8d49a7b45f3d32c67165daf944db3f941aa6bba03c"
+    },
+    {
+      "id": "control--bag",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--bag.webp",
+      "masterSha256": "5af0142513c72ff35f13fe56e32e37df7b25abf9aa58495afce229661e3f03da"
+    },
+    {
+      "id": "control--battle",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--battle.webp",
+      "masterSha256": "cb17e4911bf6fb785272f1c7b2b157c4a49fff6b2255780647ff63fe94f2920f"
+    },
+    {
+      "id": "control--elite",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--elite.webp",
+      "masterSha256": "0f8c73436f1a8630ab9ddf6deae280746e831fb3103466e30d817eda37db4a6c"
+    },
+    {
+      "id": "control--boss",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--boss.webp",
+      "masterSha256": "2b7f338a8ba900bfff0af70920bc059cbff018699170e7b8849c6314701e9c89"
+    },
+    {
+      "id": "control--unknown",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--unknown.webp",
+      "masterSha256": "4d78f88db5c81993021fb3cb9b57571883792bd24c3142954a381ec522cbe760"
+    },
+    {
+      "id": "control--event",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--event.webp",
+      "masterSha256": "4d78f88db5c81993021fb3cb9b57571883792bd24c3142954a381ec522cbe760"
+    },
+    {
+      "id": "control--camp",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--camp.webp",
+      "masterSha256": "2a474fb0e47440b1734e059e59df45ad55b755859db2a56ad7e4ccc95be3d5ba"
+    },
+    {
+      "id": "control--workshop",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--workshop.webp",
+      "masterSha256": "5ae29c92eca93e347f00c91a80aad24cdff2de4123a62f723305b67b07f084b0"
+    },
+    {
+      "id": "control--shop",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--shop.webp",
+      "masterSha256": "e7a67b29657daf26b5731460dfbfcdc51e3d7aee0c7ba99bb5698c395e2e047d"
+    },
+    {
+      "id": "control--treasure",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--treasure.webp",
+      "masterSha256": "6e20161b7fe30957f8488b9c72a5c5a28d544bac70a87ea87469db4418a7d4ac"
+    },
+    {
+      "id": "control--support",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--support.webp",
+      "masterSha256": "69fba85f8db059b6f5821b9fdc99b9c9e58826840effc91f0bb9d934474a4806"
+    },
+    {
+      "id": "control--raise",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--raise.webp",
+      "masterSha256": "afd14296256ef314c03f511109d94699f0f7cead513d2d15fc5e88064a1a1fcc"
+    },
+    {
+      "id": "control--lock",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/control--lock.webp",
+      "masterSha256": "24f6d9bea8aa32c3ece41fb60d33e4e78a8b2214e5597d6f358bd45950dc5249"
+    },
+    {
+      "id": "tower--anchor_bulwark--t1",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/anchor_bulwark.png",
+      "row": 0,
+      "masterSha256": "e051acd7abee9029eabf537540f76df783873ec3b25523f97a30b3e3b6a13abd"
+    },
+    {
+      "id": "tower--anchor_bulwark--t2a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/anchor_bulwark.png",
+      "row": 1,
+      "masterSha256": "eff2e41727f2b7d07962d2d74b0b2535525c40e34866e02fee4c51e6221f376a"
+    },
+    {
+      "id": "tower--anchor_bulwark--t2b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/anchor_bulwark.png",
+      "row": 2,
+      "masterSha256": "82f84bfeb6cb6ccacbcba196257cb1111eca01b1a880ff198d3b02a9f3c11c27"
+    },
+    {
+      "id": "tower--anchor_bulwark--t3a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/anchor_bulwark.png",
+      "row": 3,
+      "masterSha256": "f62d1f60acc30e5ad017c6ec2e60573ba6ea06a8bf6f3ff990ec29509afa2e05"
+    },
+    {
+      "id": "tower--anchor_bulwark--t3b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/anchor_bulwark.png",
+      "row": 4,
+      "masterSha256": "845215a2530777443aa76f64db799a5493acceacb85f93254a22e6b4adafa3f6"
+    },
+    {
+      "id": "tower--phase_blade--t1",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/phase_blade.png",
+      "row": 0,
+      "masterSha256": "3431d1fd5ffa215b3a2e098213d40c82df987dfe52b00579bcd9dadb3b7ef511"
+    },
+    {
+      "id": "tower--phase_blade--t2a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/phase_blade.png",
+      "row": 1,
+      "masterSha256": "62c80a83cde4d2ee32386c0c29b35c42050420a40ecd8e86f602f3fa5536a79d"
+    },
+    {
+      "id": "tower--phase_blade--t2b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/phase_blade.png",
+      "row": 2,
+      "masterSha256": "08014bc9fed945ea173fe004bf4d9ddbbdbc4945baf33aa7e5b091ca5bb4ca17"
+    },
+    {
+      "id": "tower--phase_blade--t3a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/phase_blade.png",
+      "row": 3,
+      "masterSha256": "f43e827507c35cbc41aaa38f3361d0b7e4a9ea9f6c2584409a9a53656b298859"
+    },
+    {
+      "id": "tower--phase_blade--t3b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/phase_blade.png",
+      "row": 4,
+      "masterSha256": "e4fb00612239221e0e6f18d2e05645f1d7276ee41c17eb2acece093415b9d21f"
+    },
+    {
+      "id": "tower--boundary_riveter--t1",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/boundary_riveter.png",
+      "row": 0,
+      "masterSha256": "af02a063fbf074c1519074ba84bcba71d88c8fa5bd59a74c319c1380c18acdf0"
+    },
+    {
+      "id": "tower--boundary_riveter--t2a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/boundary_riveter.png",
+      "row": 1,
+      "masterSha256": "e5defee05102a305db556bffc3d5e88fd6bb2ac32b7cb1c273bd21f350dd2669"
+    },
+    {
+      "id": "tower--boundary_riveter--t2b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/boundary_riveter.png",
+      "row": 2,
+      "masterSha256": "81648d1ee27b0674bd15a0207ccbe81a3f0339d820efe58b8852b5e10046457b"
+    },
+    {
+      "id": "tower--boundary_riveter--t3a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/boundary_riveter.png",
+      "row": 3,
+      "masterSha256": "23173a3f55efb34b338a322229cf9c69b2c487927785768e2bea02844bb41fb9"
+    },
+    {
+      "id": "tower--boundary_riveter--t3b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/boundary_riveter.png",
+      "row": 4,
+      "masterSha256": "1bebf1ce88daf83bc63ca059e8aaace043d49bd5d418f700af0625009ecd4181"
+    },
+    {
+      "id": "tower--resonance_guard--t1",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resonance_guard.png",
+      "row": 0,
+      "masterSha256": "0b41d1a02297108065e58c89e40b29b19dd58013c2e378ef5639057b50d121d4"
+    },
+    {
+      "id": "tower--resonance_guard--t2a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resonance_guard.png",
+      "row": 1,
+      "masterSha256": "b9a80dc0592056334c0ee6c2bf5ed40f75d13cb9733c845dd98d4863ebbd9d80"
+    },
+    {
+      "id": "tower--resonance_guard--t2b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resonance_guard.png",
+      "row": 2,
+      "masterSha256": "4f85d36411ff831bee0aac906c69190653b0285dbca585030de8300417059cd2"
+    },
+    {
+      "id": "tower--resonance_guard--t3a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resonance_guard.png",
+      "row": 3,
+      "masterSha256": "3969c2029333937b6cff3457d67596e2f655747fc98c01e787bc421fdd3a8e12"
+    },
+    {
+      "id": "tower--resonance_guard--t3b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resonance_guard.png",
+      "row": 4,
+      "masterSha256": "7cb7e3d84bcd8eecd986e0f1351e468fc54c08651b2b39d8210b4b4d2f5cb341"
+    },
+    {
+      "id": "tower--pulse_array--t1",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/pulse_array.png",
+      "row": 0,
+      "masterSha256": "91a5d16a49739466d1266931fac10d2f356c08111b48ffe7a2ea05a409200aba"
+    },
+    {
+      "id": "tower--pulse_array--t2a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/pulse_array.png",
+      "row": 1,
+      "masterSha256": "80cb2808ccecefedae28f6b82f584863eeeea6bc1d04ef5b31c59a97dc1873be"
+    },
+    {
+      "id": "tower--pulse_array--t2b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/pulse_array.png",
+      "row": 2,
+      "masterSha256": "a41995b26a9e6f48935a569f7f74181d0ab0cd0fe6c0d9c6c9f385b1f75c76ab"
+    },
+    {
+      "id": "tower--pulse_array--t3a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/pulse_array.png",
+      "row": 3,
+      "masterSha256": "3d7cd96b6f2c4fd383448a82357e8ce44710408eabd559428345be1de8166349"
+    },
+    {
+      "id": "tower--pulse_array--t3b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/pulse_array.png",
+      "row": 4,
+      "masterSha256": "870a2163d1521c77c6ef7e5e7f5ecae2705820dd8d33ea74a65d2ec101844c6e"
+    },
+    {
+      "id": "tower--focus_rail--t1",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/focus_rail.png",
+      "row": 0,
+      "masterSha256": "e64d718cd552a77e4fdafabb7d6ec87cee3493e9575accbb046da0c72680412a"
+    },
+    {
+      "id": "tower--focus_rail--t2a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/focus_rail.png",
+      "row": 1,
+      "masterSha256": "4032ebac2598343c72b1d59dbcb3bd70acef03a42e72c5101fff600ed4015993"
+    },
+    {
+      "id": "tower--focus_rail--t2b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/focus_rail.png",
+      "row": 2,
+      "masterSha256": "dd6b2fc793796f8254546f5d2c39a63a632045711aab4ec9820da8991e7055d5"
+    },
+    {
+      "id": "tower--focus_rail--t3a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/focus_rail.png",
+      "row": 3,
+      "masterSha256": "c2b0f758f4730705a197ec3ef59b8e45928d6c9b0b655de7370dba9a4c54234f"
+    },
+    {
+      "id": "tower--focus_rail--t3b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/focus_rail.png",
+      "row": 4,
+      "masterSha256": "039ddd5992ef549827a569eac18653fb2f4dcdea080e73e811f6cee830f89823"
+    },
+    {
+      "id": "tower--arc_mortar--t1",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/arc_mortar.png",
+      "row": 0,
+      "masterSha256": "32ae17ab494d3e75e5cc5f8afa89286e93d28b638f7ad2c9fbda51f6c4f8e36f"
+    },
+    {
+      "id": "tower--arc_mortar--t2a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/arc_mortar.png",
+      "row": 1,
+      "masterSha256": "50c2c79eb300b45e20cba965a344ad4a55e9c2c7e955263dd0bb72985a78bef8"
+    },
+    {
+      "id": "tower--arc_mortar--t2b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/arc_mortar.png",
+      "row": 2,
+      "masterSha256": "c1615c506ea7bc71c4c67d149e5e5bd8245286d9a6b51b197995b6f513d033d7"
+    },
+    {
+      "id": "tower--arc_mortar--t3a",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/arc_mortar.png",
+      "row": 3,
+      "masterSha256": "d6efd0eb5070ee9f5cb683d566632204ce71a2b9eb4952344a2a2340a371b31a"
+    },
+    {
+      "id": "tower--arc_mortar--t3b",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/arc_mortar.png",
+      "row": 4,
+      "masterSha256": "678d0cc41f92fdf4e5cb9754912662936f6b179bfb4cbc368ed4ccb4c6ab7fc9"
+    },
+    {
+      "id": "tower--drone_loom--t1",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/drone_loom.png",
+      "row": 0,
+      "masterSha256": "105dc4bafeaddf87167fe061f21823d58d57555201c2e0dc7009e99f10d583e8"
+    },
+    {
+      "id": "tower--drone_loom--t2a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/drone_loom.png",
+      "row": 1,
+      "masterSha256": "8136c5759af77d70d032833cb0d7e31aa7fee7c0cd40de927a69afec93b67f99"
+    },
+    {
+      "id": "tower--drone_loom--t2b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/drone_loom.png",
+      "row": 2,
+      "masterSha256": "779c846767af9d58d6a63037b6fa620fc86ad5f1945b7793b449104989b2c534"
+    },
+    {
+      "id": "tower--drone_loom--t3a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/drone_loom.png",
+      "row": 3,
+      "masterSha256": "9447b9ba71f426b39218ea3b88c5e98a99f6446cfae3ac03ae1da2328925c6f7"
+    },
+    {
+      "id": "tower--drone_loom--t3b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/drone_loom.png",
+      "row": 4,
+      "masterSha256": "517e5246147fc4bfbeec5f201f806854004d37d6e88281d6404cd6abba2822d6"
+    },
+    {
+      "id": "tower--bandwidth_relay--t1",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/bandwidth_relay.png",
+      "row": 0,
+      "masterSha256": "5a5d2951cb083160bab57fa34dffd61595c9037eca72f788f59d69b561eaa2b7"
+    },
+    {
+      "id": "tower--bandwidth_relay--t2a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/bandwidth_relay.png",
+      "row": 1,
+      "masterSha256": "8270fd12131b689a13c7c9deaec852866647a95ed35f365bd7cde572f341961d"
+    },
+    {
+      "id": "tower--bandwidth_relay--t2b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/bandwidth_relay.png",
+      "row": 2,
+      "masterSha256": "a973505d720638233e4c050812d9ded7cb73eaa9c6fb32427f41a049ebdacc0c"
+    },
+    {
+      "id": "tower--bandwidth_relay--t3a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/bandwidth_relay.png",
+      "row": 3,
+      "masterSha256": "3d707c45b5c7dff0023de618ded179f707489d157f47efef3c3e3797159b7d3f"
+    },
+    {
+      "id": "tower--bandwidth_relay--t3b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/bandwidth_relay.png",
+      "row": 4,
+      "masterSha256": "b3ed58690e43be7bb4c1f72fc9c9eed6cf07c4e9014cf1994ffde39637a8aa3c"
+    },
+    {
+      "id": "tower--memory_mechanic--t1",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_mechanic.png",
+      "row": 0,
+      "masterSha256": "e0b4f6cc00705b911aa96b9d58b0ec3f54ac7b7f236023b76ab8de677951f790"
+    },
+    {
+      "id": "tower--memory_mechanic--t2a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_mechanic.png",
+      "row": 1,
+      "masterSha256": "a9d8afca5d0d61da658ed96b7fc3bf518e81e357b40b575d18bbf3595a72bcd7"
+    },
+    {
+      "id": "tower--memory_mechanic--t2b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_mechanic.png",
+      "row": 2,
+      "masterSha256": "8be4a407989e93edacfa5ca025288cb0d5254b78f525fa7cb9d9636d9afa851d"
+    },
+    {
+      "id": "tower--memory_mechanic--t3a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_mechanic.png",
+      "row": 3,
+      "masterSha256": "3afb01399e4bb3ae069d2775bb57d094abbaf57aae889a89fcfba46b5f28383b"
+    },
+    {
+      "id": "tower--memory_mechanic--t3b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_mechanic.png",
+      "row": 4,
+      "masterSha256": "8b9ba0be2b21461c37633c559b5f7a6cd72a0102c87e56dd0024bacb406a3f72"
+    },
+    {
+      "id": "tower--frequency_choir--t1",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/frequency_choir.png",
+      "row": 0,
+      "masterSha256": "400b19ea8040eeca508397dba905b58882b534a3d6ea481476fa5490491a4a61"
+    },
+    {
+      "id": "tower--frequency_choir--t2a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/frequency_choir.png",
+      "row": 1,
+      "masterSha256": "3a86b9b1018684b140603d975f47c8254ad2d1d2ac2e5e25233bb7e7dc3b7424"
+    },
+    {
+      "id": "tower--frequency_choir--t2b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/frequency_choir.png",
+      "row": 2,
+      "masterSha256": "f627853fbf74afb3055af145dfae8f7c65a5d61b864da3de447354096e347ab5"
+    },
+    {
+      "id": "tower--frequency_choir--t3a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/frequency_choir.png",
+      "row": 3,
+      "masterSha256": "6ae405a91b3909b48cac0319965ef501170918808ff3bc50e08790dad8d15549"
+    },
+    {
+      "id": "tower--frequency_choir--t3b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/frequency_choir.png",
+      "row": 4,
+      "masterSha256": "5d0ee38ecbe727f623f7e27cbe777f245d1c4ce59cede6995698b9c28f9c1bbe"
+    },
+    {
+      "id": "tower--resistance_beacon--t1",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resistance_beacon.png",
+      "row": 0,
+      "masterSha256": "5c8005fe0364ea4f989118b86e3ab14e9cac2d066da2ebff66a9aaff2667cd90"
+    },
+    {
+      "id": "tower--resistance_beacon--t2a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resistance_beacon.png",
+      "row": 1,
+      "masterSha256": "665da5b825778170173132e2e39bb022f77bc2df3f06c660a9df1066e86521b5"
+    },
+    {
+      "id": "tower--resistance_beacon--t2b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resistance_beacon.png",
+      "row": 2,
+      "masterSha256": "9902b19fb85e26b811a05460907e01fb8982b417686e86ccdc760623a3a1eb48"
+    },
+    {
+      "id": "tower--resistance_beacon--t3a",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resistance_beacon.png",
+      "row": 3,
+      "masterSha256": "5d18c675702615570107105f5a06e0e65dd5bc3df95061c73677d30759e91cb8"
+    },
+    {
+      "id": "tower--resistance_beacon--t3b",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resistance_beacon.png",
+      "row": 4,
+      "masterSha256": "8b78a1a7cb8510fd1b105e8eaa2601628ea4fea4dfd6700214a879bec1907aea"
+    },
+    {
+      "id": "enemy--scrap_bulwark--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/scrap_bulwark.png",
+      "row": 0,
+      "masterSha256": "344d7a6d733a17241f7cf5005b12553cb8f76742c0a4c999b20a41210c7b4e32"
+    },
+    {
+      "id": "enemy--echo_glider--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/echo_glider.png",
+      "row": 0,
+      "masterSha256": "d0539a28fbe5053af883a4b77639c2ba9dc7804b24e1a6e028bbbf05d5911d29"
+    },
+    {
+      "id": "enemy--noise_bell--base",
+      "revision": 3,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/portraits/noise_bell.png",
+      "row": 0,
+      "masterSha256": "f61528c11ac030ea79c0fbff2f5f27f2f91084cdcf38d1da07878e6e8206a5f0"
+    },
+    {
+      "id": "enemy--memory_runner--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_runner.png",
+      "row": 0,
+      "masterSha256": "1610bce82551fbf655d4fa23908b02c42d5128d5d922150ae5fc4ad0c92292f7"
+    },
+    {
+      "id": "enemy--repair_skiff--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/repair_skiff.png",
+      "row": 0,
+      "masterSha256": "7b360cf2e66d4bef297f37f9d5213d12bae6820c11c13c7a767a201baf567887"
+    },
+    {
+      "id": "enemy--archive_warden--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/archive_warden.png",
+      "row": 0,
+      "masterSha256": "d190b1197ce232a09e77fa82c5bbb0dd20a18d35afa6268cb595a5c1ec2d5173"
+    },
+    {
+      "id": "enemy--ordered_sentinel--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/ordered_sentinel.png",
+      "row": 0,
+      "masterSha256": "922bdb40f85aa7ad9f3dd620a7731af9df7079ed479f29a4517e8ff46b601d0e"
+    },
+    {
+      "id": "enemy--null_wing--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/null_wing.png",
+      "row": 0,
+      "masterSha256": "68726a1076f25b302bcee1e6d673de6489dbdc52ad24e728bcee8e65cb45ddda"
+    },
+    {
+      "id": "enemy--entropy_engine--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/entropy_engine.png",
+      "row": 0,
+      "masterSha256": "e0875bcacc0c94bb5d6b0dc98923f6f6c93c79a6d064ced763a10c4485083522"
+    },
+    {
+      "id": "enemy--static_drifter--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/static_drifter.png",
+      "row": 0,
+      "masterSha256": "a1620411d5a82768e3bd93a68ce7a009cb27101de0e20310618da50d4432f133"
+    },
+    {
+      "id": "enemy--spike_runner--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/spike_runner.png",
+      "row": 0,
+      "masterSha256": "091a76ab56f0f1ce499af9582c461711afca353987f2d966eabaee6df8bbfaab"
+    },
+    {
+      "id": "enemy--shield_echo--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/shield_echo.png",
+      "row": 0,
+      "masterSha256": "3bf958c0c0d1bf9acf3710e48e49b16ce18584fcab006466a5aae074e22cbeda"
+    },
+    {
+      "id": "enemy--tempo_amplifier--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/tempo_amplifier.png",
+      "row": 0,
+      "masterSha256": "12fa5e811be9ee493c95218ea8d8b5f812eb7ccbaea426d300c1465bbdef89cf"
+    },
+    {
+      "id": "enemy--fracture_seed--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/fracture_seed.png",
+      "row": 0,
+      "masterSha256": "f1d5416fdd27932a0108abe9efbf01d72da6731fcaaad353c90f8fb8888426ec"
+    },
+    {
+      "id": "enemy--floating_noise--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/floating_noise.png",
+      "row": 0,
+      "masterSha256": "f026a4d553332e48eceffef733d101eac32631cb99c38483742afbba2bab7746"
+    },
+    {
+      "id": "enemy--remote_hunter--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/remote_hunter.png",
+      "row": 0,
+      "masterSha256": "e36ca2a9f16851b566cb97d62c27458afb940d1ef46acde6e885609ca4cd4913"
+    },
+    {
+      "id": "enemy--siege_ram--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/siege_ram.png",
+      "row": 0,
+      "masterSha256": "e80b42befc6071475c384ec5a483b8fdb9e04e106f9c4c0225d039259421620d"
+    },
+    {
+      "id": "enemy--memory_medic--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_medic.png",
+      "row": 0,
+      "masterSha256": "73a0280fbf3c7e9fe8b54bbd11630809ff8caa4a471b916c56a942154417891c"
+    },
+    {
+      "id": "enemy--bandwidth_jammer--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/bandwidth_jammer.png",
+      "row": 0,
+      "masterSha256": "ff3f2a83449178d3acf3f24285f7170f7d714c970592b78d2af806b24ea86ed7"
+    },
+    {
+      "id": "enemy--phase_teleporter--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/phase_teleporter.png",
+      "row": 0,
+      "masterSha256": "edece9cfc721b58acd3c8c5a06c3ca27a877e52bf25195dcd3fd384772908247"
+    },
+    {
+      "id": "enemy--replication_node--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/replication_node.png",
+      "row": 0,
+      "masterSha256": "807b224f9d336656c653aeea6fc8c89e3d58119991710f06e7a50db962c5a3cd"
+    },
+    {
+      "id": "enemy--pressure_cantor--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/pressure_cantor.png",
+      "row": 0,
+      "masterSha256": "62f2e373b158c15929da1077698819af9d600a3c0e5736c8651e69cdcb75dfda"
+    },
+    {
+      "id": "enemy--armored_worm--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/armored_worm.png",
+      "row": 0,
+      "masterSha256": "435566b23c00bf473f70a24ad188036f62445d5933dd4bf5ad7ad31cb7f9f1b2"
+    },
+    {
+      "id": "enemy--shield_conductor--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/shield_conductor.png",
+      "row": 0,
+      "masterSha256": "39a2f10ccc3ce65c4b1eccccb57cbacb70d89334f1ba9fa9111828549a58c139"
+    },
+    {
+      "id": "enemy--signal_summoner--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/signal_summoner.png",
+      "row": 0,
+      "masterSha256": "0dbb969ccf500327ee43e50deea34878564da73565cb0bf00e7d3b6f7c2568d9"
+    },
+    {
+      "id": "enemy--resistance_corruptor--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/resistance_corruptor.png",
+      "row": 0,
+      "masterSha256": "d0dc2a61d44440ea3b99c54754c09a0eebe7b689cfa882ded27a12abbf003de8"
+    },
+    {
+      "id": "enemy--detonation_shell--base",
+      "revision": 3,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/portraits/detonation_shell.png",
+      "row": 0,
+      "masterSha256": "8f4237dc94fa9cfd7c32c0172b8abc74e12b91f6c8da029279ee8ee444948766"
+    },
+    {
+      "id": "enemy--frequency_hunter--base",
+      "revision": 2,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/portraits/frequency_hunter.png",
+      "row": 0,
+      "masterSha256": "ea06ba907c694abcd60092abec57ce440be49bddc3965f97701a0045fb281585"
+    },
+    {
+      "id": "enemy--terrain_dismantler--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/terrain_dismantler.png",
+      "row": 0,
+      "masterSha256": "1aef8384f9e0d8a3ef33b5710f91ac551b3c3e269b61aca8295ac40bd4294706"
+    },
+    {
+      "id": "enemy--proliferation_protocol--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/proliferation_protocol.png",
+      "row": 0,
+      "masterSha256": "e27af2850523321beaee9011226a9fbb1615235e8515e853deec2e9b5b7abf06"
+    },
+    {
+      "id": "enemy--spirit_taxer--base",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/spirit_taxer.png",
+      "row": 0,
+      "masterSha256": "a8f6e5d860db0a77958f17091987b1dfb05260b2b13747eeb0a79ac801cc5099"
+    },
+    {
+      "id": "enemy--noise_hive--phase1",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/noise_hive.png",
+      "row": 0,
+      "masterSha256": "b197d68ee7db8b985797ff8fe468262de5db8b1237d7f5e5d36f326b5dcbc756"
+    },
+    {
+      "id": "enemy--noise_hive--phase2",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/noise_hive.png",
+      "row": 1,
+      "masterSha256": "e3503222f3b382889a5bf8b945d97a5da4ca9834c0b7cd948f3d8a60b277fbb2"
+    },
+    {
+      "id": "enemy--noise_hive--phase3",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/noise_hive.png",
+      "row": 2,
+      "masterSha256": "34feb380149f2cb4dfe64a4f1289e72d634013c53cb43e66d4ab141c42e9b0da"
+    },
+    {
+      "id": "enemy--mirror_censor--phase1",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/mirror_censor.png",
+      "row": 0,
+      "masterSha256": "69de01c01c002a6b2278db446755bd70159e4aba358f6930c944226b9a230c70"
+    },
+    {
+      "id": "enemy--mirror_censor--phase2",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/mirror_censor.png",
+      "row": 1,
+      "masterSha256": "495c2d3efea9316cbfc83379c11ee9a592e5cf00ceb5623157cd8ef6c624c2ee"
+    },
+    {
+      "id": "enemy--mirror_censor--phase3",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/mirror_censor.png",
+      "row": 2,
+      "masterSha256": "7ce19a6b35a186fd94e93c79a2477107de6e754ed3e3151862b8c00b366e42c8"
+    },
+    {
+      "id": "enemy--memory_reforger--phase1",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_reforger.png",
+      "row": 0,
+      "masterSha256": "32181cf62a54f0d4e3f905f886b61143917572011c9499b92a21b6759147288d"
+    },
+    {
+      "id": "enemy--memory_reforger--phase2",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_reforger.png",
+      "row": 1,
+      "masterSha256": "28a282f5191ae00a1055455e13dc3b38d124b099fd1bdc2098d59a95f83c9cad"
+    },
+    {
+      "id": "enemy--memory_reforger--phase3",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/memory_reforger.png",
+      "row": 2,
+      "masterSha256": "01ea39407819405c16dfbf6313c80005ce7e26433a20e2e56e70373cfed0a806"
+    },
+    {
+      "id": "enemy--bandwidth_requisitioner--phase1",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/bandwidth_requisitioner.png",
+      "row": 0,
+      "masterSha256": "1e99392ab4416ef21455f460ce1ef8ee9ec1d6eb7e6f9f350067743ce615c514"
+    },
+    {
+      "id": "enemy--bandwidth_requisitioner--phase2",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/bandwidth_requisitioner.png",
+      "row": 1,
+      "masterSha256": "662a026aac947dfe592b8d626b2480666c926bb528bd1927071f1b5a7e056f45"
+    },
+    {
+      "id": "enemy--bandwidth_requisitioner--phase3",
+      "revision": 2,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/bandwidth_requisitioner.png",
+      "row": 2,
+      "masterSha256": "0805457f826fc76f26d437f8c7d627d116e7f40d46a7bf0c2b731cc7edace97b"
+    },
+    {
+      "id": "enemy--chorus_overseer--phase1",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/chorus_overseer.png",
+      "row": 0,
+      "masterSha256": "8b3175bf95ea997321590d698aaa8d356513ff45a69e5aea087f8102805990e3"
+    },
+    {
+      "id": "enemy--chorus_overseer--phase2",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/chorus_overseer.png",
+      "row": 1,
+      "masterSha256": "db092d073876e66d974aac3189ddbf41e1a23b31b7005f6f1d2c75ce5b45b76f"
+    },
+    {
+      "id": "enemy--chorus_overseer--phase3",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/chorus_overseer.png",
+      "row": 2,
+      "masterSha256": "6892a98ce8cbfae2001f2013c6e50df3d5090d57d4813de66bcef4328025bd41"
+    },
+    {
+      "id": "enemy--zero_frequency_mind--phase1",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/zero_frequency_mind.png",
+      "row": 0,
+      "masterSha256": "f984c818fac790e47901b4235f3d621261042cba1a1922cb0d4a88322ffa2501"
+    },
+    {
+      "id": "enemy--zero_frequency_mind--phase2",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/zero_frequency_mind.png",
+      "row": 1,
+      "masterSha256": "79cd77a25f4d50158be8fd77f54bc99ba78b2d641e04397ef339bc896e3f07d7"
+    },
+    {
+      "id": "enemy--zero_frequency_mind--phase3",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/portraits/zero_frequency_mind.png",
+      "row": 2,
+      "masterSha256": "5ac6b42f2026ef0350cbe6b89e2581bae67846e1e18044ff245e750029499fe9"
+    },
+    {
+      "id": "symbol--alien-stare",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/symbol--alien-stare.webp",
+      "masterSha256": "6b0b3a078cf7e09bb635c68d8bb425acab94d88a36a4badbd29e449b1db0e39b"
+    },
+    {
+      "id": "symbol--anvil",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/symbol--anvil.webp",
+      "masterSha256": "a75440d172e10510020d05550ba2a3dbb54b8895c756483a03079c6f4442cf6b"
+    },
+    {
+      "id": "symbol--brain-freeze",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/symbol--brain-freeze.webp",
+      "masterSha256": "29a6c059ce2c788d48ff3c0f2da10730410ce9f5d83d0bff28d5f25f7b82d964"
+    },
+    {
+      "id": "symbol--brain",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/symbol--brain.webp",
+      "masterSha256": "9ea5aac57e10ed66cf7bd4fcff94cb7a0351be17df0d5f02ce9795fe5048e9f9"
+    },
+    {
+      "id": "symbol--campfire",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/symbol--campfire.webp",
+      "masterSha256": "feeccd033f61b1ae71b65243da44b2acf30b7c001987f2fb72416c02b3f43de8"
+    },
+    {
+      "id": "symbol--cash",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/symbol--cash.webp",
+      "masterSha256": "0e6565dff7f278f25b4362673f2495c516eb5bf36901a5bee031ee7e72e3b304"
+    },
+    {
+      "id": "symbol--crossed-swords",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/symbol--crossed-swords.webp",
+      "masterSha256": "01adaf47a75f0c34d0bc8607191fd59a9270eeaafc10193c9aa559623f2a2a35"
+    },
+    {
+      "id": "symbol--crowned-skull",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/icons/symbol--crowned-skull.webp",
+      "masterSha256": "01880c96106b879d17e94031d998c564f48596b20388b55101338954371c2a36"
+    },
+    {
+      "id": "symbol--crystal-eye",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--crystal-eye.webp",
+      "masterSha256": "5d2c66fe141f20342bdcae3451677e48773c209be765576c131bf938ce8145b6"
+    },
+    {
+      "id": "symbol--gaze",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--gaze.webp",
+      "masterSha256": "e3ecd0de58aab0036d5a53e05a89b7ec25b438926fc664095f95fad7955e14d8"
+    },
+    {
+      "id": "symbol--heart-organ",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--heart-organ.webp",
+      "masterSha256": "e864e4608a4f801099c279ef05318715cd9fb90fa26adad0aca43a3807e0f2a2"
+    },
+    {
+      "id": "symbol--locked-chest",
+      "revision": 2,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--locked-chest.webp",
+      "masterSha256": "d9ca95f2f8b6176853ea14f5c2f90ab89cc09147e1531339c54e8ae21fe3a30d"
+    },
+    {
+      "id": "symbol--octogonal-eye",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--octogonal-eye.webp",
+      "masterSha256": "56f22b163b9d62af043151f9190ab4aa6c3603c0d9756fa8b0caa68145579ce2"
+    },
+    {
+      "id": "symbol--one-eyed",
+      "revision": 2,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--one-eyed.webp",
+      "masterSha256": "cbcbebf33309f6e70e519e3f22a1627127b5dde2fd8234cb4fc6555f9870f898"
+    },
+    {
+      "id": "symbol--potion-ball",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--potion-ball.webp",
+      "masterSha256": "3b6e5d523cbfdd3a303d2abc70baddddcb448d352e276b04b2758ef31365804c"
+    },
+    {
+      "id": "symbol--scroll-unfurled",
+      "revision": 2,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--scroll-unfurled.webp",
+      "masterSha256": "ad9f43b7fa423b1af65a5b51dc8ce4bc21bc866499ca3594fcf2293794699629"
+    },
+    {
+      "id": "symbol--skull-crossed-bones",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--skull-crossed-bones.webp",
+      "masterSha256": "a572926414f8a2e796a2fec1b3e437510f28e6473010330977256d924afbde80"
+    },
+    {
+      "id": "symbol--star-pupil",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--star-pupil.webp",
+      "masterSha256": "da42f189091527fc3ed368a2fe2c7d48422365e1b595312610928d4d59f39ca3"
+    },
+    {
+      "id": "symbol--templar-eye",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--templar-eye.webp",
+      "masterSha256": "67a7a63ab93083f59657c30d494f8640f1e35e7d8f3d8240dc9ea438b0c5265a"
+    },
+    {
+      "id": "symbol--tentacle-heart",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--tentacle-heart.webp",
+      "masterSha256": "d8cbe5e9bafd46b87547fdbba254061dfc42293b2d6602cf57ce88e7c040e5c3"
+    },
+    {
+      "id": "symbol--third-eye",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--third-eye.webp",
+      "masterSha256": "e97b5659735602b1610ae787868aebde487f42bb2a9d154a98d8d62e702c7e1b"
+    },
+    {
+      "id": "symbol--uncertainty",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/symbol--uncertainty.webp",
+      "masterSha256": "52ba854a622469915bbfe72b32342f234813f06c3a2f0f8865f7faa79ed5dd20"
+    },
+    {
+      "id": "seal--brand",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/seal--brand.webp",
+      "masterSha256": "ecf23c1ade606c4a86cf6dd275613f4331d06c99c5f05612d9ebde8ed933229f"
+    },
+    {
+      "id": "seal--frontier",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/seal--frontier.webp",
+      "masterSha256": "5523d1fcf3a8f924adb2dd38e8cba7a834802154fd81febcca5cf0dc51f590db"
+    },
+    {
+      "id": "seal--factory",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/seal--factory.webp",
+      "masterSha256": "e91f051be4b84281d81fd687aa2a8160085714aefda432230d9d6ad2d2592996"
+    },
+    {
+      "id": "seal--core",
+      "revision": 1,
+      "provider": "codex-builtin",
+      "path": "game/assets/game/icons/seal--core.webp",
+      "masterSha256": "1cce84a291dfa5349e5b2caf17475345f5e671e672fb393fec6a6410d9a473c1"
+    },
+    {
+      "id": "ui--spirit-bezel",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/ui/spirit-bezel.webp",
+      "masterSha256": "b4dd1345467b3ce6626dcc4fab1be72c009ee80c4420c37ac27e20aa9daf4b5f",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "max",
+      "complexity": "high",
+      "finalPrompt": "Create a precision-built replacement for the attached front-facing gauge bezel from the existing near-future civic signal equipment of Mindrealm Bastion. The only object is the circular metal bezel in orthographic frontal elevation on real alpha transparency. Match the reference proportions and four evenly seated dark slotted retaining screws at the cardinal points. Concentric steel faces, outer dark rolled steel retaining lip, a thin warm brass witness line on the INNER edge, sparse fine directional wear, cold brushed steel carrying warm highlights from upper left and soft falloff bottom-right. Good separation of dark rim, neutral midtone and a narrow worn bright edge at small sizes. Industrial maintenance instrument, not antique jewelry. The outer diameter is 96 percent of the square, the clear central opening about 76 percent of the square width. Exact circular projection, balanced margins, one whole ring fully in frame. Outer background AND inner circular opening are alpha-transparent through the metal, no dark paper or glass face in the hole. No shadow outside the silhouette, no additional mount, no writing, numbers, ticks, pointer, logos or ornaments; those are drawn live.",
+      "promptSha256": "213b6f39d71a20dfbf11f71ca10db211db78fae210036930ba5529f1d0d49879",
+      "nativeSize": [
+        2880,
+        2880
+      ],
+      "supersedesRuntimeSha256": "bfdcd77a0a0a760e772db3163ed8165e01969980fd186dbc412d776f93057b69",
+      "runtimeSize": [
+        320,
+        320
+      ],
+      "runtimeSha256": "f3853ef0065cfcaf20781e128b083af606baeb4d1192e83192dd30fd475e043f"
+    },
+    {
+      "id": "ui--signal-ink",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/ui/signal-ink.png",
+      "masterSha256": "833ab3c1eb22b3b4ae524a7fc6980146be9b076bb64cb4cd79a1cd53052ee8c4",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "max",
+      "complexity": "high",
+      "finalPrompt": "Camera scan of ONE flat physical black ink impression used as a film-reveal matte. Square white paper, perfectly white field. Centered large broad nearly round patch of saturated black press ink, roughly 72 percent of canvas diameter; outline varies organically between 64 and 82 percent diameter, with a clearly transparentable margin on every side. The entire middle is totally filled solid black with no light holes. Around the rim the pressed ink creeps into uneven capillary threads, tiny dry-brush notches, short combed tufts and differently sized islands of black; several gently flattened sweeps make the edge asymmetric. Fine material variation is concentrated in the narrow transition along the contour. Scanned straight on in even light. A broad continuous mass that will read well during a fast enlargement; no text, white highlights, central drawing, radial sunburst, star shape, decorative sprays, drop shadow, grey background, vignette or borders. A two-tone technical matte made from actual ink on fiber, never an illustration of an ink bottle.",
+      "promptSha256": "475b9f2926963c43698930a299bb6260dfa77be9599bee5f87601fdd4fe85bc4",
+      "nativeSize": [
+        2880,
+        2880
+      ],
+      "supersedesRuntimeSha256": "63abc4d79990b1ce0ce864ed1277b47b6fec10b21667a1e5ee0056c5071f6f18",
+      "runtimeSize": [
+        768,
+        768
+      ],
+      "runtimeSha256": "8af700c6f971f4de321e65f4b7fc55b08c63ce8c0a7245cc72861265611a1a9f"
+    },
+    {
+      "id": "ui--ink-margin",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/ui/ink-margin.png",
+      "masterSha256": "41d43947a0a10a9bebf29cbf9f66a8528baf08e5443170db201e49fea7702f5e",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "max",
+      "complexity": "high",
+      "finalPrompt": "A single horizontal 2:1 scanned dry-ink edge for the right side of a dark editorial text margin in a game. Flat graphic material matte. Perfect saturated black full bleed from the left boundary across the whole first 61 percent; uninterrupted black all the way through top and bottom. Toward the right a single organic almost-vertical boundary made of feathered black capillary marks, staggered short rubbing strokes, paper tooth and little irregular indentations. Its edge travels up and down very gently between 67 and 86 percent of the width, with a few fine lateral bristles reaching 91 percent. Beyond that pure white to the right boundary at every height. The black region must touch the top and bottom all the way over to the changeover, with no visible horizontal page border. Broad variation along the height, natural fine grain instead of zigzags, even flat orthographic scanning light. No page objects, text, drawings, vignettes, shadows, gray background or a literal torn paper strip.",
+      "promptSha256": "bb3f74c6810bfabfb16739499491deb271433a5ba9e1cae58ad6429297b305f6",
+      "nativeSize": [
+        3840,
+        1920
+      ],
+      "supersedesRuntimeSha256": "1ac3c4937b7df564e93d9261992f055bc0f24678f18534fd9c396aabf71990c3",
+      "runtimeSize": [
+        512,
+        256
+      ],
+      "runtimeSha256": "6a5561b377fa0ec834744c063c9e359d75ee9f043eed1cbd05fa4a1c03baec4f"
+    },
+    {
+      "id": "ui--instrument-grain",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/ui/instrument-grain.png",
+      "masterSha256": "dea65a40568df04d34cc1257ed0aa54c64c85546e4f85422cea1f4a22cd55aa1",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "max",
+      "complexity": "high",
+      "finalPrompt": "Seamless square macro scan, flat orthographic neutral grey unpainted satin gunmetal from a well-used civilian signal console. Designed as a repeating fine surface under small interface lettering and subtle brass fittings. A continuous low-contrast mid-grey field with very fine irregular brushing, cloudy graphite grain, sparse short oblique hairline abrasions and occasional faint specks of embedded carbon. Low-relief etched tooling, no strong direction, no broad highlight, no shadows, no gradients across the tile, strictly even light, equal density at all four edges. Authentic microscopic material wear at many small scales, no dents, dominant scratches, seam lines, objects, screws, decorative motifs, lettering, color tint or borders.",
+      "promptSha256": "caf3a5c1679b8ffca099bbf336282d3b4e26ef4a0084420b98869074c7c369cc",
+      "nativeSize": [
+        2880,
+        2880
+      ],
+      "supersedesRuntimeSha256": "761511dd0eaf3555c1d3b460580e75b2ffe663ba6a05fa9b6cabe43ca4c59fda",
+      "runtimeSize": [
+        192,
+        192
+      ],
+      "runtimeSha256": "55353faf3c534ecedc25c09b0f49352fa1e8f69ac6de093389bf7fbbb20240eb"
+    },
+    {
+      "id": "ui--signal-motes",
+      "revision": 1,
+      "provider": "openai-api",
+      "path": "game/assets/game/ui/signal-motes.png",
+      "masterSha256": "b5397a69bf45127bd5626dcfbf698fe26bc8ab613fdfe4283e71c6f0072a8dfa",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "max",
+      "complexity": "high",
+      "finalPrompt": "One widescreen 8:5 VFX texture layer of sparse isolated captured airborne paper and metallic dust on true transparent alpha, looking into side light in a dark near-future signal room. NO room/background; only particles. About forty to sixty distinctly separated, minute irregular flattened flecks of different lengths, most barely specks, a few tiny slightly soft motion streaks tipped upward right. Scale at this resolution: individual fine flecks about 5 to 24 pixels long. Wide uneven natural spacing throughout, clear transparent gaps; sparse, slightly varied shapes, off-white and cool pewter highlights with occasional muted brass flecks. Keep a small clear boundary, no vista or stars, no nebulas, clouds, fog sheet, bloom, large bokeh, ropes or scratch lines, text or objects. No ground plane or surface. This will be animated as a faint foreground overlay on a moving editorial scene.",
+      "promptSha256": "99bcc6d6c2a320879bffea87347c9ac5d7d74723f9fba512246c12e086223d29",
+      "nativeSize": [
+        3584,
+        2240
+      ],
+      "supersedesRuntimeSha256": "5e4b93f94f24412c2c65f3fd0b3beecefb10e2324dec02488bd5708c29b70990",
+      "runtimeSize": [
+        640,
+        400
+      ],
+      "runtimeSha256": "fc8517247489ae9509d155f7b4af4b796a1f53d96e07a63d35ee5dde29eef15a"
+    }
+  ]
+}

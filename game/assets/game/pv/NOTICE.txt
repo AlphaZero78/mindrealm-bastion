@@ -6,8 +6,8 @@ narrator was designed with Qwen3-TTS and selected by the publisher.
 The original generated scene audio has been replaced with this narration and
 the retained licensed instrumental score. This is an edited, recompressed film.
 
-The main menu uses a still and a silent four-second loop from the control-core
-scene of this film (shot 11c). Both are included locally with the game.
+The menu painting and film poster were illustrated for the game. The four-second
+silent menu loop animates the current control-core painting.
 
 MiniMax H3 is licensed under the MiniMax H3 Community License Agreement,
 Copyright © 2026 MiniMax. All Rights Reserved.

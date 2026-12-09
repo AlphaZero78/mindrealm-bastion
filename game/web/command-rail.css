@@ -1,0 +1,200 @@
+/* The two instrument rails meet at the spirit gauge. Their shallower edges keep the scene visible. */
+@property --hud-sweep {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+body.has-metal-flow .run-hud { background: transparent; }
+.command-rail {
+  --dial-size: 84px; --wing-height: 52px; --rail-height: 55px;
+  --inner-wing: clamp(215px,17.6cqw,310px);
+  --edge-space: clamp(12px,2.2cqw,40px); --ear-space: clamp(9px,1.3cqw,24px);
+  --wing-metal: var(--paper-grain),linear-gradient(180deg,#4a5050 -12%,#252e30 15%,#192326 60%,#10191d 94%,#364247);
+  display: grid; grid-template-columns: minmax(0,1fr) var(--dial-size) minmax(0,1fr);
+  align-items: start; position: relative; isolation: isolate; height: var(--rail-height);
+  color: #eee6d6; font-family: var(--interface-face);
+}
+.command-rail::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 100%;
+  background: var(--paper-grain),linear-gradient(180deg,#263135,#1d2a2e 56%,#172328);
+}
+.hud-wing {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  gap: clamp(8px,1.6cqw,24px); height: var(--wing-height); min-width: 0; isolation: isolate;
+}
+.hud-port { padding-inline: var(--edge-space) var(--ear-space); }
+.hud-starboard { padding-inline: var(--ear-space) var(--edge-space); }
+.hud-wing::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -13px 0 auto; width: min(100%,var(--inner-wing));
+  border-bottom: 1px solid #98927a;
+  border-radius: 0 0 28px 44px / 0 0 24px 26px; background: var(--wing-metal);
+  box-shadow: inset 0 1px #c2c4b21a,inset 0 -3px #060d12a6,0 2px 4px #03090cc2;
+}
+.hud-starboard::before { inset-inline: -13px auto; border-radius: 0 0 44px 28px / 0 0 26px 24px; }
+.hud-wing::after {
+  content: ""; pointer-events: none; position: absolute; inset: auto -5px -3px auto; height: 8px;
+  width: min(88%,calc(var(--inner-wing) - 22px)); border-bottom: 1px solid #8d917a85; border-left: 1px solid #8d917a85;
+  border-bottom-left-radius: 14px 9px;
+}
+.hud-starboard::after { inset-inline: -5px auto; transform: scaleX(-1); }
+.hud-identity, .hud-supplies, .hud-tools, .hud-equipment, .hud-nav { display: flex; align-items: center; min-width: 0; }
+.hud-identity { gap: 10px; }
+.hud-seal { width: 31px; height: 36px; object-fit: contain; filter: drop-shadow(0 2px 2px #03090c); }
+.hud-identity h1 { margin: 0; color: #e9e1cf; font: 700 clamp(14px,1.26cqw,20px)/1.2 var(--display-face); letter-spacing: .07em; white-space: nowrap; }
+.hud-position, .hud-echo { display: block; font: 11px/1.45 var(--interface-face); color: #c3c6b9; white-space: nowrap; }
+.hud-echo { color: #e7af87; }
+.hud-supplies { justify-content: flex-end; gap: clamp(14px,2.4cqw,41px); }
+.command-rail .hud-resource { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 0 0 auto; white-space: nowrap; }
+.hud-resource > .control-glyph { width: 22px; height: 22px; color: #c9b28c; filter: sepia(.24) drop-shadow(0 1px 1px #02090c); }
+.hud-resource strong { display: block; color: #f3ecdb; font: 650 21px/1 var(--digits); font-variant-numeric: lining-nums tabular-nums; }
+.hud-resource strong small { font-size: 12px; font-weight: 400; color: #c6c7b8; }
+.hud-caption { display: block; color: #d1d1c2; font: 11px/1.35 var(--interface-face); margin-top: 2px; }
+.hud-resource[data-overloaded=true] :is(strong,.hud-caption) { color: #ffb28b; }
+.hud-experience { position: relative; align-self: center; min-width: 57px; margin-left: clamp(6px,1.2cqw,20px); }
+.hud-experience > small { display: block; font: 600 14px/1.1 var(--digits); font-variant-numeric: lining-nums tabular-nums; color: #dbe6da; }
+.hud-experience .hud-caption { font-size: 10px; }
+.command-rail .xp-meter { width: 100%; height: 2px; margin: 2px 0 0; background: #435251; }
+.command-rail .xp-meter::-webkit-progress-bar { background: #435251; }
+.command-rail .xp-meter::-webkit-progress-value { background: #a6c7b6; }
+.command-rail .xp-meter::-moz-progress-bar { background: #a6c7b6; }
+
+.spirit-dial, .desk-medallion {
+  position: relative; z-index: 1; width: var(--dial-size); aspect-ratio: 1; margin-top: -5px; justify-self: center;
+  border-radius: 50%; background: radial-gradient(circle,#16252a 56%,#77908f 60%,#29363a 63%,#6b6a5e 69%,#292d2b 71%);
+  box-shadow: 0 2px 1px #0a1114,0 4px 7px #081014a6;
+}
+.spirit-dial { --charge: #c5dfcf; --index: #f8db96; }
+.spirit-dial[data-low=true] { --charge: #e68c64; --index: #ffe0a4; }
+.spirit-dial::after, .desk-medallion::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: url('/assets/game/ui/spirit-bezel.webp') center / contain no-repeat;
+}
+.dial-glass {
+  position: absolute; inset: 8%; border-radius: 50%; overflow: hidden;
+  background: var(--paper-grain),radial-gradient(ellipse at 36% 15%,#53696a,#263d40 31%,#13252c 58%,#0a151d 79%);
+  box-shadow: inset 0 3px 5px #02090bbb,inset 0 -1px 2px #b9c8b64a;
+}
+.spirit-dial[data-low=true] .dial-glass { background: var(--paper-grain),radial-gradient(ellipse at 34% 19%,#715647,#463331 39%,#241b1c 78%); }
+.dial-glass::before, .dial-ruler {
+  content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+  mask: radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));
+}
+.dial-glass::before {
+  inset: 12%; background: repeating-conic-gradient(from 231deg,#d4d4bca8 0 1.7deg,transparent 2deg 8deg);
+  mask-image: radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px)),conic-gradient(from 232deg,#000 0 256deg,transparent 256deg);
+  mask-composite: intersect;
+}
+.dial-ruler { inset: 12%; background: conic-gradient(from 232deg,var(--charge) 0 var(--hud-sweep),#77858169 var(--hud-sweep) 256deg,transparent 256deg); }
+.dial-pointer { position: absolute; inset: 12%; transform: rotate(calc(232deg + var(--hud-sweep))); }
+.dial-pointer::before {
+  content: ""; position: absolute; top: -1px; left: calc(50% - 3px); width: 6px; height: 7px;
+  background: var(--index); clip-path: polygon(0 0,100% 0,50% 100%);
+}
+.dial-readout, .dial-name { position: absolute; inset-inline: 0; text-align: center; text-shadow: 0 1px 2px #020b10; }
+.dial-readout { top: 23%; font-variant-numeric: lining-nums tabular-nums; }
+.dial-readout strong { display: block; color: #fff3d6; font: 650 calc(var(--dial-size)*.295)/.98 var(--digits); font-variant-numeric: lining-nums tabular-nums; }
+.spirit-dial[data-wide=true] .dial-readout strong { font-size: calc(var(--dial-size)*.23); line-height: 1.25; }
+.dial-readout small { display: block; color: #d4d8c8; font: 10px/1.15 var(--interface-face); }
+.dial-name {
+  inset-inline: auto; bottom: 6%; left: 50%; transform: translateX(-50%); z-index: 2; white-space: nowrap;
+  padding: 1px 5px; border-block: 1px solid #8f8973; border-radius: 2px 2px 5px 5px;
+  background: linear-gradient(#263333,#1c282c); color: #f2dfb3; font: 600 11px/1.1 var(--interface-face); letter-spacing: .04em;
+}
+.spirit-dial[data-low=true] .dial-name::before { content: "! "; color: #ffd296; }
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.reduce-motion) .spirit-dial { transition: --hud-sweep 280ms var(--press-ease); }
+}
+
+.hud-tools,.hud-equipment,.hud-nav { gap: 5px; flex: none; }
+.hud-tools { gap: clamp(7px,1cqw,16px); margin-left: auto; }
+.hud-nav { padding-left: 9px; border-left: 1px solid #8e93816b; }
+.command-rail .hud-nav .icon-btn, .command-rail .item-belt > *, .command-rail .bag-trigger {
+  height: 33px; min-height: 0; border-radius: 50%; border: 1px solid #86908a88; color: #e8e5d8;
+  background: var(--paper-grain),linear-gradient(155deg,#3a4546,#202b30 61%,#172025);
+  box-shadow: inset 0 1px #e0e4d13d,inset 0 -2px #090f15ab,0 1px 2px #02080b80;
+}
+.command-rail .hud-nav .icon-btn { width: 33px; display: grid; place-items: center; padding: 6px; }
+.hud-nav .control-glyph { width: 17px; height: 17px; }
+.command-rail .bag-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 9px; border-radius: 16px; font: 600 12px/1 var(--interface-face); white-space: nowrap; }
+.command-rail .bag-trigger .control-glyph { width: 16px; height: 16px; }
+.command-rail .bag-trigger.danger { border-color: #e2a079; color: #ffd0ac; }
+.command-rail .item-belt { display: flex; gap: 3px; }
+.command-rail .item-belt > * { width: 29px; height: 29px; position: relative; display: grid; place-items: center; padding: 2px; }
+.command-rail .item-belt .item-empty { color: #acb6ad; border-style: solid; border-color: #63706a8c; background: #151e22; box-shadow: inset 1px 2px 4px #080d11,0 1px #c4bd9f35; font: 12px Georgia,serif; }
+.command-rail .item-belt small { bottom: -1px; right: 1px; background: #1c2528; border-radius: 5px; padding: 0 2px; color: #ffdf9d; }
+.command-rail button:focus-visible { outline: 2px solid #f2ca90; outline-offset: 2px; }
+@media(hover:hover) {
+  .command-rail button:hover { border-color: #e3c69b; color: #fff2d6; }
+}
+.desk-rail { --dial-size: 54px; --wing-height: 42px; --rail-height: 45px; --inner-wing: clamp(70px,13cqw,210px); }
+.desk-medallion { display: grid; place-items: center; }
+.desk-medallion .hud-seal { width: 25px; height: 28px; }
+.desk-rail .hud-nav { margin-inline-start: auto; border: 0; }
+.battle-screen .command-rail { --dial-size: 68px; --rail-height: 63px; --wing-height: 47px; }
+.battle-screen .dial-name { font-size: 9px; }
+.battle-screen .dial-readout small { font-size: 9px; }
+body.has-metal-flow .battle-commandbar { background: var(--paper-grain),linear-gradient(#283337,#1b252b); border-block-color: #8a927c77; }
+.expedition-home .home-tools {
+  top: 0; padding: 5px 9px; gap: 4px; border-radius: 0 0 14px 14px;
+  background: var(--paper-grain),linear-gradient(#344043e8,#1a252be6);
+  border-bottom: 1px solid #a7a38a85; box-shadow: inset 0 -1px #dedfcb23,0 3px 7px #050c115c;
+}
+body.has-metal-flow .expedition-home .home-tools .btn { border-radius: 18px; background: transparent; border-color: transparent; color: #eee5cf; }
+body.has-metal-flow .expedition-home .home-tools .btn:is(:hover,:focus-visible) { border-color: #cbb88e; background: #253238; }
+
+@container(max-width:1180px) {
+  .command-rail { --edge-space: 12px; --ear-space: 8px; }
+  .hud-wing,.hud-tools,.hud-supplies { gap: 8px; }
+  .hud-supplies { gap: clamp(10px,2cqw,26px); }
+  .hud-resource > .control-glyph { width: 18px; height: 18px; }
+  .command-rail { --inner-wing: clamp(195px,23cqw,265px); }
+  .hud-experience { min-width: 45px; margin-left: 2px; }
+  .hud-experience > small { font-size: 11px; }
+  .hud-nav { gap: 3px; padding-left: 6px; }
+  .command-rail .hud-nav .icon-btn { width: 29px; height: 29px; padding: 5px; }
+  .command-rail .item-belt > * { width: 25px; height: 25px; }
+  .command-rail .bag-trigger { height: 29px; padding-inline: 6px; }
+  .hud-equipment .bag-name { display: none; }
+}
+@container(max-width:1020px) {
+  .expedition-rail, .battle-screen .expedition-rail {
+    --dial-size: 70px; --wing-height: 49px; --rail-height: auto;
+    min-height: 82px; row-gap: 1px; padding: 0 10px 5px;
+    grid-template-rows: 66px auto; align-items: center;
+    background: var(--wing-metal); border-bottom: 1px solid #8c917d;
+  }
+  .expedition-rail .hud-wing { display: contents; }
+  .expedition-rail .hud-wing::before,.expedition-rail .hud-wing::after { display: none; }
+  .expedition-rail .spirit-dial { grid-row: 1; grid-column: 2; align-self: start; }
+  .hud-supplies { grid-row: 1; grid-column: 1; justify-self: end; margin-right: 9px; }
+  .expedition-rail .resource.depth { grid-row: 1; grid-column: 3; justify-self: start; margin-left: 9px; }
+  .expedition-rail .hud-identity,.expedition-rail .hud-tools { grid-row: 2; grid-column: 1 / -1; }
+  .expedition-rail .hud-identity { justify-self: start; gap: 5px; }
+  .expedition-rail .hud-identity h1 { font-size: 13px; }
+  .expedition-rail .hud-seal { width: 21px; height: 24px; }
+  .hud-position,.hud-echo { font-size: 10px; }
+  .expedition-rail .hud-tools { justify-self: end; }
+  .expedition-rail .dial-name { font-size: 10px; }
+  .expedition-rail .dial-readout small { font-size: 9px; }
+}
+@container(max-width:530px) {
+  .expedition-rail,.battle-screen .expedition-rail { padding-inline: 7px; }
+  .hud-supplies { margin-right: 3px; gap: 9px; }
+  .command-rail .hud-resource { gap: 3px; }
+  .hud-resource > .control-glyph { width: 15px; height: 15px; }
+  .hud-resource strong { font-size: 18px; }
+  .hud-caption { font-size: 12px; }
+  .hud-experience > small { font-size: 12px; }
+  .hud-identity .hud-seal { display: none; }
+  .hud-echo { white-space: normal; max-width: 35px; }
+  .hud-identity h1 { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+  .hud-nav { padding-left: 4px; }
+}
+@container(max-width:465px) {
+  .expedition-rail .hud-identity { display: grid; justify-items: start; gap: 0; }
+  .hud-identity .hud-echo { max-width: none; white-space: nowrap; }
+}
+@media(forced-colors:active) {
+  .spirit-dial,.command-rail .hud-nav button,.command-rail .bag-trigger { border: 1px solid ButtonText; }
+  .dial-readout,.dial-name { color: CanvasText; }
+}

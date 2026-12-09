@@ -11,7 +11,7 @@ import {enemyStats,enemyAbilityProfile,xpRequirement,difficultySummary} from '..
 import {unitEffectLines,unitEffectText} from '../../game/web/core/unit-details.js';
 import {inventoryStatus,discardUnits,addItem} from '../../game/web/core/inventory.js';
 import {inventoryBody} from '../../game/web/inventory-view.js';
-import {upgradeComparison,enemyDetails,header,actTransitionScreen} from '../../game/web/screens.js';
+import {upgradeComparison,enemyDetails,header,actTransitionScreen,spiritDialReading} from '../../game/web/screens.js';
 import {createSaveStore} from '../../game/web/core/save.js';
 import {fixture,place,battle,tick} from './helpers/battle-fixture.mjs';
 
@@ -67,6 +67,18 @@ test('enemy behavior is expanded, pressure zero has no effect rows and XP is bes
  assert.deepEqual(difficultySummary(0),[]);for(let i=1;i<=10;i++)assert.ok(difficultySummary(i).length>0);
  const html=header(s);assert.match(html,/resource depth[\s\S]*精神深度[\s\S]*hud-xp-bar/);assert.doesNotMatch(html,/class="xp-strip"/);
  s.depth=12;assert.match(header(s),/id="hud-xp-bar" value="1" max="1"/);
+});
+
+test('the spirit instrument follows the current maximum and marks low readings during an expedition',()=>{
+ const s=Run.newRun('spirit-instrument');
+ s.maxSpirit=120;s.spirit=42;
+ assert.equal(spiritDialReading(42,120).low,false);
+ assert.equal(spiritDialReading(41.9,120).low,true);
+ assert.equal(spiritDialReading(60,120).sweep,'128.0deg');
+ assert.equal(spiritDialReading(130,120).sweep,'256.0deg');
+ assert.equal(spiritDialReading(0,120).sweep,'0.0deg');
+ assert.match(header(s),/role="meter" aria-label="精神稳定" aria-valuemin="0"\s+aria-valuemax="120" aria-valuenow="42"/);
+ assert.doesNotMatch(header(null),/role="meter"|id="hud-focus"/);
 });
 
 test('event recovery displays the whole integer amount at full or nearly full stability and applies a cap',()=>{

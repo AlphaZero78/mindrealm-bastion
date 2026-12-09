@@ -109,5 +109,13 @@ async page=>{
   check(fit<5&&await node(ids.upper).evaluate(el=>getComputedStyle(el).outlineStyle==='none'&&getComputedStyle(el).borderRadius==='50%'),'reduced motion snaps to the illustrated seal at the resized interface scale');
   await sc.evaluate(el=>el.scrollLeft=470);await page.waitForTimeout(75);
   check(!await node(ids.upper).evaluate(el=>el.classList.contains('is-inspected')),'panning underneath a stationary pointer releases the old branch');
+  const next=await page.evaluate(id=>{
+    const s=__mindrealm.getState(),chosen=s.maps[s.act].nodes.find(n=>n.id===id);
+    chosen.completed=true;s.floor=chosen.floor;s.nextNodes=[...chosen.next];__mindrealm.loadState(s);
+    return chosen.next[0];
+  },ids.lower);
+  await idle();await node(next).hover();await settled(ids.lower,next);
+  await node(ids.upper).hover();
+  check(!await page.locator('.route-trace[data-target],.route-ink[d]').count()&&(await page.locator('#route-tooltip').innerText()).includes('当前路线不可达'),'an unchosen earlier station has no arrow, even though it has an incoming edge');
   return {checks,framesOnFirstBend:middle.length,tangentErrorDegrees:Math.max(...middle.map(f=>f.angleErr))*180/Math.PI,firstFifthMs:Math.round(when(.2)-when(.01)),middleFifthMs:Math.round(when(.6)-when(.41)),lastFifthMs:Math.round(when(.99)-when(.8)),forkLength:low,scaledTipGap:fit};
 }

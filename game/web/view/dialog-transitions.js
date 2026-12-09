@@ -34,11 +34,11 @@ export class DialogTransitions {
       !this.document.hidden && this.document.visibilityState !== 'hidden';
   }
 
-  animate(element, from, to, duration, complete) {
+  animate(element, frames, duration, complete = () => {}) {
     if (typeof element.animate !== 'function') { complete(); return false; }
     const generation = this.generation;
     let animation;
-    try { animation = element.animate([{ opacity: from }, { opacity: to }], { duration, easing: 'ease-out', fill: 'none' }); }
+    try { animation = element.animate(frames, { duration, easing: 'cubic-bezier(.2,.70,.24,1)', fill: 'none' }); }
     catch { complete(); return false; }
     if (!animation) { complete(); return false; }
     this.animations.add(animation);
@@ -72,15 +72,23 @@ export class DialogTransitions {
     return previous;
   }
 
-  open(previous = null) {
-    if (previous && previous === this.layer && this.allowsMotion()) {
-      const panel = this.root.querySelector('.modal');
-      if (this.backdropStart < 1) this.animate(this.root, this.backdropStart, 1, ENTER_MS, () => {});
-      if (panel) return this.animate(panel, 0, 1, ENTER_MS, () => {});
-    }
-    this.finish();
+  open(previous = null, opener = null) {
+    const replacing = previous && previous === this.layer;
+    if (!replacing) this.finish();
     if (!this.root.childNodes.length || !this.allowsMotion()) return false;
-    return this.animate(this.root, 0, 1, ENTER_MS, () => {});
+    const start = replacing ? this.backdropStart : 0;
+    const fade = start < 1 && this.animate(this.root, [{opacity:start}, {opacity:1}], ENTER_MS);
+    const panel = this.root.querySelector?.('.modal');
+    if (!panel) return fade;
+    const rect = panel.getBoundingClientRect(), trigger = opener?.getBoundingClientRect();
+    const pivot = (value, low, length) => Math.max(8, Math.min(92, (value-low)*100/Math.max(1,length)));
+    const x = trigger?.width ? pivot(trigger.left+trigger.width/2,rect.left,rect.width) : 50;
+    const y = trigger?.height ? pivot(trigger.top+trigger.height/2,rect.top,rect.height) : 50;
+    panel.style.transformOrigin = x+'% '+y+'%';
+    const frames = replacing
+      ? [{opacity:0, translate:'10px 0'}, {opacity:1, translate:'0 0'}]
+      : [{scale:'.976', translate:'0 8px'}, {scale:'1', translate:'0 0'}];
+    return this.animate(panel, frames, ENTER_MS);
   }
 
   close() {
@@ -88,7 +96,8 @@ export class DialogTransitions {
     const computed = this.window.getComputedStyle?.(this.root);
     const opacity = Number(computed?.opacity ?? 1);
     const panel = this.root.querySelector?.('.modal');
-    const panelOpacity = panel && this.window.getComputedStyle?.(panel)?.opacity;
+    const panelStyle = panel && this.window.getComputedStyle?.(panel);
+    const panelOpacity = panelStyle?.opacity, scale = panelStyle?.scale || '1', shift = panelStyle?.translate || '0 0';
     const zoom = this.root.style.zoom || computed?.zoom || '1';
     const previewWidth = this.root.style.getPropertyValue('--preview-width') || computed?.getPropertyValue?.('--preview-width') || '';
     this.finish();
@@ -115,7 +124,8 @@ export class DialogTransitions {
     }
     layer.append(decoration); this.document.body.append(layer); this.layer = layer;
     this.setActive(true);
-    this.animate(layer, Number.isFinite(opacity) ? Math.max(0, Math.min(1, opacity)) : 1, 0, EXIT_MS, () => {
+    if (panel) this.animate(panel, [{scale, translate:shift}, {scale:'.983', translate:'0 5px'}], EXIT_MS);
+    this.animate(layer, [{opacity:Number.isFinite(opacity) ? Math.max(0, Math.min(1, opacity)) : 1}, {opacity:0}], EXIT_MS, () => {
       if (this.layer === layer) { layer.remove(); this.layer = null; this.setActive(false); }
     });
     return this.active;

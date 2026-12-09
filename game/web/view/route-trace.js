@@ -39,20 +39,20 @@ function section(curve,start,end,move){
   return (move?'M'+xy(a.x,a.y):'')+'C'+xy(a.x+v.x*span,a.y+v.y*span)+' '+xy(d.x-w.x*span,d.y-w.y*span)+' '+xy(d.x,d.y);
 }
 
-export function bindRouteTrace(svg,buttons,departure,reduced){
+export function bindRouteTrace(svg,buttons,departure,frontier,reachable,reduced){
   const map=svg.parentElement,layer=svg.querySelector('.route-trace'),ink=layer.querySelector('path');
   const edges=[...svg.querySelectorAll('.route-edge')].map(path=>({path,from:path.dataset.from,to:path.dataset.to}));
-  const outgoing=new Map(),incoming=new Map();
+  const outgoing=new Map(),starts=departure?[departure]:[...frontier];
   for(const edge of edges){
+    if(!reachable.has(edge.to)||(edge.from===departure?!frontier.has(edge.to):!reachable.has(edge.from)))continue;
     if(!outgoing.has(edge.from))outgoing.set(edge.from,[]);
-    if(!incoming.has(edge.to))incoming.set(edge.to,[]);
-    outgoing.get(edge.from).push(edge);incoming.get(edge.to).push(edge);
+    outgoing.get(edge.from).push(edge);
   }
   let shown=[],wanted=[],distance=0,target=null,frame=0,fade=0,width=0,height=0;
   let legs=[],started=0;
 
-  function pathFrom(from,to){
-    const queue=[from],via=new Map([[from,null]]);
+  function pathFrom(origins,to){
+    const queue=[...origins],via=new Map(origins.map(id=>[id,null]));
     for(let i=0;i<queue.length&&!via.has(to);i++)for(const edge of outgoing.get(queue[i])||[]){
       if(via.has(edge.to))continue;
       via.set(edge.to,edge);queue.push(edge.to);
@@ -63,21 +63,13 @@ export function bindRouteTrace(svg,buttons,departure,reduced){
     return result.reverse();
   }
   function routeTo(id){
-    // Prefer extending the branch under inspection, especially where routes merge.
-    const last=wanted.at(-1),onward=outgoing.get(last?.to)?.find(edge=>edge.to===id);
-    if(last?.to===id)return wanted;
-    if(onward)return [...wanted,onward];
-    const reachable=pathFrom(departure,id);
-    if(wanted[0]?.from===departure||!reachable?.length)for(let i=wanted.length;i>0;i--){
-      const tail=pathFrom(wanted[i-1].to,id);
+    if(!reachable.has(id))return [];
+    // Retain as much of the inspected legal branch as possible at a fork.
+    for(let i=wanted.length;i>0;i--){
+      const tail=pathFrom([wanted[i-1].to],id);
       if(tail)return wanted.slice(0,i).concat(tail);
     }
-    if(reachable?.length)return reachable;
-    // When inspecting an earlier or unreachable node, show a real incoming
-    // connection from the map. This also works for the completed departure.
-    const local=incoming.get(id)||[];
-    const entry=local.find(e=>e.path.classList.contains('visited'))||local.reduce((best,e)=>!best||e.curve.length<best.curve.length?e:best,null);
-    return entry?[entry]:[];
+    return pathFrom(starts,id)||[];
   }
   const startOf=route=>route[0]?.curve.a.radius||0;
   const endOf=route=>route.reduce((sum,e)=>sum+e.curve.length,0)-(route.at(-1)?.curve.d.radius||0);
