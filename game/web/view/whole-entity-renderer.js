@@ -2,6 +2,7 @@ import * as THREE from '../../assets/third_party/three/three.bundle.js';
 import { GLTFLoader } from '../../assets/third_party/three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '../../assets/third_party/three/addons/environments/RoomEnvironment.js';
 import { EntityBatchPool } from './entity-batches.js';
+import { DefenseVolumes } from './defense-volumes.js';
 import {
   loadEntityManifest,
   loadEntityModel,
@@ -127,6 +128,7 @@ export class WholeEntityRenderer {
     this.depthMesh.castShadow = true;
     this.scene.add(this.depthMesh);
     this.batchPool = new EntityBatchPool(this.scene);
+    this.defenses = new DefenseVolumes(this.scene);
     this.batches = this.batchPool.batches;
 
     this.stats = {
@@ -307,6 +309,7 @@ export class WholeEntityRenderer {
     this.present = new Set();
     this.shadowParts = [];
     this.batchPool.begin();
+    this.defenses.begin();
     this.stats.lod = [0, 0];
     this.keyLight.position.set(5, 48, 32);
     this.keyLight.target.position.set(20, 0, 20);
@@ -454,6 +457,7 @@ export class WholeEntityRenderer {
     opacity = 1,
     wreck = false,
     reducedMotion = false,
+    defense = null,
     definition = this.catalog?.entities[type],
   } = {}) {
     if (!this.ready) return false;
@@ -528,6 +532,7 @@ export class WholeEntityRenderer {
     this.applyStyle(instance, pose, { opacity, ghost, wreck, spawn });
     instance.root.updateMatrixWorld(true);
     this.submitInstance(instance, level);
+    if(defense&&!this.iconMode)this.defenses.add(defense,g.x,instance.root.position.y,g.z,Math.max(bounds[0],bounds[2])*size,bounds[1]*size);
 
     this.stats.lod[level]++;
     if (!ghost) {
@@ -564,6 +569,7 @@ export class WholeEntityRenderer {
     for (const [key, instance] of this.instances) if (instance.frame !== this.frameSerial) this.removeInstance(key);
     for (const key of this.turns.keys()) if (!this.present.has(key)) this.turns.delete(key);
     let instances = this.batchPool.flush();
+    this.defenses.flush();
     const shadowStamp = `${this.iconMode}:${this.depthMesh.visible}:${this.shadowParts.join('|')}`;
     if (shadowStamp !== this.shadowStamp) {
       this.keyLight.shadow.needsUpdate = true;
@@ -671,6 +677,7 @@ export class WholeEntityRenderer {
     this.stats.ready = false;
     this.disposeInstances();
     this.batchPool.dispose();
+    this.defenses.dispose();
     this.disposeSources();
     this.scene.environment = null;
     this.environmentTarget?.dispose();

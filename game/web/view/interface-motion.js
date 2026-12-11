@@ -98,8 +98,13 @@ export function syncRails(root,previous=null){
     const selected=rail.querySelector(':scope > [aria-pressed="true"],:scope > .active');
     if(!selected||!selected.offsetWidth){rail.removeAttribute('data-rail-visible');continue;}
     const vertical=rail.dataset.railAxis==='y';
-    const x=selected.offsetLeft+(vertical?2:(selected.offsetWidth-22)/2);
-    const y=selected.offsetTop+(vertical?(selected.offsetHeight-22)/2:selected.offsetHeight-3);
+    const segment=rail.dataset.switchRail==='warehouse';
+    if(segment){
+      rail.style.setProperty('--rail-width',selected.offsetWidth+'px');
+      rail.style.setProperty('--rail-height',selected.offsetHeight+'px');
+    }
+    const x=selected.offsetLeft+(segment?0:vertical?2:(selected.offsetWidth-22)/2);
+    const y=selected.offsetTop+(segment?0:vertical?(selected.offsetHeight-22)/2:selected.offsetHeight-3);
     const end=`translate(${x}px,${y}px)`;
     if(!rail.hasAttribute('data-rail-ready')){
       rail.style.setProperty('--rail-position',previous?.get(rail.dataset.switchRail)||end);

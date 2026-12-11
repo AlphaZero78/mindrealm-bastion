@@ -4,6 +4,8 @@
 
 项目使用 JavaScript、Three.js、Canvas 和 Web Audio。游戏离线运行，战斗按固定时间步长计算；Windows 便携包内含本地运行时。
 
+v0.1.12 的普通护盾以透明球面包住敌人，重盾的正面另有一段随朝向转动的蓝色曲面。战况、仓库筛选和结算肖像也已重新排版。[v0.1.12 更新](development/docs/RELEASE_V0112.md)
+
 v0.1.11 更新了事件和使者插画、单位肖像、地图与界面图标。《失联信使》《窄带通道》《潜潮者》根据审稿意见重绘了人物的手部和手臂。
 
 事件选项采用半透明磨砂卡片。点一下，卡片会拉长，显示本次行动的代价和可选材料。再点卡片任意位置即可确认。读完结果后，点标题、正文或“继续前进”都可以离开。旅途线索的用途在抵达相关事件时揭晓。
@@ -24,13 +26,13 @@ v0.1.8 发布完整原创模型：12 类构造、37 类敌人共 109 个外观�
 
 ### 在线游玩
 
-浏览器打开 [心域防线在线版](https://alphazero78.github.io/mindrealm-bastion/)，即可游玩 v0.1.11 网页版。首次加载需要下载模型、音乐和插画。
+浏览器打开 [心域防线在线版](https://alphazero78.github.io/mindrealm-bastion/)，即可游玩 v0.1.12 网页版。首次加载需要下载模型、音乐和插画。
 
 在线版进度保存在当前浏览器中。在线网址与本地便携版使用各自的浏览器存储，继续游戏时请使用相同网址和浏览器。部署流程与本地预览见 [GitHub Pages 说明](development/docs/GITHUB_PAGES.md)。
 
 ### 下载 Windows 版
 
-从 [v0.1.11 发行页](https://github.com/AlphaZero78/mindrealm-bastion/releases/tag/v0.1.11) 下载 `Mindrealm-Bastion-v0.1.11-windows-x64.zip`。右键选择“全部解压”，打开解压后的文件夹，双击 **`启动游戏.exe`** 即可游玩。
+从 [v0.1.12 发行页](https://github.com/AlphaZero78/mindrealm-bastion/releases/tag/v0.1.12) 下载 `Mindrealm-Bastion-v0.1.12-windows-x64.zip`。右键选择“全部解压”，打开解压后的文件夹，双击 **`启动游戏.exe`** 即可游玩。
 
 便携包适用于 Windows 10/11 x64，内置 Node.js 运行时、音乐、字体和素材，解压后即可离线游玩。请将入口与 `game/` 文件夹一起保留。GitHub 自动生成的 `Source code` 压缩包用于源码开发；玩家使用上述 Windows ZIP。
 
@@ -103,4 +105,4 @@ WASD／右键拖动平移；使用地形框选时，左键拖动选区，右键�
 
 正式启动使用 `npm start`。开发验证使用 `npm run dev`，在 `http://127.0.0.1:4191/?qa=1` 打开内存存档的独立开发服务。正式服务与在线版均不提供调试接口；URL 查询参数不会开启开发模式。
 
-[玩法](development/docs/GAMEPLAY.md) · [v0.1.11 更新](development/docs/RELEASE_V0111.md) · [开发与验证](development/docs/DEVELOPMENT.md) · [资源授权](game/licenses/THIRD_PARTY_ASSETS.md)
+[玩法](development/docs/GAMEPLAY.md) · [v0.1.12 更新](development/docs/RELEASE_V0112.md) · [开发与验证](development/docs/DEVELOPMENT.md) · [资源授权](game/licenses/THIRD_PARTY_ASSETS.md)

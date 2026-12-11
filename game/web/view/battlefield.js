@@ -4,6 +4,7 @@ import {enemies} from '../core/content.js';
 import {normalizeResolution,resolveRenderResolution} from './display-settings.js';
 import {ENTITY_ART} from './entity-art.js';
 import {EntityMotion} from './entity-motion.js';
+import {enemyDefense,paintSpriteDefense} from './defense-volumes.js';
 import {LandscapeRenderer} from './landscape-renderer.js';
 import {createRelief,foundationKey,RELIEF_STEP} from './relief-surface.js';
 
@@ -526,14 +527,18 @@ export class Battlefield{
     paint.setTransform(1,0,0,1,0,0);paint.globalCompositeOperation='destination-in';paint.drawImage(this.shadowMask,0,0,pw,ph,0,0,pw,ph);paint.restore();
     this.ctx.drawImage(this.shadowLayer,0,0,w*rx,h*ry,x,y,w,h);
   }
-  drawModel(type,pose,p,size,{opacity=1,wreck=false,geometry=null}={}){
-    if(this.realtime&&this.realtime.add(type,pose,geometry,{opacity,wreck,reducedMotion:!!this.selection.reducedMotion})){this.entityFrames.push({...pose,type,direction:directionFrame(Math.sin(pose.facing),Math.cos(pose.facing),this.camera.yaw),x:p.x,y:p.y,size,renderMode:'realtime-webgl'});return;}
+  drawModel(type,pose,p,size,{opacity=1,wreck=false,geometry=null,defense=null}={}){
+    if(this.realtime&&this.realtime.add(type,pose,geometry,{opacity,wreck,defense,reducedMotion:!!this.selection.reducedMotion})){this.entityFrames.push({...pose,type,direction:directionFrame(Math.sin(pose.facing),Math.cos(pose.facing),this.camera.yaw),x:p.x,y:p.y,size,renderMode:'realtime-webgl'});return;}
     const art=ENTITY_ART[type],dead=pose.action==='death'&&art?.deathPath,img=(dead?this.deathImages:this.images).get(type);if(!art||!img?.complete||!img.naturalWidth){this.label('…',p.x,p.y-5,COLORS.mint,9);return;}
     const ctx=this.ctx,frame=directionFrame(Math.sin(pose.facing),Math.cos(pose.facing),this.camera.yaw,art.bearing),drawSize=size*(1-pose.spawn*.18),height=drawSize*(wreck&&!dead?.6:1),row=dead?pose.variantIndex*art.deathRows+Math.min(art.deathRows-1,Math.floor(pose.progress*art.deathRows)):pose.row,shake=pose.hit>0?Math.round(Math.sin(pose.hit*19)*pose.hit*1.5):0;
     const x=Math.round(p.x-drawSize/2)+shake,y=Math.round(p.y-height*art.baseline),width=Math.round(drawSize),h=Math.round(height);
+    const shieldBox=defense&&this.modelBox(p,drawSize,art);
+    if(defense)paintSpriteDefense(this,defense,geometry,shieldBox,false);
     ctx.save();ctx.globalAlpha*=opacity*(1-pose.spawn*.65);ctx.drawImage(img,frame*art.cell,row*art.cell,art.cell,art.cell,x,y,width,h);
     if(pose.hit>.05){ctx.globalCompositeOperation='screen';ctx.globalAlpha*=pose.hit*.7;ctx.drawImage(img,frame*art.cell,row*art.cell,art.cell,art.cell,x,y,width,h);}
-    ctx.restore();this.entityFrames.push({...pose,type,direction:frame,x:p.x,y:p.y,size:drawSize});
+    ctx.restore();
+    if(defense)paintSpriteDefense(this,defense,geometry,shieldBox,true);
+    this.entityFrames.push({...pose,type,direction:frame,x:p.x,y:p.y,size:drawSize});
   }
   drawUnit(unit,time,ghost=false){if(unit.x==null||unit.z==null)return;const g=this.entityGeometry(unit),ctx=this.ctx,p=this.p(g.x,g.z,g.h),s=this.camera.scale,selected=this.selection.selectedUid===unit.uid,size=this.modelSize(unit,g),art=ENTITY_ART[unit.type],box=this.modelBox(p,size,art),pose=this.entityMotion.sample(unit,'unit',{reducedMotion:this.selection.reducedMotion,ghost,variants:art?.variants});if(ghost||this.state.phase==='prep'||unit.lastActionAt==null)pose.facing=(unit.rotation||0)*Math.PI/2;ctx.save();
     this.drawGroundShadow({x:p.x,y:p.y+1},s*Math.max(...g.fp)*.44,s*.32,this.heightAt(unit.x,unit.z),'#1b142a70',selected?{points:this.quad(unit.x,unit.z,g.fp[0],g.fp[1],g.h+.06),fill:'#b3c9f433',stroke:COLORS.gold,width:1}:null);
@@ -541,16 +546,13 @@ export class Battlefield{
     ctx.restore();this.entityBoxes.push(box);if(!ghost){this.queueOverlay(()=>{if(unit.hp<g.stats.hp||selected||pose.action==='disabled')this.bar(p.x,box.bottom+3,Math.max(26,s*g.fp[0]),unit.hp/g.stats.hp,COLORS.mint);if(pose.action==='disabled')this.label('Ⅱ 停机',p.x,box.top-7,COLORS.gold,11);else if(unit.hp<=0)this.label('× 待维修',p.x,box.top-7,COLORS.coral,11);else if((unit.tier||1)>1){ctx.fillStyle=unit.branch==='B'?COLORS.ivory:COLORS.gold;for(let i=0;i<unit.tier-1;i++)ctx.fillRect(Math.round(p.x+(i-(unit.tier-2)/2)*5)-1,Math.round(box.top)-5,3,3);}});}
   }
   drawEnemy(enemy,time){if(enemy.hp<=0||enemy.dead)return;const g=this.entityGeometry(enemy,true),ctx=this.ctx,p=this.p(g.x,g.z,g.h),s=this.camera.scale,boss=enemy.kind==='boss'||enemy.boss,elite=enemy.kind==='elite'||enemy.elite,size=this.modelSize(enemy,g,true),art=ENTITY_ART[enemy.type],box=this.modelBox(p,size,art),pose=this.entityMotion.sample(enemy,'enemy',{reducedMotion:this.selection.reducedMotion,variants:art?.variants});
-    const ground=this.heightAt(Math.floor(g.x),Math.floor(g.z)),shadow=this.groundPoint(g.x,g.z);this.drawGroundShadow({x:shadow.x,y:shadow.y+s*.1},size*.23,size*.09,ground,'#1d152a8a');this.drawModel(enemy.type,pose,p,size,{geometry:g});
+    const defense=enemyDefense(enemy,this.state.battle?.time??0,this.selection.reducedMotion);
+    const ground=this.heightAt(Math.floor(g.x),Math.floor(g.z)),shadow=this.groundPoint(g.x,g.z);
+    this.drawGroundShadow({x:shadow.x,y:shadow.y+s*.1},size*.23,size*.09,ground,'#1d152a8a');
+    this.drawModel(enemy.type,pose,p,size,{geometry:g,defense});
     Object.assign(box,{enemy,depth:g.depth,h:g.h});
-    if(enemy.tactics?.guard&&enemy.shield>0){
-      const half=enemy.tactics.guard.arc*Math.PI/360,arc=[];
-      for(let i=0;i<=12;i++){const a=enemy.facing-half+2*half*i/12;arc.push(this.p(g.x+Math.sin(a)*1.18,g.z+Math.cos(a)*1.18,g.h+.35));}
-      const flash=this.state.battle.time-(enemy.guardHitAt??-1)<.18;
-      line(ctx,arc,'#142d44',4);line(ctx,arc,flash?'#fbfcff':'#85cde1',flash?3:2);
-    }
     this.entityBoxes.push(box);this.queueOverlay(()=>{this.bar(p.x,box.top-6,Math.max(20,(box.right-box.left)*.8),enemy.hp/enemy.maxHp,COLORS.coral);if(boss)this.label(`◆ 首领 · ${['Ⅰ','Ⅱ','Ⅲ'][clamp(enemy.phase||0,0,2)]}`,p.x,box.top-17,COLORS.gold);if(enemy.pressureMarked){const x=box.left-4,y=box.top-4;polygon(ctx,[{x,y:y-3},{x:x+3,y},{x,y:y+3},{x:x-3,y}],COLORS.gold,'#10292c',.8);ctx.fillStyle='#10292c';ctx.fillRect(Math.round(x),Math.round(y)-1,1,2);if(!this.selection.reducedMotion&&Math.sin(time*.006)>0){ctx.strokeStyle=COLORS.gold;ctx.strokeRect(Math.round(x)-4,Math.round(y)-4,8,8);}}
-    if(enemy.shield>0){ctx.strokeStyle='#d8c48d';ctx.beginPath();ctx.ellipse(p.x,p.y-size*.28,size*.37,size*.36,0,0,TAU);ctx.stroke();}if((Number.isFinite(enemy.castUntil)?enemy.castUntil:enemy.warningUntil)>(this.state.battle?.time??0)||enemy.telegraph||enemy.casting){const r=size*.52;ctx.setLineDash([2,2]);ctx.strokeStyle=COLORS.coral;ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.45,0,0,TAU);ctx.stroke();ctx.setLineDash([]);this.label('! 能力蓄力',p.x,box.top-(boss?31:17),COLORS.gold,9);}});
+    if((Number.isFinite(enemy.castUntil)?enemy.castUntil:enemy.warningUntil)>(this.state.battle?.time??0)||enemy.telegraph||enemy.casting){const r=size*.52;ctx.setLineDash([2,2]);ctx.strokeStyle=COLORS.coral;ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.45,0,0,TAU);ctx.stroke();ctx.setLineDash([]);this.label('! 能力蓄力',p.x,box.top-(boss?31:17),COLORS.gold,9);}});
   }
   drawDeath(death){const enemy=death.entity,art=ENTITY_ART[enemy.type];if(!art)return;const age=clamp((this.entityMotion.clock-death.at)/650,0,1),g=this.entityGeometry(enemy,true),size=this.modelSize(enemy,g,true),pose=this.entityMotion.sample({...enemy,hp:0},'enemy',{variants:art.variants,reducedMotion:true});
     if(!this.realtime&&art.deathPath&&enemy.air)g.h-=1.3*Math.min(1,((this.selection.reducedMotion?1:age)/.74)**2);const p=this.p(g.x,g.z,g.h);

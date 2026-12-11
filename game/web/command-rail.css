@@ -1,4 +1,4 @@
-/* The two instrument rails meet at the spirit gauge. Their shallower edges keep the scene visible. */
+/* A single backing plate carries the resources and the central spirit gauge. */
 @property --hud-sweep {
   syntax: "<angle>";
   inherits: true;
@@ -7,16 +7,12 @@
 body.has-metal-flow .run-hud { background: transparent; }
 .command-rail {
   --dial-size: 84px; --wing-height: 52px; --rail-height: 55px;
-  --inner-wing: clamp(215px,17.6cqw,310px);
   --edge-space: clamp(12px,2.2cqw,40px); --ear-space: clamp(9px,1.3cqw,24px);
   --wing-metal: var(--paper-grain),linear-gradient(180deg,#4a5050 -12%,#252e30 15%,#192326 60%,#10191d 94%,#364247);
   display: grid; grid-template-columns: minmax(0,1fr) var(--dial-size) minmax(0,1fr);
   align-items: start; position: relative; isolation: isolate; height: var(--rail-height);
-  color: #eee6d6; font-family: var(--interface-face);
-}
-.command-rail::before {
-  content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 100%;
-  background: var(--paper-grain),linear-gradient(180deg,#263135,#1d2a2e 56%,#172328);
+  color: #eee6d6; font-family: var(--interface-face); background: var(--wing-metal);
+  box-shadow: inset 0 -1px #b9c1ac38;
 }
 .hud-wing {
   position: relative; display: flex; align-items: center; justify-content: space-between;
@@ -24,19 +20,6 @@ body.has-metal-flow .run-hud { background: transparent; }
 }
 .hud-port { padding-inline: var(--edge-space) var(--ear-space); }
 .hud-starboard { padding-inline: var(--ear-space) var(--edge-space); }
-.hud-wing::before {
-  content: ""; position: absolute; z-index: -1; inset: 0 -13px 0 auto; width: min(100%,var(--inner-wing));
-  border-bottom: 1px solid #98927a;
-  border-radius: 0 0 28px 44px / 0 0 24px 26px; background: var(--wing-metal);
-  box-shadow: inset 0 1px #c2c4b21a,inset 0 -3px #060d12a6,0 2px 4px #03090cc2;
-}
-.hud-starboard::before { inset-inline: -13px auto; border-radius: 0 0 44px 28px / 0 0 26px 24px; }
-.hud-wing::after {
-  content: ""; pointer-events: none; position: absolute; inset: auto -5px -3px auto; height: 8px;
-  width: min(88%,calc(var(--inner-wing) - 22px)); border-bottom: 1px solid #8d917a85; border-left: 1px solid #8d917a85;
-  border-bottom-left-radius: 14px 9px;
-}
-.hud-starboard::after { inset-inline: -5px auto; transform: scaleX(-1); }
 .hud-identity, .hud-supplies, .hud-tools, .hud-equipment, .hud-nav { display: flex; align-items: center; min-width: 0; }
 .hud-identity { gap: 10px; }
 .hud-seal { width: 31px; height: 36px; object-fit: contain; filter: drop-shadow(0 2px 2px #03090c); }
@@ -50,10 +33,9 @@ body.has-metal-flow .run-hud { background: transparent; }
 .hud-resource strong small { font-size: 12px; font-weight: 400; color: #c6c7b8; }
 .hud-caption { display: block; color: #d1d1c2; font: 11px/1.35 var(--interface-face); margin-top: 2px; }
 .hud-resource[data-overloaded=true] :is(strong,.hud-caption) { color: #ffb28b; }
-.hud-experience { position: relative; align-self: center; min-width: 57px; margin-left: clamp(6px,1.2cqw,20px); }
-.hud-experience > small { display: block; font: 600 14px/1.1 var(--digits); font-variant-numeric: lining-nums tabular-nums; color: #dbe6da; }
-.hud-experience .hud-caption { font-size: 10px; }
-.command-rail .xp-meter { width: 100%; height: 2px; margin: 2px 0 0; background: #435251; }
+.hud-experience { position: relative; min-width: 57px; margin-left: clamp(6px,1.2cqw,20px); }
+.hud-experience > small { display: flex; align-items: baseline; gap: .22em; height: 21px; padding-top: 3px; font: 600 15px/1 var(--digits); font-variant-numeric: lining-nums tabular-nums; color: #dbe6da; }
+.command-rail .xp-meter { position: absolute; bottom: .48em; left: 2.1em; width: calc(100% - 2.1em); height: 2px; margin: 0; background: #435251; }
 .command-rail .xp-meter::-webkit-progress-bar { background: #435251; }
 .command-rail .xp-meter::-webkit-progress-value { background: #a6c7b6; }
 .command-rail .xp-meter::-moz-progress-bar { background: #a6c7b6; }
@@ -170,14 +152,14 @@ body.has-metal-flow .run-hud { background: transparent; }
 @media(hover:hover) {
   .command-rail button:hover { border-color: #e3c69b; color: #fff2d6; }
 }
-.desk-rail { --dial-size: 54px; --wing-height: 42px; --rail-height: 45px; --inner-wing: clamp(70px,13cqw,210px); }
+.desk-rail { --dial-size: 54px; --wing-height: 42px; --rail-height: 42px; }
 .desk-medallion { display: grid; place-items: center; }
 .desk-medallion .hud-seal { width: 25px; height: 28px; }
 .desk-rail .hud-nav { margin-inline-start: auto; border: 0; }
-.battle-screen .command-rail { --dial-size: 68px; --rail-height: 63px; --wing-height: 47px; }
+.battle-screen .command-rail { --dial-size: 60px; --wing-height: 54px; --rail-height: var(--wing-height); }
 .battle-screen .dial-name { font-size: 9px; }
 .battle-screen .dial-readout small { font-size: 9px; }
-body.has-metal-flow .battle-commandbar { background: var(--paper-grain),linear-gradient(#283337,#1b252b); border-block-color: #8a927c77; }
+body.has-metal-flow .battle-commandbar { background: #202b30; border-bottom-color: #89948752; }
 .expedition-home .home-tools {
   top: 0; padding: 5px 9px; gap: 4px; border-radius: 0 0 14px 14px;
   background: var(--paper-grain),linear-gradient(#344043e8,#1a252be6);
@@ -191,7 +173,6 @@ body.has-metal-flow .expedition-home .home-tools .btn:is(:hover,:focus-visible) 
   .hud-wing,.hud-tools,.hud-supplies { gap: 8px; }
   .hud-supplies { gap: clamp(10px,2cqw,26px); }
   .hud-resource > .control-glyph { width: 18px; height: 18px; }
-  .command-rail { --inner-wing: clamp(195px,23cqw,265px); }
   .hud-experience { min-width: 45px; margin-left: 2px; }
   .hud-experience > small { font-size: 11px; }
   .hud-nav { gap: 3px; padding-left: 6px; }
@@ -203,12 +184,10 @@ body.has-metal-flow .expedition-home .home-tools .btn:is(:hover,:focus-visible) 
 @container(max-width:1020px) {
   .expedition-rail, .battle-screen .expedition-rail {
     --dial-size: 70px; --wing-height: 49px; --rail-height: auto;
-    min-height: 82px; row-gap: 1px; padding: 0 10px 5px;
-    grid-template-rows: 74px auto; align-items: center;
-    background: var(--wing-metal); border-bottom: 1px solid #8c917d;
+    min-height: 76px; row-gap: 4px; padding: 0 10px 5px;
+    grid-template-rows: 62px auto; align-items: center;
   }
   .expedition-rail .hud-wing { display: contents; }
-  .expedition-rail .hud-wing::before,.expedition-rail .hud-wing::after { display: none; }
   .expedition-rail .spirit-dial { grid-row: 1; grid-column: 2; align-self: start; }
   .hud-supplies { grid-row: 1; grid-column: 1; justify-self: end; margin-right: 9px; }
   .expedition-rail .resource.depth { grid-row: 1; grid-column: 3; justify-self: start; margin-left: 9px; }
@@ -229,7 +208,7 @@ body.has-metal-flow .expedition-home .home-tools .btn:is(:hover,:focus-visible) 
   .hud-resource > .control-glyph { width: 15px; height: 15px; }
   .hud-resource strong { font-size: 18px; }
   .hud-caption { font-size: 12px; }
-  .hud-experience > small { font-size: 12px; }
+  .hud-experience > small { font-size: 12px; height: 18px; padding-top: 2px; }
   .hud-identity .hud-seal { display: none; }
   .hud-echo { white-space: normal; max-width: 35px; }
   .hud-identity h1 { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }

@@ -170,7 +170,7 @@ export function battleScreen(state,ctx){
  const warehouse=state.units.filter(u=>ctx.warehouseTab==='all'||(ctx.warehouseTab==='stored'?u.x===null:u.x!==null));
 
  return `<main class="battle-screen" data-phase="${state.phase}" data-footer-collapsed="${!!ctx.footerCollapsed}">${header(state)}
- <div class="battle-commandbar"><div class="battle-caption"><span>${combat?'作战中':'战前整备'}</span><h2>${labels[state.currentNode.type]}</h2></div>${encounterProgress(state,plan)}
+ <div class="battle-commandbar"><div class="battle-caption"><h2>${labels[state.currentNode.type]}</h2><span>${combat?'作战中':'战前整备'}</span></div>${encounterProgress(state,plan)}
  <div class="camera-controls" aria-label="战场镜头"><span class="hint">WASD 平移 · 滚轮缩放</span><button data-action="camera" data-dir="left" aria-label="向左旋转镜头" title="左转 Q">↶</button><button data-action="camera" data-dir="right" aria-label="向右旋转镜头" title="右转 E">↷</button><button data-action="camera" data-dir="in" aria-label="放大镜头">＋</button><button data-action="camera" data-dir="out" aria-label="缩小镜头">−</button><button data-action="camera" data-dir="focus" aria-label="聚焦火种" title="聚焦火种 F">${mark('locate')}</button></div></div>
  <div id="overload"><div class="overload-banner" role="status" hidden></div></div><div id="item-status" class="active-item-status" role="status"></div>
   <div class="battle-middle"><aside class="battle-sidebar"><div id="inspector">${inspector(state,ctx)}</div></aside><div class="battle-stage"><div id="battle-viewport">${entranceMarkers(state,plan)}<div class="placement-note" aria-hidden="true" hidden><i>×</i><span></span></div></div></div></div>${battleFooter(state,ctx,warehouse,combat)}</main>`;
