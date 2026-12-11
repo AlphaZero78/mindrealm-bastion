@@ -72,6 +72,7 @@ export class Battlefield{
   clearHover(){
     const hadCell=!!this.hover;
     this.pointer=null;this.pointerClient=null;this.hover=null;this.rangeKey='';
+    this.placementNote?.(null);
     if(this.hoveredEnemy)this.updateHoveredEnemy();
     if(hadCell)this.callbacks.onHover(null);
   }
@@ -90,7 +91,7 @@ export class Battlefield{
   setInterpolation(value){this.interpolation=clamp(value,0,1);}
   setEncounter(encounter){this.encounter=encounter||null;}
   setInteractive(value){this.interactive=!!value;if(!this.interactive){this.cameraTravel=null;this.keys.clear();this.cancelPointer();this.clearHover();}this.canvas.tabIndex=this.interactive?0:-1;}
-  setSelection(selection={}){if(this.selection.terrainTool!==selection.terrainTool){this.cancelPointer();this.dirty=true;}if(!!selection.unit!==!!this.selection.unit)this.dirty=true;this.selection=selection;this.rangeKey='';this.updateHover();}
+  setSelection(selection={}){if(this.selection.terrainTool!==selection.terrainTool){this.cancelPointer();this.dirty=true;}if(!!selection.unit!==!!this.selection.unit)this.dirty=true;this.selection=selection;this.rangeKey='';if(!selection.unit)this.placementNote?.(null);this.updateHover();}
   cameraPose(){const {x,z,yaw}=this.camera;return {x,z,yaw,zoom:this.zoomLevel};}
   paintCamera({x,z,yaw,zoom}){Object.assign(this.camera,{x,z,yaw:wrapAngle(yaw)});this.zoomLevel=zoom;this.updateScale();this.dirty=true;this.updateHover();}
   aimCamera(end,smooth,ms){
@@ -396,8 +397,20 @@ export class Battlefield{
   }
   stats(unit){return Rules.unitStats(this.state,unit);}
   previewOrigin(){return this.hover||(!this.interactive?this.selection.previewOrigin:null)||null;}
+  deploymentVerdict(){
+    const {unit,preview}=this.selection,origin=this.previewOrigin();
+    return unit&&origin ? preview||Rules.placement(this.state,unit,origin.x,origin.z) : null;
+  }
   clearRange(){this.range=[];this.rangeBlocked=[];this.rangeEdges=[];this.rangeBlockedEdges=[];this.rangeAuras=[];this.rangeSource=null;}
-  updateRange(){const selected=this.selection.unit||this.state.units?.find(u=>u.uid===this.selection.selectedUid);if(!selected){this.clearRange();return;}const pos=this.selection.unit?this.previewOrigin():selected;if(!pos||pos.x==null||pos.z==null){this.clearRange();return;}const rev=this.state.terrain.revision??this.state.terrainRevision,stats=this.stats(selected),preview=this.selection.terrainTool?this.selection.preview:null,key=`${selected.uid}:${selected.type}:${selected.tier}:${selected.branch}:${pos.x}:${pos.z}:${selected.rotation||0}:${rev}:${stats.range}:${stats.targets}:${(this.state.relics||[]).join(',')}:${(this.state.talents||[]).join(',')}:${JSON.stringify(this.state.modifiers||{})}`;if(key===this.rangeKey&&preview===this.rangePreview)return;this.rangeKey=key;this.rangePreview=preview;this.clearRange();const source=this.terrainPreviewState(),unit={...selected,x:pos.x,z:pos.z},n=this.state.terrain.size;
+  updateRange(placement=this.deploymentVerdict()){
+    const selected=this.selection.unit||this.state.units?.find(u=>u.uid===this.selection.selectedUid);
+    const pos=this.selection.unit?this.previewOrigin():selected;
+    if(!pos||pos.x==null||pos.z==null||(placement&&!placement.ok)){
+      this.rangeKey='';
+      if(this.rangeSource||!this.rangeAuras)this.clearRange();
+      return;
+    }
+    const rev=this.state.terrain.revision??this.state.terrainRevision,stats=this.stats(selected),preview=this.selection.terrainTool?this.selection.preview:null,key=`${selected.uid}:${selected.type}:${selected.tier}:${selected.branch}:${pos.x}:${pos.z}:${selected.rotation||0}:${rev}:${stats.range}:${stats.targets}:${(this.state.relics||[]).join(',')}:${(this.state.talents||[]).join(',')}:${JSON.stringify(this.state.modifiers||{})}`;if(key===this.rangeKey&&preview===this.rangePreview)return;this.rangeKey=key;this.rangePreview=preview;this.clearRange();const source=this.terrainPreviewState(),unit={...selected,x:pos.x,z:pos.z},n=this.state.terrain.size;
     // Obtain the largest possible radius from the same combat solver. Testing
     // only its bounding box avoids 1,681 expensive rule calls on every hover.
     const origin=Rules.unitCenter(unit),target={id:'preview',type:'static_drifter',hp:100,maxHp:100,air:stats.targets==='air',armor:0},radius=Rules.solveAttack(source,unit,{...target,...origin,h:0}).range;
@@ -406,8 +419,8 @@ export class Battlefield{
     this.rangeEdges=rangeBoundary(this.range);this.rangeBlockedEdges=rangeBoundary(this.rangeBlocked);this.rangeSource=source;
   }
   rangeHeight(cell){return Rules.cellAt(this.rangeSource||this.state,cell.x,cell.z)?.h||0;}
-  drawRangeFill(){
-    this.updateRange();
+  drawRangeFill(placement=this.deploymentVerdict()){
+    this.updateRange(placement);
     if(!this.range.length&&!this.rangeBlocked.length&&!this.rangeAuras.some(a=>a.cells.length))return;
     const width=this.canvas.width,height=this.canvas.height,previous=this.rangeLayerState;
     const state={tiles:this.tiles,source:this.rangeSource,range:this.range,blocked:this.rangeBlocked,auras:this.rangeAuras,width,height};
@@ -439,7 +452,7 @@ export class Battlefield{
 
   drawRangeEdges(edges,color,dashed=false,ctx=this.ctx){if(!edges.length)return;ctx.beginPath();for(const edge of edges){for(let i=0;i<=RELIEF_STEP;i++){const t=i/RELIEF_STEP,p=this.groundPoint(edge.x+edge.a[0]*(1-t)+edge.b[0]*t,edge.z+edge.a[1]*(1-t)+edge.b[1]*t);if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);}}ctx.setLineDash(dashed?[5,4]:[]);ctx.lineWidth=4;ctx.strokeStyle='#171629ed';ctx.stroke();ctx.lineWidth=dashed?1.5:2;ctx.strokeStyle=color;ctx.stroke();ctx.setLineDash([]);}
   drawUnitOutline(unit,color){const g=this.entityGeometry(unit),p=this.p(g.x,g.z,g.h),size=this.modelSize(unit,g),box=this.modelBox(p,size,ENTITY_ART[unit.type]),left=box.left-3,right=box.right+3,top=box.top-3,bottom=box.bottom+3,l=clamp((right-left)*.2,6,12);for(const [x,y,dx,dy]of [[left,top,1,1],[right,top,-1,1],[left,bottom,1,-1],[right,bottom,-1,-1]]){const points=[{x:x+dx*l,y},{x,y},{x,y:y+dy*l}];line(this.ctx,points,'#10292c',4);line(this.ctx,points,color,2);}}
-  drawSelectionGround(){
+  drawSelectionGround(placement=this.deploymentVerdict()){
     const sel=this.selection,origin=this.previewOrigin(),groups=new Map();
     const add=(h,draw)=>{if(!groups.has(h))groups.set(h,[]);groups.get(h).push(draw);};
     const outline=(unit,color,fill=null)=>{for(const cell of Rules.footprint(this.state,unit,unit.x,unit.z)){if(!Rules.cellAt(this.state,cell.x,cell.z))continue;const h=this.surfaceHeight(cell.x,cell.z);add(h,ctx=>polygon(ctx,this.tileGrid[cell.z*this.relief.size+cell.x].q,fill,color,2));}};
@@ -448,23 +461,33 @@ export class Battlefield{
     const rangeUnit=sel.unit&&origin?{...sel.unit,...origin}:selected;
     if(rangeUnit?.x!=null)for(const aura of this.rangeAuras)for(const ally of Rules.auraCoverage(this.state,rangeUnit,aura,{preview:!!sel.unit}).affected)outline(ally,aura.color,`${aura.color}30`);
     if(origin){let cells=[origin],verdict=sel.preview;
-      if(sel.unit){cells=Rules.footprint(this.state,sel.unit,origin.x,origin.z);verdict||=Rules.placement(this.state,sel.unit,origin.x,origin.z);}
+      if(sel.unit){verdict=placement;cells=verdict.cells||Rules.footprint(this.state,sel.unit,origin.x,origin.z);}
       else if(sel.terrainTool){verdict||=Rules.previewTerrain(this.state,{tool:sel.terrainTool,brush:sel.brush||'single',...origin,direction:sel.direction??0});cells=(!verdict.ok?verdict.selectionCells:verdict.changes||verdict.cells)||cells;}
       const valid=!verdict||verdict.ok||verdict.valid,color=valid?COLORS.mint:COLORS.coral;
       for(const cell of cells){if(!Rules.cellAt(this.state,cell.x,cell.z))continue;const h=this.surfaceHeight(cell.x,cell.z),changed=sel.terrainTool&&valid&&h!==this.heightAt(cell.x,cell.z);
-        add(h,ctx=>{const q=this.tileGrid[cell.z*this.relief.size+cell.x].q;polygon(ctx,q,valid?(changed?'#ffd19655':'#8ccfff50'):'#ff756555','#20192b',4);polygon(ctx,q,null,changed?COLORS.gold:color,1.8);if(!valid){const cross=this.quad(cell.x+.2,cell.z+.2,.6,.6,h);line(ctx,[cross[0],cross[2]],color,1.8);line(ctx,[cross[1],cross[3]],color,1.8);}});
+        const marked=!valid&&(!verdict.invalidCells||verdict.invalidCells.some(c=>c.x===cell.x&&c.z===cell.z));
+        add(h,ctx=>{
+          const q=this.tileGrid[cell.z*this.relief.size+cell.x].q;
+          polygon(ctx,q,marked?'#ff75657a':valid?(changed?'#ffd19655':'#8ccfff50'):'#b6c7c229','#20192b',3);
+          polygon(ctx,q,null,marked?COLORS.coral:!valid?'#d5ddd9':changed?COLORS.gold:color,1.8);
+          if(marked){
+            const cross=this.quad(cell.x+.20,cell.z+.20,.60,.60,h);
+            for(const [a,b] of [[0,2],[1,3]]){
+              line(ctx,[cross[a],cross[b]],'#382420',3.5);
+              line(ctx,[cross[a],cross[b]],'#ffdbad',1.7);
+            }
+          }
+        });
       }
     }
     this.drawGroundGroups(new Map([...groups].map(([h,draws])=>[h,ctx=>{for(const draw of draws)draw(ctx);}])));
   }
-  drawSelection(){const ctx=this.ctx,sel=this.selection,origin=this.previewOrigin();this.updateRange();const rangeUnit=sel.unit?{...sel.unit,...origin}:this.state.units.find(u=>u.uid===sel.selectedUid);if(rangeUnit&&rangeUnit.x!=null){const center=Rules.unitCenter(rangeUnit);for(const aura of this.rangeAuras){const coverage=Rules.auraCoverage(this.state,rangeUnit,aura,{preview:!!sel.unit});for(const ally of coverage.affected){this.drawUnitOutline(ally,aura.color);}const cell=aura.cells[Math.floor(aura.cells.length/2)],anchor=cell?this.p(cell.x+.5,cell.z+.5,this.rangeHeight(cell)+.1):this.p(center.x+.5,center.z+.5,this.heightAt(center.x,center.z)+.5);this.worldLabels.push({text:`${aura.label}${aura.radius==null?' · 全场':` · ${Number(aura.radius.toFixed(1))} 格`}${coverage.active?'':' · 未生效'}`,anchor,color:aura.color,dx:-1,dy:-1});}if(this.range.length)this.worldLabels.push({text:'攻击范围',anchor:this.p(center.x+.5,center.z+.5,this.heightAt(center.x,center.z)),color:COLORS.mint,dx:1,dy:1});}
+  drawSelection(deployment=this.deploymentVerdict()){const ctx=this.ctx,sel=this.selection,origin=this.previewOrigin();this.updateRange(deployment);const rangeUnit=sel.unit?{...sel.unit,...origin}:this.state.units.find(u=>u.uid===sel.selectedUid);if(rangeUnit&&rangeUnit.x!=null){const center=Rules.unitCenter(rangeUnit);for(const aura of this.rangeAuras){const coverage=Rules.auraCoverage(this.state,rangeUnit,aura,{preview:!!sel.unit});for(const ally of coverage.affected){this.drawUnitOutline(ally,aura.color);}const cell=aura.cells[Math.floor(aura.cells.length/2)],anchor=cell?this.p(cell.x+.5,cell.z+.5,this.rangeHeight(cell)+.1):this.p(center.x+.5,center.z+.5,this.heightAt(center.x,center.z)+.5);this.worldLabels.push({text:`${aura.label}${aura.radius==null?' · 全场':` · ${Number(aura.radius.toFixed(1))} 格`}${coverage.active?'':' · 未生效'}`,anchor,color:aura.color,dx:-1,dy:-1});}if(this.range.length)this.worldLabels.push({text:'攻击范围',anchor:this.p(center.x+.5,center.z+.5,this.heightAt(center.x,center.z)),color:COLORS.mint,dx:1,dy:1});}
     const selected=this.state.units?.find(u=>u.uid===sel.selectedUid);if(selected&&selected.x!=null&&!sel.unit){this.drawUnitOutline(selected,COLORS.gold);}
+    this.placementNote?.(this.interactive&&!this.isDragging&&deployment&&!deployment.ok?deployment:null);
     if(!origin)return;
     if(sel.terrainTool==='ramp')paintRampArrow(this,this.ctx,origin,sel.direction,!!sel.preview?.ok);
-    const verdict=sel.preview||(sel.unit?Rules.placement(this.state,sel.unit,origin.x,origin.z):null),color=!verdict||verdict.ok?COLORS.mint:COLORS.coral;
-    if(sel.unit){const ghost={...sel.unit,x:origin.x,z:origin.z};this.drawEntityItem({kind:'unit',value:ghost,ghost:true});this.drawUnitOutline(ghost,color);}
-    // Coordinates, bandwidth, costs and failure reasons belong in the fixed DOM
-    // placement status. Keeping them off the pointer avoids covering the ghost.
+    if(sel.unit&&deployment?.ok){const ghost={...sel.unit,x:origin.x,z:origin.z};this.drawEntityItem({kind:'unit',value:ghost,ghost:true});this.drawUnitOutline(ghost,COLORS.mint);}
   }
   entityGeometry(entity,enemy=false){const stats=enemy?null:this.stats(entity),fp=stats?.footprint||[1,1],center=enemy?entity:Rules.unitCenter(entity),motion=enemy&&entity.motion,blend=motion&&Math.hypot(motion.dx,motion.dz)<1?1-this.interpolation:0,x=center.x+.5-(motion?.dx||0)*blend,z=center.z+.5-(motion?.dz||0)*blend;
     const logical=this.heightAt(entity.x,entity.z);
@@ -634,9 +657,9 @@ export class Battlefield{
   }
   renderFrame(time,events){const delta=clamp((time-this.lastTime)/1000,0,.05);this.lastTime=time;if(this.keys.size)this.cameraTravel=null;const moving=this.interactive&&(this.advanceCamera(time)||cameraStep(this.camera,this.keys,delta));if(moving)this.dirty=true;if(this.fastTerrain!==moving){this.fastTerrain=moving;this.dirty=true;}const visualTime=this.selection.reducedMotion?0:time;if(!this.state?.terrain){this.drawBackground();return;}
     const surface=this.terrainPreviewState(),model=this.reliefFor(surface);this.realtime?.prepareState(this.state);this.realtime?.begin(this.camera,surface.terrain,this.canvas.width,this.canvas.height,model);this.overlays=[];
-    const rev=surface.terrain.revision??surface.terrainRevision;if(this.dirty||rev!==this.terrainRevision||this.relief!==model||this.surfaceState!==surface||this.paintVersion!==this.realtime?.paintVersion||this.realtime?.ready&&!this.gpuTerrain&&this.realtime.paintLandscape||this.paintedPlan!==this.routePlan()||this.paintedPreview!==(this.selection.terrainTool?this.selection.preview?.paths:null)){this.buildTerrain(surface,model);this.updateHover();}this.entityMotion.update(this.state,events,time,this.interpolation);this.entityFrames=[];this.consumeEvents(events,this.entityMotion.clock);this.worldLabels=[];this.entityBoxes=[];this.drawBackground();if(this.state.phase!=='battle'||this.selection.terrainTool)this.drawRoutes(visualTime);this.drawRangeFill();this.drawSelectionGround();
+    const rev=surface.terrain.revision??surface.terrainRevision;if(this.dirty||rev!==this.terrainRevision||this.relief!==model||this.surfaceState!==surface||this.paintVersion!==this.realtime?.paintVersion||this.realtime?.ready&&!this.gpuTerrain&&this.realtime.paintLandscape||this.paintedPlan!==this.routePlan()||this.paintedPreview!==(this.selection.terrainTool?this.selection.preview?.paths:null)){this.buildTerrain(surface,model);this.updateHover();}this.entityMotion.update(this.state,events,time,this.interpolation);this.entityFrames=[];this.consumeEvents(events,this.entityMotion.clock);this.worldLabels=[];this.entityBoxes=[];this.drawBackground();if(this.state.phase!=='battle'||this.selection.terrainTool)this.drawRoutes(visualTime);const placement=this.deploymentVerdict();this.drawRangeFill(placement);this.drawSelectionGround(placement);
     const core=Rules.coreOf(this.state),items=[{depth:this.depth(core.x+.5,core.z+.5),kind:'core'}];for(const e of Rules.entriesOf(this.state))items.push({depth:this.depth(e.x+.5,e.z+.5),kind:'entry',value:this.entryStatus(e)});for(const u of this.state.units||[])if(u.x!=null&&u.z!=null){const g=this.entityGeometry(u);items.push({depth:g.depth,kind:'unit',value:u});}for(const e of this.state.battle?.enemies||[])items.push({depth:this.depth(e.x+.5,e.z+.5),kind:'enemy',value:e});for(const death of this.entityMotion.deaths)items.push({depth:this.depth(death.entity.x+.5,death.entity.z+.5),kind:'death',value:death});items.sort((a,b)=>a.depth-b.depth);for(const item of items){if(item.kind==='core'||item.kind==='entry'){const e=item.kind==='core'?core:item.value,g={x:e.x+.5,z:e.z+.5,h:this.heightAt(e.x,e.z),depth:item.depth},p=this.p(g.x,g.z,g.h);this.drawOccluded(g,p,this.camera.scale*(item.kind==='core'?9:5),()=>item.kind==='core'?this.drawCore(visualTime):this.drawEntry(e,visualTime));}else this.drawEntityItem(item);}
-    this.drawSelection();this.drawDrones();if(this.realtime?.flush())this.ctx.drawImage(this.realtime.canvas,0,0,this.camera.width,this.camera.height);for(const overlay of this.overlays)overlay();this.overlays=[];
+    this.drawSelection(placement);this.drawDrones();if(this.realtime?.flush())this.ctx.drawImage(this.realtime.canvas,0,0,this.camera.width,this.camera.height);for(const overlay of this.overlays)overlay();this.overlays=[];
     this.drawEffects(this.entityMotion.clock);this.drawSurgeTelegraphs();this.drawWorldLabels();this.drawCompass();this.updateHoveredEnemy();if(this.realtime&&!this.realtime.ready&&!this.errors.length)this.label("正在载入精细模型……",this.camera.width/2,24,COLORS.mint,12);if(this.errors.length)this.label(this.errors[0],this.camera.width/2,20,COLORS.coral,12);
   }
   destroy(){for(const remove of this.listeners)remove();this.observer.disconnect();this.keys.clear();this.effects=[];this.images.clear();this.entityMotion.reset();this.entityFrames=[];for(const surface of [this.shadowLayer,this.shadowMask,this.rangeLayer,this.groundPaint,this.entityLayer,...(this.groundMaskCache?.masks.values()||[])])if(surface)surface.width=surface.height=0;this.realtime?.destroy();}

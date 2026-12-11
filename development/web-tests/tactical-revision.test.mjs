@@ -24,7 +24,7 @@ const enterEvent=(id,revision=4)=>{const s=Run.newRun(`event-r4:${id}`);s.diffic
 test('deployed and destroyed constructs occupy bag slots; confirmation removes complete selections atomically',()=>{
  const s=fixture('bag-r4',{revision:4}),deployed=place(s,'anchor_bulwark',10,10),wreck=place(s,'resonance_guard',14,10,{hp:0});Run.addUnit(s,'pulse_array');
  const bag=inventoryStatus(s);assert.equal(bag.used,3);assert.equal(bag.deployed.length,2);assert.equal(bag.stored.length,1);
- const html=inventoryBody(s);for(const u of s.units)assert.ok(html.includes(`data-discard-uid="${u.uid}"`));assert.match(html,/已部署 2 个/);assert.match(html,/损毁/);
+ const html=inventoryBody(s);for(const u of s.units)assert.ok(html.includes(`data-discard-uid="${u.uid}"`));assert.match(html.replace(/<[^>]+>/g,''),/已部署 2 个/);assert.match(html,/损毁/);
  for(const selection of [[],null,'u1',[deployed.uid,'missing'],[1]])inert(s,()=>discardUnits(s,selection));
  const before=Run.cloneState(s);inventoryBody(s);assert.deepEqual(s,before);
  assert.equal(discardUnits(s,[deployed.uid,wreck.uid]).ok,true);assert.equal(inventoryStatus(s).used,1);assert.equal(R.bandwidthState(s).used,0);

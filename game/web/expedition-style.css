@@ -29,6 +29,6 @@
 @keyframes entry-map{from{opacity:0}to{opacity:1}}
 @container(max-width:700px) and (min-height:620px){
  .event-aperture{top:2%;height:49%}.event-story-wrap{left:4%;bottom:45%;width:92%;height:17%}
- .event-options-wrap{top:58%;bottom:2%;width:96%;padding-left:var(--latch)}.event-options{gap:8px}
+ .event-options-wrap{top:58%;bottom:2%;width:96%}.event-options{gap:8px}
  .home-dock nav .btn{padding-inline:8px;gap:4px}.home-profile{align-items:flex-end;flex-direction:column;gap:0}.home-profile span+span{border:0}
 }

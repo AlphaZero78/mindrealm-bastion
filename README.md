@@ -6,7 +6,9 @@
 
 v0.1.11 更新了事件和使者插画、单位肖像、地图与界面图标。《失联信使》《窄带通道》《潜潮者》根据审稿意见重绘了人物的手部和手臂。
 
-远征顶栏中央的仪表显示当前与最大精神稳定。低于上限的 35% 时，表盘显示叹号。两侧显示专注、带宽、精神深度和升级经验。进入事件时，画面从选中的路线节点展开。确认选择后保留原插画，离开时画面收回同一节点。
+事件选项采用半透明磨砂卡片。点一下，卡片会拉长，显示本次行动的代价和可选材料。再点卡片任意位置即可确认。读完结果后，点标题、正文或“继续前进”都可以离开。旅途线索的用途在抵达相关事件时揭晓。
+
+战斗中，精神仪表会标出突破、死亡压力或精神征收造成的损失。部署遇阻时，原因显示在指针旁。详细变化见 [v0.1.11 更新](development/docs/RELEASE_V0111.md)。
 
 v0.1.10 更新了从主菜单到结算的动效。地图箭头沿分支曲线伸展，战场镜头平滑旋转，滚轮缩放会对准指针下的地面。查看背包详情、切换货架和收起操作栏时，能看清上一项如何过渡到下一项。详细变化见 [v0.1.10 更新](development/docs/RELEASE_V0110.md)。
 
@@ -28,7 +30,7 @@ v0.1.8 发布完整原创模型：12 类构造、37 类敌人共 109 个外观�
 
 ### 下载 Windows 版
 
-v0.1.11 此次仅更新网页版。Windows 便携版请从 [GitHub 最新发行页](https://github.com/AlphaZero78/mindrealm-bastion/releases/latest) 下载页面实际提供的 Windows x64 ZIP。右键选择“全部解压”，打开解压后的文件夹，双击 **`启动游戏.exe`** 即可游玩。
+从 [v0.1.11 发行页](https://github.com/AlphaZero78/mindrealm-bastion/releases/tag/v0.1.11) 下载 `Mindrealm-Bastion-v0.1.11-windows-x64.zip`。右键选择“全部解压”，打开解压后的文件夹，双击 **`启动游戏.exe`** 即可游玩。
 
 便携包适用于 Windows 10/11 x64，内置 Node.js 运行时、音乐、字体和素材，解压后即可离线游玩。请将入口与 `game/` 文件夹一起保留。GitHub 自动生成的 `Source code` 压缩包用于源码开发；玩家使用上述 Windows ZIP。
 
@@ -101,4 +103,4 @@ WASD／右键拖动平移；使用地形框选时，左键拖动选区，右键�
 
 正式启动使用 `npm start`。开发验证使用 `npm run dev`，在 `http://127.0.0.1:4191/?qa=1` 打开内存存档的独立开发服务。正式服务与在线版均不提供调试接口；URL 查询参数不会开启开发模式。
 
-[玩法](development/docs/GAMEPLAY.md) · [v0.1.10 更新](development/docs/RELEASE_V0110.md) · [开发与验证](development/docs/DEVELOPMENT.md) · [资源授权](game/licenses/THIRD_PARTY_ASSETS.md)
+[玩法](development/docs/GAMEPLAY.md) · [v0.1.11 更新](development/docs/RELEASE_V0111.md) · [开发与验证](development/docs/DEVELOPMENT.md) · [资源授权](game/licenses/THIRD_PARTY_ASSETS.md)

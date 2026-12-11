@@ -461,15 +461,22 @@ export function nodeAction(state, action, payload = {}) {
   return fail('当前节点不提供这项操作。');
 }
 
+export function spiritDamage(stats) {
+  // Older runs included the levy in pressure and only named it in the log.
+  const drain=Math.min(stats.pressure,stats.drainDamage??(stats.pressureLog||[]).reduce((sum,row)=>sum+(row.kind==='drain'?(row.damage??row.final??0):0),0));
+  return {pressure:stats.pressure-drain,drainDamage:drain,breachDamage:stats.breachDamage};
+}
 export function getSummary(state) {
   const stats = state.stats, won = state.phase === 'won', reasons = [];
-  if (stats.breachDamage > stats.pressure) reasons.push('突破伤害是主要精神损失'); else if (stats.pressure > 0) reasons.push('死亡压力是主要精神损失');
+  const damage=spiritDamage(stats);
+  const largest=Math.max(damage.pressure,damage.drainDamage,damage.breachDamage);
+  if(largest>0)reasons.push((largest===damage.pressure?'死亡压力':largest===damage.breachDamage?'突破伤害':'精神征收')+'是主要精神损失');
   if (stats.destroyed > 0) reasons.push(`构造被摧毁 ${stats.destroyed} 次`);
   if (stats.overloadSeconds > 5) reasons.push(`带宽过载累计 ${Math.round(stats.overloadSeconds)} 秒`);
   if (!won && state.currentNode?.type === 'event' && state.spirit <= 0) reasons.unshift('事件交换耗尽精神稳定');
   if (!state.units.some(u => u.hp > 0 && u.x !== null && towers[u.type].targets === 'all')) reasons.push('防线缺少存活对空火力');
   const fragments = fragmentReward(state);
-  return { won, act: state.act + 1, floor: state.floor + 1, completedNodes: stats.completedNodes, kills: stats.kills, breaches: stats.breaches, pressure: stats.pressure, breachDamage: stats.breachDamage, eventDamage:stats.eventDamage || 0, elites: stats.elites, bosses: [...stats.bosses], bossStatus:state.maps.map((map, index) => ({ act:index+1, id:map.boss, name:enemies[map.boss].name, defeated:stats.bosses.includes(map.boss) })), fragments, reasons,
+  return { won, act: state.act + 1, floor: state.floor + 1, completedNodes: stats.completedNodes, kills: stats.kills, breaches: stats.breaches, ...damage, eventDamage:stats.eventDamage || 0, elites: stats.elites, bosses: [...stats.bosses], bossStatus:state.maps.map((map, index) => ({ act:index+1, id:map.boss, name:enemies[map.boss].name, defeated:stats.bosses.includes(map.boss) })), fragments, reasons,
     damageSources:Object.entries(stats.damageByUnit).map(([uid, damage]) => ({ uid, damage, name:state.unitOrigins?.[uid]?.name || towers[state.units.find(u => u.uid === uid)?.type]?.name || '已融合构造' })).sort((a, b) => b.damage - a.damage),
     survivors: state.units.filter(u => u.hp > 0).map(u => ({ uid: u.uid, name: towers[u.type].name, tier: u.tier, branch: u.branch, hp: u.hp })), build: { relics: [...state.relics], talents: [...state.talents], damage: { ...stats.damageByUnit } }, route: [...state.visited], history: cloneState(stats.history), pressureLog: cloneState(stats.pressureLog), pressureLevel: state.pressureLevel };
 }

@@ -26,14 +26,45 @@ export function eventEffectRows(details,failures=[]){
  }).join('');
 }
 
+function eventMaterials(state,effects,index,bag,preview){
+ const labels=[];
+ if(effects.recycle){
+  const options=bag.stored.map(u=>{
+   const candidate=eventPreview(state,index,{uid:u.uid});
+   return `<option value="${e(u.uid)}" ${u.uid===preview.recycleUid?'selected':''} ${candidate.canChoose?'':'disabled'}>${e(towers[u.type].name)} T${u.tier}${u.branch||''} · ${e(u.uid)}</option>`;
+  }).join('');
+  labels.push(`<label class="event-material">回收库存构造<select data-event-unit="${index}" aria-label="选择要回收的库存构造">${options||'<option value="">没有可回收的库存构造</option>'}</select></label>`);
+ }
+ if(effects.consume_item){
+  const options=bag.items.map(item=>`<option value="${e(item.uid)}" ${item.uid===preview.itemUid?'selected':''}>${e(items[item.type].name)}</option>`).join('');
+  labels.push(`<label class="event-material">需交出的道具<select data-event-item="${index}" aria-label="选择要交出的道具">${options||'<option value="">没有可交换的道具</option>'}</select></label>`);
+ }
+ return labels.length?`<div class="event-fold event-materials" id="event-materials-${index}" inert><div>${labels.join('')}</div></div>`:'';
+}
+
+function choiceCard(state,choice,index,label,bag){
+ const preview=eventPreview(state,index),materials=eventMaterials(state,choice.effects,index,bag,preview);
+ const foldId=`event-details-${index}`;
+ return `<article class="event-card event-choice${preview.canChoose?'':' unavailable'}" data-event-card="${index}" style="--order:${index}">
+  <button type="button" class="event-choice-button" data-action="event-choice" data-index="${index}" aria-expanded="false" aria-controls="${foldId}${materials?' event-materials-'+index:''}" ${preview.canChoose?'':'disabled'}>
+   <span class="event-choice-heading"><strong class="event-option-title">${e(label)}</strong><span class="event-choice-cue" aria-hidden="true">${icon('arrow')}</span></span>
+   <span class="event-choice-hint" ${preview.canChoose?'hidden':''}>${e(preview.failures.join(' · ')||preview.details.find(row=>row.startsWith('条件不足'))||'条件不足')}</span>
+   <span class="event-fold" id="${foldId}" aria-hidden="true"><span><span class="event-result">${eventEffectRows(preview.details,preview.failures)}</span><span class="event-prompt">再次点击确认</span></span></span>
+  </button>${materials}</article>`;
+}
+
+function outcomeCard(branch,outcome,state){
+ const onward=outcome.followup?'进入精英战准备':state.rewardQueue.length?'查看获得的奖励':'继续前进';
+ return `<article class="event-card event-outcome"><button type="button" class="event-choice-button event-continue" data-action="event-continue">
+  <span class="event-outcome-copy"><strong class="event-option-title">${e(branch.title)}</strong><span class="event-result">${eventEffectRows(outcome.details)}</span><span class="event-onward">${onward}${icon('arrow')}</span></span>
+ </button></article>`;
+}
+
 export function eventScene(state,hud){
  const data=state.currentNode.eventData,event=eventFor(state,data.id),story=eventStory(state,data.id),outcome=data.outcome,branch=outcome&&{...story.choices[outcome.index],...outcome},bag=inventoryStatus(state);
  const chosen=outcome&&event.choices[outcome.index];
  if(chosen?.effects.gain_clue&&!chosen.risk)branch.text=story.choices[outcome.index].text;
- const options=outcome?`<article class="event-outcome"><h3 class="event-option-title">${e(branch.title)}</h3><div class="event-result">${eventEffectRows(outcome.details)}</div><button class="event-choice-button event-continue" data-action="event-continue"><strong>${outcome.followup?'进入精英战准备':state.rewardQueue.length?'查看获得的奖励':'继续前进'}</strong>${icon('arrow')}</button></article>`:event.choices.map((choice,index)=>{
-  const preview=eventPreview(state,index),fx=choice.effects;
-  return `<article class="event-choice ${preview.canChoose?'':'unavailable'}" data-event-card="${index}" style="--order:${index}"><div class="event-action-track"><button class="event-choice-button" data-action="event-choice" data-index="${index}" aria-expanded="false" aria-controls="event-confirmation-${index}" ${preview.canChoose?'':'disabled'}><strong class="event-option-title">${e(story.choices[index].label)}</strong><span class="event-effects-body"><span class="event-result">${eventEffectRows(preview.details,preview.failures)}</span><span class="event-choice-cue" aria-hidden="true">${icon('arrow')}</span></span><span class="event-choice-hint" ${preview.canChoose?'hidden':''}>条件不足</span></button><button type="button" class="event-confirmation" id="event-confirmation-${index}" data-action="event-confirm" data-index="${index}" aria-label="确认：${e(story.choices[index].label)}" hidden>${icon('check')}<span>确认</span></button></div>${fx.recycle?`<label class="event-material">回收库存构造<select data-event-unit="${index}" aria-label="选择要回收的库存构造">${bag.stored.map(u=>`<option value="${u.uid}" ${u.uid===preview.recycleUid?'selected':''}>${e(towers[u.type].name)} T${u.tier}${u.branch||''} · ${u.uid}</option>`).join('')||'<option value="">没有可回收的库存构造</option>'}</select></label>`:''}${fx.consume_item?`<label class="event-material">需交出的道具<select data-event-item="${index}" aria-label="选择要交出的道具">${bag.items.map(item=>`<option value="${item.uid}" ${item.uid===preview.itemUid?'selected':''}>${e(items[item.type].name)}</option>`).join('')||'<option value="">没有可交换的道具</option>'}</select></label>`:''}</article>`;
- }).join('');
+ const options=outcome?outcomeCard(branch,outcome,state):event.choices.map((choice,index)=>choiceCard(state,choice,index,story.choices[index].label,bag)).join('');
  return `<main class="app-shell event-screen">${hud}<section class="event-stage ${outcome?'is-outcome':''}" aria-label="${e(event.title)}">${eventLandscape(data.id,event.title)}<div class="event-shade" aria-hidden="true"></div><div class="event-location">${outcome?'事件回响':'未知信号'}</div><div class="event-story-wrap"><div class="event-story"><header class="event-title-ribbon"><h2>${e(event.title)}</h2><button type="button" class="event-skip" data-action="event-skip" hidden>显示全文</button></header><p class="event-prose">${e(branch?branch.text:story.intro)}</p></div></div><div class="event-options-wrap"><div class="event-options" aria-label="${outcome?'事件结果':'可选行动'}">${options}${!outcome&&data.designVersion===2?'<button class="event-decline" data-action="event-decline">保留资源，继续赶路</button>':''}</div></div></section></main>`;
 }
 
@@ -56,10 +87,27 @@ export function refreshEventScene(main,markup){
  patchHud(main.querySelector('.run-hud'),next.querySelector('.run-hud'));
  stage.classList.toggle('is-outcome',!!next.querySelector('.is-outcome'));
  stage.classList.remove('choices-enter','event-revealing','play-entrance','awaiting-print');
- for(const selector of ['.event-location','.event-prose','.event-options']){
+ for(const selector of ['.event-location','.event-prose']){
   const live=stage.querySelector(selector),fresh=next.querySelector(selector);
   if(!live.isEqualNode(fresh))live.replaceWith(fresh);
  }
+ const options=stage.querySelector('.event-options'),fresh=next.querySelector('.event-options');
+ const card=options.querySelector('.event-choice.is-armed'),receipt=fresh.querySelector('.event-outcome');
+ if(!card||!receipt){if(!options.isEqualNode(fresh))options.replaceWith(fresh);return;}
+ const before=card.getBoundingClientRect(),button=card.querySelector('button'),hadFocus=card.contains(document.activeElement);
+ card.className=receipt.className;
+ card.removeAttribute('data-event-card');card.removeAttribute('style');
+ patchHud(button,receipt.querySelector('button'));
+ for(const child of [...card.children])if(child!==button)child.remove();
+ for(const sibling of [...options.children])if(sibling!==card)sibling.remove();
+ options.setAttribute('aria-label',fresh.getAttribute('aria-label'));
+ if(hadFocus)button.focus({preventScroll:true});
+ if(document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const after=card.getBoundingClientRect(),zoom=after.width/card.offsetWidth||1;
+ card.animate([
+  {translate:`${(before.right-after.right)/zoom}px ${(before.top-after.top)/zoom}px`,width:`${before.width/zoom}px`,height:`${before.height/zoom}px`},
+  {translate:'0 0',width:`${after.width/zoom}px`,height:`${after.height/zoom}px`}
+ ],{duration:320,easing:'cubic-bezier(.35,0,.18,1)'});
 }
 
 export function revealEvent(stage,{lead=stage.classList.contains('is-outcome')?85:250}={}){

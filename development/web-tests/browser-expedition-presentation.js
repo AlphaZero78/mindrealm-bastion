@@ -37,7 +37,7 @@ async page=>{
   await page.locator('.event-choice-button').first().waitFor();await page.waitForFunction(()=>!document.querySelector('.event-options').inert);await pause(500);
   const before=await state(),choice=i=>page.locator('[data-action="event-choice"][data-index="'+i+'"]');
   await choice(1).click();await pause(650);await choice(0).click();await pause(650);
-  check('changing your mind is free',await state()===before&&await page.locator('.event-confirmation:visible').count()===1);
+  check('changing your mind is free',await state()===before&&await page.locator('[data-action=event-confirm]:visible').count()===1);
   await page.screenshot({path:'output/playwright/story-selected.jpg',type:'jpeg',quality:87});
   await page.locator('[data-action="event-confirm"]:visible').click();await idle();
   await page.waitForFunction(()=>!document.querySelector('.event-options').inert);await pause(700);

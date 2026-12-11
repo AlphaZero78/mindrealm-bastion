@@ -99,7 +99,10 @@ test('placement range and terrain-edit range match the combat solver, including 
 });
 test('modal confirmation keeps the frozen footprint and range while rejecting battlefield input',()=>{
   const dom=mockDOM(),canvas=new Surface(),field=new Battlefield(canvas);try{
-    const state=newRun('modal-preview');state.phase='prep';field.setState(state);field.setInteractive(true);const unit=state.units[0],origin={x:18,z:15};field.hover=origin;field.setSelection({unit,previewOrigin:{...origin},preview:Rules.placement(state,unit,origin.x,origin.z)});field.updateRange();const before=[...field.range];field.setInteractive(false);assert.equal(field.hover,null);assert.deepEqual(field.previewOrigin(),origin);canvas.ctx.calls.length=0;field.drawSelection();assert.deepEqual(field.range,before);assert.ok(canvas.ctx.calls.some(call=>call.method==='drawImage'),'frozen unit ghost remains drawn under the modal');
+    const state=newRun('modal-preview');state.phase='prep';field.setState(state);field.setInteractive(true);const unit=state.units[0],origin={x:8,z:8};
+    for(const {x,z} of Rules.footprint(state,unit,origin.x,origin.z))Object.assign(Rules.cellAt(state,x,z),{h:0,ramp:-1});
+    const preview=Rules.placement(state,unit,origin.x,origin.z);assert.ok(preview.ok,preview.reason);
+    field.hover=origin;field.setSelection({unit,previewOrigin:{...origin},preview});field.updateRange();const before=[...field.range];assert.ok(before.length);field.setInteractive(false);assert.equal(field.hover,null);assert.deepEqual(field.previewOrigin(),origin);canvas.ctx.calls.length=0;field.drawSelection();assert.deepEqual(field.range,before);assert.ok(canvas.ctx.calls.some(call=>call.method==='drawImage'),'frozen unit ghost remains drawn under the modal');
     field.setSelection({});assert.equal(field.previewOrigin(),null);field.setInteractive(true);field.drawSelection();assert.equal(field.range.length,0);
   }finally{field.destroy();dom.restore();}
 });

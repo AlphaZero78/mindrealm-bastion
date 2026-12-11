@@ -29,6 +29,9 @@ import {MetalFlowBackground} from './view/metal-flow.js';
 import {PVPlayer,PV_ASSETS} from './pv-player.js';
 import * as Screens from './screens.js';
 import {bindEntranceMarkers,enemyBrief} from './encounter-view.js';
+import {bindPlacementNote} from './view/placement-note.js';
+import {ReadoutMotion,readout} from './view/readouts.js';
+import {SpiritFeedback} from './view/spirit-feedback.js';
 import {icon,contentIcon,escapeHTML as e,labels,n,sprite,historyLabel} from './ui.js';
 
 const app=document.querySelector('#app'),canvas=document.querySelector('#battlefield'),modalRoot=document.querySelector('#modal-root'),toastNode=document.querySelector('#toast'),tutorialRoot=document.querySelector('#tutorial-root');
@@ -45,6 +48,7 @@ const navigation=[];
 const ctx={selectedUid:null,deployUid:null,warehouseTab:'stored',toolTab:'units',terrainTool:null,terrainArea:null,terrainCommands:[],terrainBatch:null,deployRotation:0,footerCollapsed:false,brush:'box',direction:0,rampAuto:true,hover:null,preview:null,speed:1,paused:false,tutorial:settings.tutorial,codexTab:'towers'};
 const audio=new AudioDirector({onError:message=>toast(message,true)});
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+const numbers=new ReadoutMotion(),spiritFeedback=new SpiritFeedback();
 const pvPlayer=new PVPlayer({volume:()=>settings.master,onOpenChange:active=>{audio.setMediaFocus(active);syncSceneMotion();}});
 const field=new Battlefield(canvas,{onCell:cell=>cellClick(cell),onHover:cell=>hoverCell(cell),onEnemyHover:()=>updatePlacementStatus(),onAreaPreview:area=>previewTerrainArea(area),onArea:area=>commitTerrainArea(area),onCancel:()=>cancelSelection(),onError:message=>toast(message,true)});
 let renderedScene=null,routeReader=null,pressureHover=null,entranceIntel=null,finishReading=null,finishActEntry=null,enteringAct=false;
@@ -64,7 +68,7 @@ function save(){if(!state||tutorialSession)return true;const result=store.save(s
 function persistSettings(){if(tutorialSession)return true;const result=store.saveSettings(settings);if(!result.ok)toast(result.reason,true);return result.ok;}
 function settle(){if(!tutorialSession&&state&&['won','lost'].includes(state.phase)){profile=Saves.settleProfile(profile,state);const result=store.saveProfile(profile);if(!result.ok)toast(result.reason,true);}}
 function sync(message){settle();save();render(visibleBattle()&&state.phase==='prep');if(message)toast(message);}
-function complete(result,message,sound='confirm'){if(!result?.ok){toast(result?.reason||'操作未完成',true);audio.play('error');return false;}if(sound)audio.play(sound);ctx.preview=null;sync(message??result.reason);return true;}
+function complete(result,message,sound='confirm'){if(!result?.ok){toast(result?.reason||'操作未完成',true);audio.play('error');return false;}if(result.events?.length)spiritFeedback.receive(result.events);if(sound)audio.play(sound);ctx.preview=null;sync(message??result.reason);return true;}
 function completeActEntry(result){
  enteringAct=!!result.ok&&state.phase==='map';
  return complete(result,enteringAct?'':undefined);
@@ -116,6 +120,7 @@ function leaveTutorial(){
 function interactionLocked(){return transitions.active||dialogs.active||!!finishActEntry;}
 function syncSceneMotion(){
  const reduced=!!settings.reducedMotion||motionPreference.matches;
+ if(numbers.reduced!==reduced&&app.firstElementChild)bindReadouts();
  if(reduced)finishActEntry?.(false);
  app.classList.toggle('reduce-motion',reduced);document.body.classList.toggle('reduce-motion',reduced);
  if(reduced||document.hidden){finishReading?.(true);pvPlayer.finishClose?.();finishInterfaceMotion();}
@@ -141,6 +146,16 @@ function terrainDirection(cell){
  return [cell.rampSide,existing,ctx.direction].find(d=>dirs.includes(d))??dirs[0]??ctx.direction;
 }
 function activeSelection(){return {unit:deploymentUnit(),selectedUid:ctx.selectedUid,terrainTool:ctx.terrainTool,brush:ctx.brush,direction:terrainDirection(ctx.hover),preview:ctx.preview,previewOrigin:modalRoot.children.length?ctx.hover:null,reducedMotion:settings.reducedMotion};}
+function bindReadouts(previousKind){
+ const reduced=settings.reducedMotion||motionPreference.matches;
+ const scope=screen==='run'?state:profile;
+ const previous=scope===numbers.scope?numbers.target('spirit'):null;
+ numbers.bind([app.firstElementChild,modalRoot.querySelector('.modal')].filter(Boolean),scope,reduced);
+ spiritFeedback.bind(app,scope,reduced);
+ if(screen==='run'&&previous!=null&&state.spirit<previous&&(previousKind==='event'||previousKind==='nexus')){
+  spiritFeedback.loss(previousKind==='event'?'event':'gift',previous-state.spirit);
+ }
+}
 function updatePlayback(action,speed){
  if(action==='pause'){
   ctx.paused=!ctx.paused;
@@ -229,6 +244,7 @@ function render(fieldChanged=false){
  field.setEncounter?.(encounter);
  entranceIntel=bindEntranceMarkers(app.querySelector('.gate-markers'),field,changing?null:entranceIntel?.openId);
  field.hasEntranceMarkers=!!entranceIntel;
+ field.placementNote=bindPlacementNote(app.querySelector('.placement-note'),field);
  field.setSelection(battle?activeSelection():{});
  updateInteraction();
  audio.setScene(screen==='run'?state.phase:screen);audio.update({danger:state?.battle?.danger||0,boss:state?.currentNode?.type==='boss',paused:state?.phase==='battle'&&(ctx.paused||screen!=='run')});
@@ -236,7 +252,7 @@ function render(fieldChanged=false){
  const drawer=app.querySelector('#footer-drawer:not([hidden])');
  if(battle&&!changing&&drawer?.dataset.contents!==priorDrawer)revealContent(drawer||app.querySelector('.dock-toolbar'));
  routeReader=state?.phase==='map'&&screen==='run'?bindJourney(app,state,changing?null:priorRoute):null;
- restorePage(app,oldPage);updateHud();updatePlacementStatus();
+ restorePage(app,oldPage);bindReadouts(previousView?.kind);updateHud();updatePlacementStatus();
  if(battle){
   const sameFrame=returning&&!fieldChanged&&!parkedField.hover&&parkedField.buffer===field.bufferGeneration&&parkedField.reduced===(settings.reducedMotion||motionPreference.matches)&&parkedField.zoom===field.zoomLevel&&parkedField.scale===field.camera.scale&&parkedField.revision===state.terrain.revision&&parkedField.tool===ctx.terrainTool&&parkedField.unit===ctx.selectedUid;
   parkedField=null;
@@ -284,7 +300,7 @@ function applyScale(priorRails=null,glideField=false,fieldChanged=false){
  const search=app.querySelector('[data-codex-search]');if(!search)return;
  const query=search.value.trim().toLocaleLowerCase(),known=app.querySelector('[data-codex-known]').checked;
  const count=filterArchive(app.querySelector('.codex-grid'),entry=>(!known||entry.dataset.known==='true')&&(entry.textContent+' '+entry.dataset.keywords).toLocaleLowerCase().includes(query),transitions);
- app.querySelector('[data-codex-count]').textContent=count+' 项';
+ numbers.set('catalog-count',count);
  app.querySelector('.archive-empty').hidden=count!==0;
 }
 function updateResolutionInfo(){const output=document.querySelector('#resolution-status');if(output)output.textContent=`当前画面 ${canvas.width} × ${canvas.height} · 界面文字保持清晰`;}
@@ -296,6 +312,7 @@ function modal(title,body,buttons=[{text:'关闭'}],wide=false){
  dialogCallbacks.clear();pressureHover=null;
  const footer=buttons.map((b,i)=>{const id=`dialog-${i}`;if(b.run)dialogCallbacks.set(id,b.run);return `<button class="btn ${b.primary?'primary':''} ${b.danger?'danger':''}" data-modal="${id}" ${b.disabled?'disabled':''}>${b.text}</button>`;}).join('');
  modalRoot.innerHTML=`<div class="modal-backdrop ${visibleBattle()&&ctx.preview?'field-preview-modal':''}"><section class="modal panel ${wide?'wide-modal':''}" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="modal-head"><h2 id="dialog-title">${title}</h2><button class="icon-btn" data-modal="close" aria-label="取消并关闭">${mark('close')}</button></div><div class="modal-body">${body}</div><div class="modal-footer">${footer}</div></section></div>`;
+ bindReadouts();
  const pressureInput=modalRoot.querySelector('#pressure-input');
  if(pressureInput){
   const detail=modalRoot.querySelector('.difficulty-preview-info'),steps=[...modalRoot.querySelectorAll('[data-pressure-preview]')];
@@ -307,9 +324,9 @@ function modal(title,body,buttons=[{text:'关闭'}],wide=false){
   };
   const update=()=>{
    const selected=Number(pressureInput.value),rules=difficultyProfile(selected);
-   modalRoot.querySelector('[data-pressure-value]').textContent=pressureInput.value.padStart(2,'0');
+   numbers.set('setup-pressure',selected);
    modalRoot.querySelector('.modal-footer .primary').textContent=`以压力 ${selected} 开始`;
-   modalRoot.querySelector('.setup-resources').textContent=`开局拥有 ${rules.startingSpirit} 精神稳定、99 专注和 ${rules.startingBandwidth} 带宽。`;
+   numbers.set('starting-spirit',rules.startingSpirit);numbers.set('starting-bandwidth',rules.startingBandwidth);
    for(const step of steps){
     const active=step.dataset.pressurePreview===pressureInput.value;
     step.setAttribute('aria-pressed',String(active));
@@ -342,9 +359,14 @@ function eventPayload(index){return {index,uid:app.querySelector(`[data-event-un
 function setEventConfirmation(payload=null){
  eventConfirmation=payload;
  for(const card of app.querySelectorAll('.event-choice')){
-  const armed=payload?.index===Number(card.dataset.eventCard),button=card.querySelector('[data-action="event-choice"]'),hint=card.querySelector('.event-confirmation');
-  if(!armed&&document.activeElement===hint)button.focus({preventScroll:true});
-  card.classList.toggle('is-armed',armed);button.setAttribute('aria-expanded',String(armed));hint.inert=!armed;hint.hidden=!armed;
+  const armed=payload?.index===Number(card.dataset.eventCard),button=card.querySelector('.event-choice-button');
+  const materials=card.querySelector('.event-materials');
+  if(!armed&&materials?.contains(document.activeElement))button.focus({preventScroll:true});
+  card.classList.toggle('is-armed',armed);
+  button.dataset.action=armed?'event-confirm':'event-choice';
+  button.setAttribute('aria-expanded',String(armed));
+  button.querySelector('.event-fold').setAttribute('aria-hidden',String(!armed));
+  if(materials)materials.inert=!armed;
  }
 }
 function chooseEvent(index,confirmChoice=false){
@@ -404,10 +426,10 @@ function cancelSelection(){
 }
 function renderDock(){fadeDepartingPanel(app.querySelector('.battle-dock'),transitions);render();}
 function startNew(){
- modal('开始新的远征',`<div class="expedition-setup"><div class="setup-level"><output data-pressure-value aria-hidden="true">00</output><div><span>本次远征</span><h3>控制压力</h3></div><select id="pressure-input" aria-label="控制压力" hidden>${Screens.pressureOptions(profile.unlockedPressure)}</select></div><p class="setup-resources"></p>${Screens.pressurePreviewLevels(profile.unlockedPressure)}<div class="field"><label for="seed-input">远征种子</label><div class="seed-entry"><input id="seed-input" maxlength="64" value="${createRunSeed()}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="seed-help"><button type="button" class="btn" data-random-seed>重新随机</button></div><small id="seed-help">可输入自己的种子，相同种子与规则会生成相同的战场和路线。</small></div>${store.has()?'<div class="danger-line">开始后将替换当前远征。图鉴、碎片和已解锁的难度会保留。</div>':''}</div>`,[{text:'取消'},{text:'开始远征',primary:true,run:()=>{const seed=document.querySelector('#seed-input').value.trim()||createRunSeed(),pressure=normalizeDifficulty(Number(document.querySelector('#pressure-input').value));if(pressure>normalizeDifficulty(profile.unlockedPressure)){toast('请先通关已开放的压力等级。',true);return false;}state=Run.newRun(seed,pressure,profile);clearInput();ctx.paused=false;ctx.speed=1;ctx.mapHover=null;screen='run';save();render();}}]);
+ modal('开始新的远征',`<div class="expedition-setup"><div class="setup-level"><output data-pressure-value aria-hidden="true">${readout('setup-pressure',0,'two')}</output><div><span>本次远征</span><h3>控制压力</h3></div><select id="pressure-input" aria-label="控制压力" hidden>${Screens.pressureOptions(profile.unlockedPressure)}</select></div><p class="setup-resources">开局拥有 ${readout('starting-spirit',difficultyProfile(0).startingSpirit)} 精神稳定、99 专注和 ${readout('starting-bandwidth',difficultyProfile(0).startingBandwidth)} 带宽。</p>${Screens.pressurePreviewLevels(profile.unlockedPressure)}<div class="field"><label for="seed-input">远征种子</label><div class="seed-entry"><input id="seed-input" maxlength="64" value="${createRunSeed()}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="seed-help"><button type="button" class="btn" data-random-seed>重新随机</button></div><small id="seed-help">可输入自己的种子，相同种子与规则会生成相同的战场和路线。</small></div>${store.has()?'<div class="danger-line">开始后将替换当前远征。图鉴、碎片和已解锁的难度会保留。</div>':''}</div>`,[{text:'取消'},{text:'开始远征',primary:true,run:()=>{const seed=document.querySelector('#seed-input').value.trim()||createRunSeed(),pressure=normalizeDifficulty(Number(document.querySelector('#pressure-input').value));if(pressure>normalizeDifficulty(profile.unlockedPressure)){toast('请先通关已开放的压力等级。',true);return false;}state=Run.newRun(seed,pressure,profile);clearInput();ctx.paused=false;ctx.speed=1;ctx.mapHover=null;screen='run';save();render();}}]);
  modalRoot.querySelector('[data-random-seed]').addEventListener('click',()=>{const input=modalRoot.querySelector('#seed-input');input.value=createRunSeed();input.focus();input.select();});
 }
-function selectUnit(uid,move=false,inspect=true,glideField=true){if(!tutorialPermit('select-unit',{uid}))return;const u=state?.units.find(x=>x.uid===uid);if(!u)return;if(ctx.terrainBatch){toast('先确认或取消地形草稿，再选择构造。',true);return;}ctx.selectedUid=uid;ctx.inspectUnit=inspect;ctx.deployRotation=u.rotation||0;ctx.terrainTool=null;ctx.toolTab='units';ctx.deployUid=state.phase==='prep'&&u.hp>0&&(u.x===null||move)?uid:null;ctx.preview=null;if(visibleBattle()){const panel=document.querySelector('#inspector'),prior=panel.querySelector('[data-unit-id]')?.dataset.unitId;panel.innerHTML=Screens.inspector(state,ctx);applyScale(null,glideField);if(ctx.inspectUnit&&prior!==uid)revealContent(panel);field.setSelection(activeSelection());for(const card of app.querySelectorAll('.unit-card'))card.classList.toggle('selected',card.dataset.uid===uid);}updatePlacementStatus();audio.play('select');}
+function selectUnit(uid,move=false,inspect=true,glideField=true){if(!tutorialPermit('select-unit',{uid}))return;const u=state?.units.find(x=>x.uid===uid);if(!u)return;if(ctx.terrainBatch){toast('先确认或取消地形草稿，再选择构造。',true);return;}ctx.selectedUid=uid;ctx.inspectUnit=inspect;ctx.deployRotation=u.rotation||0;ctx.terrainTool=null;ctx.toolTab='units';ctx.deployUid=state.phase==='prep'&&u.hp>0&&(u.x===null||move)?uid:null;ctx.preview=null;if(visibleBattle()){const panel=document.querySelector('#inspector'),prior=panel.querySelector('[data-unit-id]')?.dataset.unitId;panel.innerHTML=Screens.inspector(state,ctx);bindReadouts();applyScale(null,glideField);if(ctx.inspectUnit&&prior!==uid)revealContent(panel);field.setSelection(activeSelection());for(const card of app.querySelectorAll('.unit-card'))card.classList.toggle('selected',card.dataset.uid===uid);}updatePlacementStatus();audio.play('select');}
 // Keep explanations outside the playfield; selection never changes its geometry.
 const placementMarkup=new WeakMap();
 function updatePlacementStatus(){
@@ -444,7 +466,7 @@ function updatePlacementStatus(){
  if(ctx.deployUid&&unit&&Catalog.towers[unit.type].footprint[0]!==Catalog.towers[unit.type].footprint[1])detail+=` · R 转向 ${ctx.deployRotation*90}°`;
  const auras=unit&&!pointed?Rules.unitAuras(state,unit):[];if(auras.length)detail+=' · '+auras.map(a=>`${a.label}${a.radius==null?'：全场':`：${n(a.radius)} 格`}`).join(' / ');
 
- const showRange=!pointed&&!!unit&&(unit.x!==null||ctx.hover);
+ const showRange=!pointed&&!!unit&&(!ctx.deployUid||p?.ok)&&(unit.x!==null||ctx.hover);
  const hint=ctx.tutorial&&!ctx.footerCollapsed&&state.phase==='prep'&&!ctx.terrainTool&&!unit&&state.stats.completedNodes<5;
  if(hint)detail=['在下方选择构造，再点战场部署。近战放地面，远程放高台。','地形改造可查看高台等级，或用斜坡连通相邻高度。','提前击杀高压力敌人，可减轻火种附近的死亡压力。'][Math.min(2,state.stats.completedNodes)];
  const name=enemyName?`<strong class="hover-name">${e(enemyName)}</strong> `:'';
@@ -489,7 +511,7 @@ function campPick(action){
  for(const b of modalRoot.querySelectorAll('[data-camp-uid]'))b.addEventListener('click',()=>{ctx.selectedUid=b.dataset.campUid;action==='repair'?repairDialog(b.dataset.campUid,true):upgradeDialog(b.dataset.campUid,{free:true});});
 }
 function openBuild(){if(!state){toast('开始远征后可以查看当前构筑。');return;}const sorted=Object.entries(state.stats.damageByUnit).sort((a,b)=>b[1]-a[1]);modal('当前心智构筑',`<h3>核心输出</h3>${sorted.slice(0,6).map(([uid,damage])=>`<div class="damage-row"><span>${e(state.unitOrigins?.[uid]?.name||Catalog.towers[state.units.find(u=>u.uid===uid)?.type]?.name||uid)}</span><span>${n(damage)} 伤害</span></div>`).join('')||'<p>战斗开始后记录每个构造的贡献。</p>'}<hr><h3>收藏品 · ${state.relics.length}</h3>${state.relics.map(id=>`<p style="margin-top:12px">${contentIcon('relics',id,'sticker-inline')}<strong class="gold">${Catalog.relics[id].name}</strong><br>${Catalog.relics[id].description}</p>`).join('')||'<p>尚未获得收藏品</p>'}<hr><h3>天赋 · ${state.talents.length}</h3>${state.talents.map(id=>`<p style="margin-top:12px">${contentIcon('talents',id,'sticker-inline')}<strong class="mint">${Catalog.talents[id].name}</strong><br>${Catalog.talents[id].description}</p>`).join('')||'<p>到达偶数精神深度时获得天赋选择</p>'}<hr><small>${state.depth>=12?'已达到最大精神深度':'经验 '+state.xp+' / '+xpRequirement(state)} · 基础抗性 ${state.resistance}</small>`,[{text:'返回'}]);}
-function openLog(){if(!state){toast('远征开始后才会产生战斗记录。');return;}const logs=state.stats.pressureLog||[];modal('战斗与精神压力记录',`<div class="row spread"><span class="coral">突破伤害 ${n(state.stats.breachDamage)}</span><span class="gold">死亡压力 ${n(state.stats.pressure)}</span></div><hr><div class="scroll-panel">${logs.slice(-150).reverse().map(log=>`<div class="log-line">${e(log.name||log.source||log.enemy||'异常信号')}<br>原始 ${n(log.raw??log.original)} · 距离 ${n(log.distance)} · 传入 ${n((log.modified??log.raw)-(log.distanceReduction??0))}<br>抗性吸收 ${n(Math.min(log.resistance,(log.modified??log.raw)-(log.distanceReduction??0)))} · 枢纽屏障 ${n(log.nexusAbsorbed||0)} · 道具吸收 ${n(log.itemAbsorbed||0)} → 最终伤害 ${n(log.damage??log.final)}</div>`).join('')||'<p>尚未记录死亡压力。</p>'}</div><hr><div class="scroll-panel">${state.stats.history.slice(-60).reverse().map(h=>`<div class="log-line">${e(historyLabel(h))}</div>`).join('')}</div>`,[{text:'返回'}],true);}
+function openLog(){if(!state){toast('远征开始后才会产生战斗记录。');return;}const logs=state.stats.pressureLog||[],damage=Run.spiritDamage(state.stats);modal('战斗与精神压力记录',`<div class="row spread"><span class="coral">突破伤害 ${n(state.stats.breachDamage)}</span><span class="gold">死亡压力 ${n(damage.pressure)}</span>${damage.drainDamage?`<span>精神征收 ${n(damage.drainDamage)}</span>`:''}</div><hr><div class="scroll-panel">${logs.slice(-150).reverse().map(log=>`<div class="log-line">${e(log.name||log.source||log.enemy||'异常信号')}<br>原始 ${n(log.raw??log.original)} · 距离 ${n(log.distance)} · 传入 ${n((log.modified??log.raw)-(log.distanceReduction??0))}<br>抗性吸收 ${n(Math.min(log.resistance,(log.modified??log.raw)-(log.distanceReduction??0)))} · 枢纽屏障 ${n(log.nexusAbsorbed||0)} · 道具吸收 ${n(log.itemAbsorbed||0)} → 最终伤害 ${n(log.damage??log.final)}</div>`).join('')||'<p>尚未记录死亡压力。</p>'}</div><hr><div class="scroll-panel">${state.stats.history.slice(-60).reverse().map(h=>`<div class="log-line">${e(historyLabel(h))}</div>`).join('')}</div>`,[{text:'返回'}],true);}
 function catalogInfo(kind,id,encounterState=null){
  const c=Catalog[kind]?.[id];if(!c)return;
  if(kind==='enemies'){modal(c.name,Screens.enemyDetails(encounterState,c),[{text:'了解'}],true);return;}
@@ -586,24 +608,32 @@ tutorialRoot.addEventListener('click',event=>{
 });
 // Let native buttons activate on release. A touch hold on a choice must not open the browser callout.
 document.addEventListener('contextmenu',event=>{
- if(event.target.closest?.('.nexus-gift,.map-node,.route-nexus,.shop-product,.choice-card,.event-choice-button,.event-confirmation,[data-pressure-preview]')&&!event.target.closest('input,select,textarea,a'))event.preventDefault();
+ if(event.target.closest?.('.nexus-gift,.map-node,.route-nexus,.shop-product,.choice-card,.event-choice-button,[data-pressure-preview]')&&!event.target.closest('input,select,textarea,a'))event.preventDefault();
 });
 app.addEventListener('click',event=>{
- const button=event.target.closest('[data-action]'),action=button?.dataset.action;
+ if(event.target.closest('.event-material select'))return;
+ const button=event.target.closest('[data-action]')||event.target.closest('.event-card')?.querySelector('.event-choice-button'),action=button?.dataset.action;
  if(eventConfirmation&&!['event-choice','event-confirm'].includes(action))setEventConfirmation();
  if(!button&&event.target.closest('.event-stage'))finishReading?.(true);
  if(interactionLocked()||!button||button.disabled||button.tagName==='SELECT'||button.tagName==='INPUT')return;
  audio.unlock();if(!['select-unit','move','clear-selection','enter','reward','undo','node-leave','empty-treasure'].includes(action))audio.play('click');
- dispatch(action,button).then(()=>{
-  if(action==='event-choice'&&event.detail===0)button.closest('.is-armed')?.querySelector('.event-confirmation')?.focus({preventScroll:true});
- }).catch(reportError);
+ dispatch(action,button).catch(reportError);
 });
 // Start the title score and load the click sample on the first deliberate input.
 for(const name of ['pointerdown','keydown'])document.addEventListener(name,()=>audio.unlock(),{capture:true,once:true});
 document.addEventListener('pointerdown',event=>{if(!modalRoot.children.length&&!event.target.closest?.('.entry-intel'))entranceIntel?.close();},true);
 app.addEventListener('change',event=>{const t=event.target,d=t.dataset;try{
  if(d.action&&!tutorialPermit(d.action,{...d,value:t.value})){render();return;}
- if(d.eventUnit!==undefined||d.eventItem!==undefined){setEventConfirmation();const index=Number(d.eventUnit??d.eventItem),payload=eventPayload(index),preview=Run.eventPreview(state,index,payload),card=t.closest('[data-event-card]');const details=card.querySelector('.event-result');details.innerHTML=eventEffectRows(preview.details,preview.failures);revealContent(details);card.querySelector('[data-action=event-choice]').disabled=!preview.canChoose;card.classList.toggle('unavailable',!preview.canChoose);card.querySelector('.event-choice-hint').hidden=preview.canChoose;return;}
+ if(d.eventUnit!==undefined||d.eventItem!==undefined){
+  const index=Number(d.eventUnit??d.eventItem),payload=eventPayload(index),preview=Run.eventPreview(state,index,payload);
+  const card=t.closest('[data-event-card]'),details=card.querySelector('.event-result'),hint=card.querySelector('.event-choice-hint');
+  details.innerHTML=eventEffectRows(preview.details,preview.failures);revealContent(details);
+  card.querySelector('.event-choice-button').disabled=!preview.canChoose;
+  card.classList.toggle('unavailable',!preview.canChoose);
+  hint.textContent=preview.failures.join(' · ')||'条件不足';hint.hidden=preview.canChoose;
+  setEventConfirmation(preview.canChoose?{...payload,preview:preview.details.join('\n')}:null);
+  return;
+ }
  if(d.action==='priority')complete(Rules.setPriority(state,d.uid,t.value));
  else if(d.action==='brush'){ctx.brush=t.value;ctx.preview=null;renderDock();}
  else if(d.action==='direction'){if(ctx.terrainTool==='ramp'&&ctx.brush==='single')ctx.rampAuto=t.value==='auto';if(t.value!=='auto')ctx.direction=Number(t.value);ctx.preview=null;field.setSelection(activeSelection());hoverCell(ctx.hover);}
@@ -612,7 +642,7 @@ app.addEventListener('change',event=>{const t=event.target,d=t.dataset;try{
  else if(d.action==='resolution-setting'){const draft={...settings,resolution:normalizeResolution(t.value)},result=tutorialSession?{ok:true}:store.saveSettings(draft);if(result.ok){settings=draft;applyScale();revealContent(app.querySelector('#resolution-status'));}else{t.value=settings.resolution;toast(result.reason,true);}}
  else if(d.action==='ui-scale'){const ticket=transitions.capture({reducedMotion:settings.reducedMotion});settings.uiScale=Number(t.value);persistSettings();applyScale();transitions.commit(ticket).then(()=>{if(t.isConnected&&document.activeElement===document.body)t.focus({preventScroll:true});});}
  }catch(error){reportError(error);}});
-app.addEventListener('input',event=>{const t=event.target,d=t.dataset;if(t.matches('[data-codex-search],[data-codex-known]')){filterCodex();return;}if(d.action==='volume'){const key=d.key==='sfx'?'effects':d.key;settings[key]=Number(t.value)/100;document.querySelector(`#value-${d.key}`).textContent=`${t.value}%`;audio.setVolumes({master:settings.master,music:settings.music,sfx:settings.effects,ui:settings.ui});persistSettings();}});
+app.addEventListener('input',event=>{const t=event.target,d=t.dataset;if(t.matches('[data-codex-search],[data-codex-known]')){filterCodex();return;}if(d.action==='volume'){const key=d.key==='sfx'?'effects':d.key;settings[key]=Number(t.value)/100;numbers.set('volume-'+d.key,Number(t.value));audio.setVolumes({master:settings.master,music:settings.music,sfx:settings.effects,ui:settings.ui});persistSettings();}});
 
 app.addEventListener('dragstart',event=>{const card=event.target.closest('.unit-card');if(interactionLocked()||!card||state?.phase!=='prep'){event.preventDefault();return;}if(!tutorialPermit('select-unit',{uid:card.dataset.uid})){event.preventDefault();return;}selectUnit(card.dataset.uid,true,!!app.querySelector('#inspector>*'),false);event.dataTransfer.setData('text/plain',card.dataset.uid);event.dataTransfer.effectAllowed='move';event.dataTransfer.setDragImage(dragImage,0,0);});
 // Native HTML dragging can suspend requestAnimationFrame in Chromium. Draw the
@@ -663,6 +693,21 @@ function setHudText(id,value){
  if(node&&node.textContent!==text)node.textContent=text;
 }
 
+function updateItemStatus(battle){
+ const status=document.getElementById('item-status');
+ if(!status)return;
+ const entries=(battle.itemBuffs||[]).map(buff=>({key:buff.type,label:items[buff.type].name,value:Math.ceil(Math.max(0,buff.until-battle.time)),time:true}));
+ if(battle.itemShield>0)entries.push({key:'item-shield',label:'火种护膜',value:battle.itemShield});
+ if(battle.nexusShield>0)entries.push({key:'nexus-shield',label:'枢纽屏障',value:battle.nexusShield});
+ const signature=entries.map(entry=>entry.key).join('/');
+ if((status.dataset.items||'')!==signature){
+  status.dataset.items=signature;
+  status.innerHTML=entries.map(entry=>e(entry.label)+' '+readout(entry.key,entry.value,entry.time?'integer':'decimal')+(entry.time?' 秒':'')).join(' · ');
+  bindReadouts();
+ }
+ for(const entry of entries)numbers.set(entry.key,entry.value);
+}
+
 function updateHud(){
  if(!visibleBattle())return;
  const byId=id=>document.getElementById(id);
@@ -671,28 +716,33 @@ function updateHud(){
  const xpText=maxDepth?'已满级':`${n(state.xp)} / ${needed}`;
  if(progress){
   if(progress.max!==needed)progress.max=needed;
-  if(progress.value!==xp)progress.value=xp;
+  if(maxDepth&&progress.value!==xp)progress.value=xp;
   const description=maxDepth?'已达到最大精神深度':`${xpText} 经验`;
   if(progress.getAttribute('aria-valuetext')!==description)progress.setAttribute('aria-valuetext',description);
  }
- setHudText('hud-xp-value',xpText);
- setHudText('depth-current',state.depth);
- setHudText('spirit-current',n(state.spirit));
- setHudText('spirit-max',n(state.maxSpirit));
+ if(maxDepth)setHudText('hud-xp-value',xpText);
+ else {
+  const oldDepth=numbers.target('depth');
+  numbers.set('xp',state.xp,performance.now(),oldDepth!=null&&state.depth>oldDepth?0:undefined);
+  numbers.set('xp-needed',needed);
+ }
+ numbers.set('depth',state.depth);
+ numbers.set('spirit',state.spirit);
+ numbers.set('spirit-max',state.maxSpirit);
  const meter=byId('hud-spirit');
  if(meter&&(meter.getAttribute('aria-valuenow')!==String(state.spirit)||meter.getAttribute('aria-valuemax')!==String(state.maxSpirit))){
   const reading=Screens.spiritDialReading(state.spirit,state.maxSpirit);
   meter.setAttribute('aria-valuemax',state.maxSpirit);
   meter.setAttribute('aria-valuenow',state.spirit);
-  meter.style.setProperty('--hud-sweep',reading.sweep);
+  if(!numbers.moving('spirit'))meter.style.setProperty('--hud-sweep',reading.sweep);
   meter.dataset.low=String(reading.low);
   meter.dataset.wide=String(reading.wide);
  }
- setHudText('hud-echo',state.echo||0);
- setHudText('hud-focus',n(state.focus));
+ numbers.set('echo',state.echo||0);
+ numbers.set('focus',state.focus);
  const bw=Rules.bandwidthState(state);
- setHudText('bandwidth-used',bw.used);
- setHudText('bandwidth-cap',bw.cap);
+ numbers.set('band-used',bw.used);
+ numbers.set('band-cap',bw.cap);
  const band=byId('hud-bandwidth'),overloaded=bw.disabled.length>0;
  if(band&&band.dataset.overloaded!==String(overloaded)){
   band.dataset.overloaded=String(overloaded);
@@ -709,19 +759,32 @@ function updateHud(){
   }
  }
  const selected=state.units.find(unit=>unit.uid===ctx.selectedUid);
- if(selected)setHudText('selected-hp',`${n(selected.hp)} / ${n(Rules.unitStats(state,selected).maxHp)}`);
+ if(selected){
+  const stats=Rules.unitStats(state,selected);
+  numbers.set(selected.uid+'-hp',selected.hp);numbers.set(selected.uid+'-max-hp',stats.maxHp);
+  numbers.set(selected.uid+'-attack',stats.attack);numbers.set(selected.uid+'-rate',stats.rate);
+ }
  if(state.phase!=='battle')return;
  const b=state.battle;
- const buffs=(b.itemBuffs||[]).map(buff=>`${items[buff.type].name} ${Math.ceil(Math.max(0,buff.until-b.time))} 秒`);
- if(b.itemShield>0)buffs.push(`火种护膜 ${n(b.itemShield)}`);
- if(b.nexusShield>0)buffs.push(`枢纽屏障 ${n(b.nexusShield)}`);
- setHudText('item-status',buffs.join(' · '));
- setHudText('hud-time',`${n(b.time)} 秒`);
- setHudText('hud-enemies',`${b.enemies.filter(enemy=>!enemy.dead).length} 活动 / ${Math.max(0,b.total-b.spawned)} 待到达`);
+ for(const card of app.querySelectorAll('.unit-card[data-hp]')){
+  const u=state.units.find(unit=>unit.uid===card.dataset.uid);
+  if(!u||Number(card.dataset.hp)===u.hp)continue;
+  const stats=Rules.unitStats(state,u),hp=stats.maxHp,t=Catalog.towers[u.type];
+  card.dataset.hp=String(u.hp);
+  card.setAttribute('aria-label',`${t.name} · ${labels[t.role]} · 耐久 ${n(u.hp)}/${n(hp)} · 带宽 ${stats.bandwidth}`);
+  card.querySelector('.hpbar i').style.width=Math.max(0,100*u.hp/hp)+'%';
+  card.classList.toggle('broken',u.hp<=0);
+  if(u.hp<=0)card.querySelector('.deployed-mark').textContent='损毁';
+ }
+ updateItemStatus(b);
+ numbers.set('battle-time',b.time);
+ numbers.set('active-enemies',b.enemies.filter(enemy=>!enemy.dead).length);
+ numbers.set('waiting-enemies',Math.max(0,b.total-b.spawned));
  const arrivals=byId('arrival-progress');
  if(arrivals){
   if(arrivals.value!==b.spawned)arrivals.value=b.spawned;
-  setHudText('arrival-count',`${b.spawned} / ${b.queue.length}`);
+  numbers.set('arrived',b.spawned);
+  numbers.set('scheduled',b.queue.length);
   entranceIntel?.updateClock(b);
  }
  const wave=byId('hud-wave');
@@ -730,8 +793,10 @@ function updateHud(){
 }
 function frame(time){const dt=Math.min(.1,(time-lastTime)/1000||0);lastTime=time;let events=[];
  try{if(screen==='run'&&state?.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&!interactionLocked()){accumulator+=dt*ctx.speed;let steps=0;while(accumulator>=.05&&steps++<12){accumulator-=.05;const result=stepBattle(state,.05);events.push(...(result.events||[]));if(result.finished){Run.finishBattle(state,{won:result.finished==='won'});clearInput();settle();save();render();audio.play(state.phase==='lost'?'defeat':'victory');break;}}}else if(state?.phase!=='battle')accumulator=0;
+ const spiritHit=events.length&&spiritFeedback.receive(events,time);
  if(visibleBattle()&&state.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&!interactionLocked())field.setInterpolation(accumulator/.05);
- if(visibleBattle()&&!transitions.active){field.render(time,events);entranceIntel?.position();}if(tutorialSession&&screen==='run')updateTutorialTargets(tutorialRoot,tutorialSession,state,ctx,field,time);for(const event of events)audio.play(event);audio.update({danger:state?.battle?.danger||0,boss:state?.currentNode?.type==='boss',paused:state?.phase==='battle'&&(ctx.paused||screen!=='run'||!!modalRoot.children.length||interactionLocked())});if(visibleBattle()&&state.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&time-lastHud>200){lastHud=time;updateHud();}
+ if(visibleBattle()&&!transitions.active){field.render(time,events);entranceIntel?.position();}if(tutorialSession&&screen==='run')updateTutorialTargets(tutorialRoot,tutorialSession,state,ctx,field,time);for(const event of events)audio.play(event);audio.update({danger:state?.battle?.danger||0,boss:state?.currentNode?.type==='boss',paused:state?.phase==='battle'&&(ctx.paused||screen!=='run'||!!modalRoot.children.length||interactionLocked())});if(visibleBattle()&&state.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&(spiritHit||time-lastHud>200)){lastHud=time;updateHud();}
+ numbers.tick(time);spiritFeedback.tick(time);
  }catch(error){ctx.paused=true;reportError(error);}requestAnimationFrame(frame);}
 let lastError='';function reportError(error){const message=error?.stack||String(error);if(lastError===message)return;lastError=message;console.error(error);toast(`游戏运行遇到问题：${error?.message||error}。当前安全存档仍保留。`,true);}
 window.addEventListener('error',event=>reportError(event.error||event.message));

@@ -1,7 +1,7 @@
 import {towers,enemies,acts,seededRandom} from './content.js';
 import {unitStats,unitCenter,onField,cellAt,coreOf,entriesOf,pathToCore,distanceToCore,edgeInfo,bandwidthState,solveAttack,incomingDamage,clamp,ruleEffects as effects,beginRulesFrame,endRulesFrame,invalidateRulesFrame,supportInRange,unitAuras,auraCovers} from './rules.js';
 import {hasUnitEffect} from './tower-progression.js';
-import {addXP} from './state.js';
+import {addXP,spiritDamage} from './state.js';
 import {difficultyProfile,enemyStats,enemyAbilityProfile,enemyRecoveryBase,killRewardScale,bossAdvanceProfile} from './difficulty.js';
 import {items,ensureInventory} from './inventory.js';
 import {actEnemies,frontlineByAct,escortByAct,enemyTactics} from './enemy-expansion.js';
@@ -137,7 +137,9 @@ function spiritHit(state,amount,source) {
   const shield=Math.min(b.itemShield||0,damage);b.itemShield=(b.itemShield||0)-shield;damage-=shield;
   b.lastItemAbsorbed=shield;state.stats.itemAbsorbed=(state.stats.itemAbsorbed||0)+shield;
   if(state.spirit-damage<=0&&m.death_guard&&!b.deathGuardUsed){damage=Math.max(0,state.spirit-1);b.deathGuardUsed=true;emit(state,{type:'heal',...coreOf(state),label:'最后清醒 · 保留 1 精神'});}
-  state.spirit=Math.max(0,state.spirit-damage);b.spiritLost+=damage;
+  damage=Math.min(state.spirit,damage);
+  state.spirit-=damage;b.spiritLost+=damage;
+  if(source==='drain')state.stats.drainDamage=(state.stats.drainDamage??spiritDamage(state.stats).drainDamage)+damage;
   if(source==='breach')state.stats.breachDamage+=damage;else state.stats.pressure+=damage;
   if(m.crisis_focus&&state.spirit<state.maxSpirit*.5&&!state.crisisFocusUsed){state.focus+=m.crisis_focus;state.crisisFocusUsed=true;}
   if(state.spirit<=0)b.result='lost';
@@ -184,7 +186,7 @@ function killEnemy(state,e,active,hit={}) {
   const actual=spiritHit(state,amount,'pressure');
   const log={source:e.name,raw:e.pressure,modified:raw,distance:dist,distanceReduction:raw-arrival,resistance,absorbed,itemAbsorbed:b.lastItemAbsorbed||0,nexusAbsorbed:b.lastNexusAbsorbed||0,damage:actual,time:b.time};
   state.stats.pressureLog.push(log);if(state.stats.pressureLog.length>600)state.stats.pressureLog.shift();
-  emit(state,{type:'kill',x:e.x,z:e.z,enemy:e.id,amount:actual,label:actual>=1?`压力 −${actual.toFixed(1)}`:'压力已吸收'});
+  emit(state,{type:'kill',x:e.x,z:e.z,enemy:e.id,amount:actual,spiritCause:'pressure',label:actual>0?`压力 −${actual<.05?'<0.1':actual.toFixed(1)}`:'压力已吸收'});
   if(e.ability==='split')reinforce(state,e,'spike_runner',2);
   if(e.ability==='explode')for(const u of aliveUnits(state))if(distance(e,unitCenter(u))<=3.5)hitUnit(state,e,u,e.attack*1.6,active,{actionKind:'explosion',secondary:true});
 }
@@ -246,8 +248,8 @@ function ability(state,e,active) {
     case 'teleport':{const from=position(state,e,'enemy'),path=pathToCore(state,e.x,e.z),dest=path[Math.min(4,path.length-1)];if(dest){e.x=dest.x;e.z=dest.z;e.h=cellAt(state,e.x,e.z)?.h||0;e.pathRevision=-1;}emit(state,{...event,from,to:position(state,e,'enemy'),label:'相位迁跃'});break;}
     case 'jam':e.jamUntil=b.time+info.jamDuration;e.jamStrength=info.jamStrength;emit(state,{...event,label:`${boss?'带宽征用':'带宽干扰'} −${e.jamStrength}`});break;
     case 'corrode_resistance':e.corrosionUntil=b.time+5;if(e.kind==='elite'){
-      const damage=spiritHit(state,2,'pressure');state.stats.pressureLog.push({source:`${e.name} · 精神征收`,raw:2,modified:2,distance:distance(e,coreOf(state)),distanceReduction:0,resistance:0,absorbed:0,damage,time:b.time,kind:'drain'});
-      emit(state,{...event,amount:damage,label:'精神征收 −2'});
+      const damage=spiritHit(state,2,'drain');state.stats.pressureLog.push({source:`${e.name} · 精神征收`,raw:2,modified:2,distance:distance(e,coreOf(state)),distanceReduction:0,resistance:0,absorbed:0,itemAbsorbed:b.lastItemAbsorbed||0,nexusAbsorbed:b.lastNexusAbsorbed||0,damage,time:b.time,kind:'drain'});
+      emit(state,{...event,amount:damage,spiritCause:'drain',label:damage>0?'精神征收':'征收已吸收'});
     }emit(state,{...event,label:'抗性腐蚀'});break;
     case 'sprint':e.sprintUntil=b.time+2.5;emit(state,{...event,label:'尖峰冲刺'});break;
     case 'siege':if(boss){const targets=aliveUnits(state).filter(u=>distance(unitCenter(u),e)<10+e.phase).sort((a,c)=>distance(unitCenter(a),e)-distance(unitCenter(c),e));for(const u of targets.slice(0,3+e.phase))hitUnit(state,e,u,e.attack*(.65+e.phase*.1),active,{actionKind:'shock',secondary:true});emit(state,{...event,radius:10+e.phase,targets:targets.slice(0,3+e.phase).map(u=>u.uid),label:`零频冲击 · 波及 ${3+e.phase} 座构造`});}break;
@@ -343,7 +345,7 @@ function moveEnemy(state,e,dt,active) {
   if(Math.abs(e.x-core.x)<=r&&Math.abs(e.z-core.z)<=r){
     aim(e,core,'core','core');
     if(!e.breached){state.stats.breaches++;e.breached=true;state.stats.history.push({type:'breach',enemy:e.name,time:b.time});}
-    if(e.cooldown<=0){const amount=spiritHit(state,e.core_damage,'breach');e.cooldown=e.kind==='normal'?1:2.7;emit(state,{type:'hit',action:'breach',actionKind:'breach',stage:'release',targetId:'core',targetKind:'core',despawn:e.kind==='normal',x:e.x,z:e.z,tx:core.x,tz:core.z,enemy:e.id,amount,label:'火种受击'});e.lastActionAt=b.time;e.actionKind='breach';if(e.kind==='normal')e.dead=true;}
+    if(e.cooldown<=0){const amount=spiritHit(state,e.core_damage,'breach');e.cooldown=e.kind==='normal'?1:2.7;emit(state,{type:'hit',action:'breach',actionKind:'breach',stage:'release',targetId:'core',targetKind:'core',despawn:e.kind==='normal',x:e.x,z:e.z,tx:core.x,tz:core.z,enemy:e.id,amount,spiritCause:'breach',label:'火种受击'});e.lastActionAt=b.time;e.actionKind='breach';if(e.kind==='normal')e.dead=true;}
     return;
   }
   const raidDestination=e.tactics?.raid?highlandRaid(state,e,active):null;
@@ -583,6 +585,7 @@ export function itemPreview(state,uid,targetUid=null) {
 export function useItem(state,uid,targetUid=null){
   const preview=itemPreview(state,uid,targetUid);if(!preview.ok)return preview;
   const {item,target,amount}=preview,b=state.battle;
+  const firstEvent=b?.events?.length||0;
   // Validation is complete before either inventory or the simulation changes.
   const bag=ensureInventory(state);bag.items.splice(bag.items.findIndex(entry=>entry.uid===uid),1);
   if(item.id==='clarity')state.spirit+=amount;
@@ -600,5 +603,5 @@ export function useItem(state,uid,targetUid=null){
   invalidateRulesFrame(state);state.stats.itemsUsed=(state.stats.itemsUsed||0)+1;
   state.stats.history.push({act:state.act,floor:state.floor,text:`使用${item.name}${target?` → ${towers[target.type].name}`:''}：${preview.reason}`});
   if(state.phase==='battle')emit(state,{type:'support',...coreOf(state),label:item.name,action:'buff'});
-  return {ok:true,reason:`${item.name}已使用 · ${preview.reason}`};
+  return {ok:true,reason:`${item.name}已使用 · ${preview.reason}`,events:b?.events?.slice(firstEvent)||[]};
 }

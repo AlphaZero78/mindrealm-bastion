@@ -16,7 +16,7 @@ async page=>{
    const sizing=await page.evaluate(async()=>(await import('/development/web-tests/helpers/event-ui-layout.mjs')).eventUISizing());
    const first=page.locator('[data-action="event-choice"]:not(:disabled)').first();await first.click();await idle();
    if((await clipped()).length||!await page.evaluate(async before=>{const m=await import('/development/web-tests/helpers/event-ui-layout.mjs');return m.eventUISizingStable(before,m.eventUISizing());},sizing))throw Error('Expanded choice changed UI size '+id);
-   await first.press('Escape');await idle();
+   await page.keyboard.press('Escape');await idle();
    layouts.push({id,width:size.width,scale});
   }
   await page.locator('.event-cg').evaluate(image=>image.decode());await page.waitForFunction(()=>getComputedStyle(document.querySelector('#toast')).opacity==='0');await page.screenshot({path:`mindrealm-realtime-art/events/${id}-960.png`});
@@ -25,8 +25,8 @@ async page=>{
    const before=await page.evaluate(()=>JSON.stringify(window.__mindrealm.getState()));
    const choice=page.locator(`[data-action="event-choice"][data-index="${index}"]`);
    await choice.click();await idle();
-   if(before!==await page.evaluate(()=>JSON.stringify(window.__mindrealm.getState()))||await page.locator('.modal').count()||!await page.locator('.event-confirmation:not([hidden])').isVisible())throw Error('First click must only expand confirmation '+id);
-   await choice.press('Escape');await idle();
+   if(before!==await page.evaluate(()=>JSON.stringify(window.__mindrealm.getState()))||await page.locator('.modal').count()||!await page.locator('[data-action=event-confirm]').isVisible())throw Error('First click must only expand confirmation '+id);
+   await page.keyboard.press('Escape');await idle();
    if(before!==await page.evaluate(()=>JSON.stringify(window.__mindrealm.getState())))throw Error('Cancel mutated '+id);
    await choice.click();await idle();await page.locator(`[data-action="event-confirm"][data-index="${index}"]`).click();await idle();
    if(await page.locator('[data-action="event-choice"]').count())throw Error('Outcome still offers choices '+id);

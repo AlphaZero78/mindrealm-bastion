@@ -101,9 +101,8 @@ body.has-metal-flow .event-screen .event-stage {
 }
 .event-stage .event-landscape {
   background: #111a20;
-  mask: var(--print-margin) left center / 100% 100% no-repeat;
 }
-.event-stage .event-atmosphere { opacity: .48; filter: blur(24px) saturate(.50) brightness(.64); }
+.event-stage .event-atmosphere { opacity: .88; filter: blur(9px) saturate(.82) brightness(.88); }
 .event-stage .event-aperture {
   left: 0; top: 0; width: 94%; height: 100%;
   mask: var(--print-margin) left center / 100% 100% no-repeat;
@@ -123,7 +122,7 @@ body.has-metal-flow .event-screen .event-stage {
 .event-stage.awaiting-print :is(.event-story,.event-options,.event-location) { visibility: hidden; }
 .event-stage .event-shade {
   background: linear-gradient(0deg,#0b141aef 1%,#101a20ce 12%,#111b2040 33%,transparent 56%),
-    linear-gradient(90deg,#0c151a12 42%,#101b219f 69%,#0e171de8 100%);
+    linear-gradient(90deg,#0c151a12 42%,#101b2145 69%,#0e171d69 100%);
 }
 .event-stage .event-location {
   border: 0; padding: 4px 0; color: #f3e2bf; background: transparent;
@@ -134,46 +133,9 @@ body.has-metal-flow .event-screen .event-stage {
   margin-right: .7em; vertical-align: middle; background: #dbb37c;
 }
 .event-stage .event-title-ribbon { align-items: baseline; }
-.event-stage:not(.is-outcome) .event-options { grid-template-rows: repeat(2,1fr); grid-auto-rows: max-content; }
-.event-choice { display: flex; flex-direction: column; }
-.event-choice .event-action-track { flex: 1; }
-.event-choice .event-choice-button { height: 100%; }
 .event-stage .event-title-ribbon h2 { color: #fff1d6; }
 .event-stage .event-story { border-top: 1px solid #c5b18b6b; padding-top: clamp(6px,1.4cqh,18px); }
 .event-stage .event-prose { text-shadow: 0 1px 4px #050b0f,0 0 16px #0a1014; }
-body.has-metal-flow .event-stage :is(.event-choice-button,.event-outcome) {
-  background: var(--paper-grain),linear-gradient(100deg,#152025f7,#192329ee 78%,#192229d6);
-  border: 1px solid #a5b5af50; border-left: 2px solid #af9b78;
-  border-radius: 6px 12px 12px 6px;
-  box-shadow: inset 0 1px #e4d9c323,0 5px 12px #080c0e4d;
-}
-.event-stage .event-option-title { color: #f6e9d2; }
-body.has-metal-flow .event-stage .event-choice .event-result {
-  border: 0; border-radius: 0; padding: 0; background: transparent; box-shadow: none;
-}
-body.has-metal-flow .event-stage .event-outcome > .event-result {
-  border: 0; padding: 10px 16px 14px; background: none; box-shadow: none;
-}
-.event-stage .event-option-title + .event-effects-body { padding-top: 1px; }
-.event-stage .event-choice .event-choice-cue { color: var(--copper); }
-body.has-metal-flow .event-stage .event-choice.is-armed .event-choice-button,
-body.has-metal-flow .event-stage .event-choice-button:focus-visible {
-  border-color: #d1b17f; border-left-color: #ffda9d;
-  background: var(--paper-grain),linear-gradient(95deg,#453b2e,#24292a 76%);
-}
-body.has-metal-flow .event-stage .event-confirmation {
-  color: #f1dfbd; background: var(--paper-grain),linear-gradient(120deg,#5e503e,#453e33);
-  border-left: 1px solid #ab936f;
-}
-.event-stage .event-confirmation .control-glyph { filter: none; }
-body.has-metal-flow .event-outcome .event-continue { background: linear-gradient(90deg,#493d2f,#292b27); color: #f0dbb1; }
-.event-stage .event-continue strong { font-family: var(--display-face); }
-.event-outcome .event-option-title { position: relative; }
-.event-outcome .event-option-title::after {
-  content: ""; position: absolute; inset: auto 5% 0 0; height: 1px; transform-origin: left;
-  background: linear-gradient(90deg,#f0cd91,#9e947e85 65%,transparent);
-}
-
 /* A route and a service counter use the same printed stock; the tactical
    viewport stays clear. The edge rules live on the instruments themselves. */
 body.has-metal-flow .journey::before {
@@ -300,7 +262,6 @@ body.has-metal-flow .modal .modal-head h2 { color: #f3e4c9; font-family: var(--d
 @keyframes print-light { 0%,100% { opacity: .14; } 40% { opacity: .63; } 73% { opacity: .34; } }
 @keyframes print-air { from { transform: translate(-.21%,.12%); } to { transform: translate(.31%,-.19%); } }
 @keyframes print-reflection { from { transform: translateY(-.11%) skewX(-.14deg); } to { transform: translateY(.19%) skewX(.17deg); } }
-@keyframes signed-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes typeset { from { opacity: .22; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
 @keyframes relay-inscribe {
   0% { opacity: 0; transform: translateX(14px); }
@@ -321,9 +282,6 @@ body.has-metal-flow .modal .modal-head h2 { color: #f3e4c9; font-family: var(--d
   body:not(.reduce-motion) .pv-dialog[open]:not(.is-closing) .pv-head { animation: typeset 190ms var(--press-ease); }
   body:not(.reduce-motion) #modal-root .modal-body { animation: typeset 160ms 35ms var(--press-ease) backwards; }
   body:not(.reduce-motion) #modal-root .modal-footer { animation: typeset 155ms 55ms var(--press-ease) backwards; }
-  #app:not(.reduce-motion) .event-stage.play-entrance .event-outcome .event-option-title::after {
-    animation: signed-rule 390ms 115ms var(--press-ease) backwards;
-  }
   body:not(.reduce-motion) :is(.expedition-home,.entry-plate)::after {
     animation: signal-drift 10s ease-in-out infinite alternate;
   }
@@ -383,13 +341,13 @@ body.has-metal-flow .modal .modal-head h2 { color: #f3e4c9; font-family: var(--d
   .event-stage .event-aperture { width: 100%; height: auto; aspect-ratio: 1.6; max-height: 46%; mask: linear-gradient(#000 77%,transparent); }
   .event-film { left: 36%; top: 44%; translate: -36% -44%; }
   .event-stage .event-landscape { mask: none; }
-  .event-stage .event-shade { background: linear-gradient(0deg,#0e181ef5 30%,#111c20ba 49%,transparent 70%); }
+  .event-stage .event-shade { background: linear-gradient(0deg,#0e181e91 30%,#111c208a 49%,transparent 70%); }
   .event-stage .event-location { top: 12px; left: 17px; }
   .event-stage .event-story-wrap, .event-stage .event-options-wrap {
     position: relative; inset: auto; width: auto; height: auto; min-height: 0; min-width: 0; max-height: none;
   }
   .event-stage .event-story-wrap { display: block; grid-row: 2; max-height: 24dvh; overflow-y: auto; }
-  .event-stage .event-options-wrap { grid-row: 3; align-items: flex-start; padding-left: var(--latch); }
+  .event-stage .event-options-wrap { grid-row: 3; align-items: flex-start; padding-left: 0; }
   .event-stage .event-title-ribbon { margin-bottom: 4px; }
   .event-stage .event-title-ribbon h2 { font-size: 26px; }
   .event-stage .event-options { gap: 8px; }

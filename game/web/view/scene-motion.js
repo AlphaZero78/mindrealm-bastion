@@ -109,7 +109,7 @@ const arrivals = {
   menu: ['.home-title', '.home-dock', '.home-profile'],
   map: ['.journey-head', '.route-inspector'],
   event: ['.event-location', '.event-story'],
-  outcome: ['.event-outcome'],
+  outcome: ['.event-outcome-copy'],
   nexus: ['.messenger-caption', '.gift-counter header', '.nexus-offers'],
   interlude: ['.act-passage-content'],
   won: ['.debrief-title', '.summary-numbers', '.debrief-panels'], lost: ['.debrief-title', '.summary-numbers', '.debrief-panels'],

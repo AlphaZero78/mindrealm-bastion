@@ -1,6 +1,7 @@
 import {bindChoicePreview} from './view/choice-preview.js';
 import {revealContent} from './view/interface-motion.js';
 import {bindRouteTrace} from './view/route-trace.js';
+import {readout} from './view/readouts.js';
 import {availableNodes} from './core/state.js';
 import {messengers,relics} from './core/content.js';
 import {escapeHTML as e,labels,icon,contentIcon} from './ui.js';
@@ -50,7 +51,7 @@ export function routeBody(state,practice=false){
     <span class="nexus-seal">${messenger?contentIcon('messengers',messenger.id):icon('gift')}</span><strong>心神枢纽</strong><small>${e(messenger?.name||'已越过')}</small></button>`:'';
   return `<div class="journey">
     <header class="journey-head"><div class="journey-title"><span>${practice?'引导练习':chapters[state.act]}</span><h2>${e(map.name)}</h2></div>
-      <div class="journey-position"><strong>${two(floor+1)}</strong><span>/ ${two(map.floors)} 层</span></div>
+      <div class="journey-position"><strong>${readout('route-layer',floor+1,'two')}</strong><span>/ ${two(map.floors)} 层</span></div>
       <div class="route-tools">${practice?'':`<button class="route-locate" type="button" data-action="boss-intel">${mark('boss')}本幕首领情报</button>`}
         <button class="route-locate" type="button" data-route-locate>${mark('locate')}当前位置</button></div></header>
     <div class="journey-layout"><div class="route-reader-canvas">

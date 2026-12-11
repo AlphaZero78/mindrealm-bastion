@@ -25,6 +25,7 @@ test('clues reveal the object on receipt and its benefits only at the exchange',
  for(const clue of Object.values(eventClues))assert.doesNotMatch(clue.description,spoilers);
  for(const event of Object.values(events))for(const [index,choice] of event.choices.entries()){
   if(!choice.effects.gain_clue)continue;
+  assert.ok(!eventStories[event.id].intro.includes(eventClues[choice.effects.gain_clue].name),event.id+' introduction reveals the clue');
   const {s,node}=prepared(event.id);Run.enterNode(s,node.id);
   const preview=Run.eventPreview(s,index);
   assert.ok(preview.details.includes('留下一条旅途线索'),event.id);

@@ -36,10 +36,30 @@ test('visible and hatched blocked regions share the combat verdict, including te
   }finally{qa.restore();}
 });
 
-test('placement ghost and selection frame render above entities without pointer text, including frozen confirmation',()=>{
-  const qa=setup();try{const {field,state,canvas}=qa,unit=state.units[0],other=state.units[1];other.x=18;other.z=18;const origin={x:18,z:14},order=[];field.setInteractive(true);field.hover=origin;field.setSelection({unit,previewOrigin:{...origin},preview:Rules.placement(state,unit,origin.x,origin.z)});
+test('legal placement ghost and selection frame remain above entities during confirmation',()=>{
+  const qa=setup();try{const {field,state,canvas}=qa,unit=state.units[0],other=state.units[1];other.x=18;other.z=18;const origin={x:8,z:8},order=[];
+    for(const {x,z} of Rules.footprint(state,unit,origin.x,origin.z))Object.assign(Rules.cellAt(state,x,z),{h:0,ramp:-1});
+    const preview=Rules.placement(state,unit,origin.x,origin.z);assert.ok(preview.ok,preview.reason);
+    field.setInteractive(true);field.hover=origin;field.setSelection({unit,previewOrigin:{...origin},preview});
     for(const name of ['drawRangeFill','drawSelection']){const original=field[name].bind(field);field[name]=(...args)=>{order.push(name);return original(...args);};}const drawUnit=field.drawUnit.bind(field);field.drawUnit=(u,time,ghost)=>{order.push(ghost?'ghost':'entity');return drawUnit(u,time,ghost);};field.setInteractive(false);field.render(100);
     assert.ok(order.indexOf('drawRangeFill')<order.indexOf('entity'));assert.ok(order.indexOf('entity')<order.indexOf('drawSelection'));assert.ok(order.indexOf('drawSelection')<order.indexOf('ghost'));assert.deepEqual(field.previewOrigin(),origin);assert.equal(field.hover,null);const text=canvas.ctx.calls.filter(c=>c.method==='fillText').map(c=>c.args[0]);assert.ok(!text.some(value=>/H\d|18,14|专注|休眠|醒觉火种/.test(value)));assert.ok(field.entityBoxes.length>=2,'labels can avoid both deployed entities and the ghost');
+  }finally{qa.restore();}
+});
+
+test('an illegal deployment clears the previous range and a legal position restores it',()=>{
+  const qa=setup();
+  try{
+    const {field,state}=qa,unit=state.units.find(u=>u.type==='focus_rail'),origin={x:8,z:8};
+    const cells=Rules.footprint(state,unit,origin.x,origin.z);
+    for(const {x,z} of cells)Object.assign(Rules.cellAt(state,x,z),{h:2,ramp:-1});
+    const select=()=>field.setSelection({unit,previewOrigin:origin,preview:Rules.placement(state,unit,origin.x,origin.z)});
+    select();field.updateRange();const legal=field.range.length;assert.ok(legal);
+    const odd=cells.at(-1);Rules.cellAt(state,odd.x,odd.z).h=1;
+    select();field.updateRange();
+    assert.deepEqual(field.selection.preview.invalidCells,[odd]);
+    assert.deepEqual([field.range.length,field.rangeBlocked.length,field.rangeAuras.length],[0,0,0]);
+    Rules.cellAt(state,odd.x,odd.z).h=2;
+    select();field.updateRange();assert.equal(field.range.length,legal);
   }finally{qa.restore();}
 });
 

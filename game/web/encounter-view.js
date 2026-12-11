@@ -2,6 +2,8 @@ import {enemies} from './core/content.js';
 import {entriesOf} from './core/rules.js';
 import {enemyTactics} from './core/enemy-expansion.js';
 import {escapeHTML as e,icon,n,sprite} from './ui.js';
+import {readout} from './view/readouts.js';
+import {revealContent} from './view/interface-motion.js';
 
 const abilityHints={
  none:'沿通路推进，攻击拦路构造',sprint:'预警后短时冲刺',shield:'自带护盾，周期补盾',
@@ -45,7 +47,7 @@ export function nextArrivalText(plan,id){
 
 export function encounterProgress(state,plan){
  const total=plan.queue?.length||0,arrived=plan.spawned||0,combat=state.phase==='battle';
- return `<section class="arrival-strip" aria-label="计划敌群到达进度"><div class="arrival-heading"><span>已到达</span><b id="arrival-count">${arrived} / ${total}</b></div><progress id="arrival-progress" class="arrival-progress" max="${Math.max(1,total)}" value="${arrived}" aria-label="计划敌人已到达数量"></progress><small id="hud-enemies" ${combat?'':'hidden'}>${combat?`${plan.enemies?.filter(enemy=>!enemy.dead).length||0} 活动 / ${Math.max(0,total-arrived)} 待到达`:''}</small></section><p id="hud-wave" class="encounter-alert" ${combat&&plan.bossKilled?'':'hidden'}>首领已击败 · 清理余敌</p>`;
+ return `<section class="arrival-strip" aria-label="计划敌群到达进度"><div class="arrival-heading"><span>已到达</span><b id="arrival-count">${readout('arrived',arrived)} / ${readout('scheduled',total)}</b></div><progress id="arrival-progress" class="arrival-progress" max="${Math.max(1,total)}" value="${arrived}" aria-label="计划敌人已到达数量"></progress><small id="hud-enemies" ${combat?'':'hidden'}>${combat?`${readout('active-enemies',plan.enemies?.filter(enemy=>!enemy.dead).length||0)} 活动 / ${readout('waiting-enemies',Math.max(0,total-arrived))} 待到达`:''}</small></section><p id="hud-wave" class="encounter-alert" ${combat&&plan.bossKilled?'':'hidden'}>首领已击败 · 清理余敌</p>`;
 }
 
 export function entranceMarkers(state,plan){
@@ -108,6 +110,6 @@ export function bindEntranceMarkers(layer,field,openId=null){
  return {position,get openId(){return opened?.gate.id;},
   toggle(button){const marker=markers.find(m=>m.button===button);select(opened===marker?null:marker);position();},
   close(focus=false){if(!opened)return false;const button=opened.button;select(null);if(focus)button.focus({preventScroll:true});return true;},
-  updateClock(plan){if(opened){const label=nextArrivalText(plan,opened.gate.id);if(opened.clock.textContent!==label)opened.clock.textContent=label;}}
+  updateClock(plan){if(opened){const label=nextArrivalText(plan,opened.gate.id);if(opened.clock.textContent!==label){opened.clock.textContent=label;revealContent(opened.clock,2);}}}
  };
 }

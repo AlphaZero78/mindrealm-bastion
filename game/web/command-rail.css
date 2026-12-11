@@ -95,15 +95,59 @@ body.has-metal-flow .run-hud { background: transparent; }
 .dial-readout strong { display: block; color: #fff3d6; font: 650 calc(var(--dial-size)*.295)/.98 var(--digits); font-variant-numeric: lining-nums tabular-nums; }
 .spirit-dial[data-wide=true] .dial-readout strong { font-size: calc(var(--dial-size)*.23); line-height: 1.25; }
 .dial-readout small { display: block; color: #d4d8c8; font: 10px/1.15 var(--interface-face); }
+.game-number { display:inline-block; font-variant-numeric:lining-nums tabular-nums; }
+.dial-window { position:relative; overflow:clip; }
+.dial-echo {
+  position:absolute; inset:0; opacity:0; pointer-events:none; color:#c3dce2;
+  font:650 calc(var(--dial-size)*.295)/.98 var(--digits);
+}
+.spirit-dial[data-wide=true] .dial-echo { font-size:calc(var(--dial-size)*.23); line-height:1.25; }
+.dial-rim {
+  position:absolute; inset:3%; z-index:2; border-radius:50%; opacity:0; pointer-events:none;
+  border:1px solid rgb(var(--loss-ink,153 213 226));
+  box-shadow:inset 0 0 6px 2px rgb(var(--loss-ink,153 213 226)/.9),0 0 9px rgb(var(--loss-ink,153 213 226)/.7);
+}
+.spirit-notice {
+  position:absolute; z-index:5; left:calc(50% + var(--dial-size)*.43); top:calc(var(--wing-height) + 1px);
+  display:flex; align-items:center; gap:3px; pointer-events:none;
+}
+.spirit-loss {
+  display:flex; align-items:center; gap:5px; white-space:nowrap; padding:3px 8px 3px 5px;
+  border:1px solid rgb(var(--loss-ink)/.64); border-inline-start:2px solid rgb(var(--loss-ink));
+  border-radius:3px 8px 8px 3px; background:var(--paper-grain),linear-gradient(110deg,#243239f5,#121b20f5);
+  box-shadow:inset 0 1px rgb(var(--loss-ink)/.17),0 2px 5px #080c10ac;
+  color:#f1eee5; font:600 12px/1.2 var(--interface-face);
+}
+.spirit-loss i { color:rgb(var(--loss-ink)); font:700 15px/1 var(--digits); }
+.spirit-loss b { color:rgb(var(--loss-ink)); font:700 14px/1 var(--digits); font-variant-numeric:tabular-nums; }
+@property --signal-reach { syntax:"<length>"; inherits:false; initial-value:8px; }
+.spirit-edge {
+  position:fixed; inset:0; pointer-events:none; opacity:0; z-index:4;
+  background:var(--paper-grain),repeating-linear-gradient(117deg,transparent 0 4px,rgb(var(--loss-ink)/.56) 5px,transparent 7px 16px),linear-gradient(180deg,rgb(var(--loss-ink)/.8),rgb(var(--loss-ink)/.24));
+  mask-image:radial-gradient(ellipse min(10vw,var(--signal-reach)) calc(var(--signal-reach)*3) at 0 0,#000,transparent),
+    radial-gradient(ellipse min(10vw,var(--signal-reach)) calc(var(--signal-reach)*3) at 100% 0,#000,transparent),
+    linear-gradient(90deg,#0009,transparent calc(var(--signal-reach)*.12),transparent calc(100% - var(--signal-reach)*.12),#0009);
+}
+@keyframes spirit-slip-in {
+  from { opacity:0; transform:translateX(-6px); } to { opacity:1; transform:translateX(0); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.reduce-motion) .spirit-loss { animation:spirit-slip-in 180ms ease-out; transition:opacity 260ms ease-out; }
+  body:not(.reduce-motion) .spirit-loss.leaving { opacity:0; }
+  body:not(.reduce-motion) .hpbar i { transition:width 280ms ease-out; }
+}
+@container(max-width:1020px) {
+  .spirit-notice { left:50%; top:calc(var(--dial-size) - 17px); transform:translateX(-50%); }
+  .expedition-rail:has(.spirit-loss) .dial-name { opacity:0; }
+  .spirit-loss { padding:2px 5px; gap:3px; font-size:11px; }
+  .spirit-loss i,.spirit-loss b { font-size:12px; }
+}
 .dial-name {
   inset-inline: auto; bottom: 6%; left: 50%; transform: translateX(-50%); z-index: 2; white-space: nowrap;
   padding: 1px 5px; border-block: 1px solid #8f8973; border-radius: 2px 2px 5px 5px;
   background: linear-gradient(#263333,#1c282c); color: #f2dfb3; font: 600 11px/1.1 var(--interface-face); letter-spacing: .04em;
 }
 .spirit-dial[data-low=true] .dial-name::before { content: "! "; color: #ffd296; }
-@media(prefers-reduced-motion:no-preference) {
-  body:not(.reduce-motion) .spirit-dial { transition: --hud-sweep 280ms var(--press-ease); }
-}
 
 .hud-tools,.hud-equipment,.hud-nav { gap: 5px; flex: none; }
 .hud-tools { gap: clamp(7px,1cqw,16px); margin-left: auto; }
@@ -160,7 +204,7 @@ body.has-metal-flow .expedition-home .home-tools .btn:is(:hover,:focus-visible) 
   .expedition-rail, .battle-screen .expedition-rail {
     --dial-size: 70px; --wing-height: 49px; --rail-height: auto;
     min-height: 82px; row-gap: 1px; padding: 0 10px 5px;
-    grid-template-rows: 66px auto; align-items: center;
+    grid-template-rows: 74px auto; align-items: center;
     background: var(--wing-metal); border-bottom: 1px solid #8c917d;
   }
   .expedition-rail .hud-wing { display: contents; }
@@ -168,6 +212,7 @@ body.has-metal-flow .expedition-home .home-tools .btn:is(:hover,:focus-visible) 
   .expedition-rail .spirit-dial { grid-row: 1; grid-column: 2; align-self: start; }
   .hud-supplies { grid-row: 1; grid-column: 1; justify-self: end; margin-right: 9px; }
   .expedition-rail .resource.depth { grid-row: 1; grid-column: 3; justify-self: start; margin-left: 9px; }
+  .expedition-rail .hud-supplies, .expedition-rail .resource.depth { align-self:start; margin-top:6px; }
   .expedition-rail .hud-identity,.expedition-rail .hud-tools { grid-row: 2; grid-column: 1 / -1; }
   .expedition-rail .hud-identity { justify-self: start; gap: 5px; }
   .expedition-rail .hud-identity h1 { font-size: 13px; }

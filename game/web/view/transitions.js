@@ -163,7 +163,8 @@ export class ScreenTransitions{
     const zoom=bounds.width/stage.offsetWidth||1;
     clone.className='event-stage';
     Object.assign(clone.style,{position:'absolute',left:bounds.left/zoom+'px',top:bounds.top/zoom+'px',width:bounds.width/zoom+'px',height:bounds.height/zoom+'px',margin:'0',padding:'0',zoom,background:'transparent',display:'block',pointerEvents:'none'});
-    for(const selector of ['.event-prose','.event-options-wrap']){
+    const parts=stage.querySelector('.event-choice.is-armed')?['.event-prose']:['.event-prose','.event-options-wrap'];
+    for(const selector of parts){
       const original=stage.querySelector(selector),area=original.getBoundingClientRect(),part=this.cloneLayer(original);
       Object.assign(part.clone.style,{position:'absolute',inset:'auto',left:(area.left-bounds.left)/zoom+'px',top:(area.top-bounds.top)/zoom+'px',width:area.width/zoom+'px',height:area.height/zoom+'px',zoom:1,transform:'none',containerType:'normal',margin:'0'});
       clone.append(part.clone);scroll.push(...part.scroll);

@@ -79,9 +79,9 @@ async page=>{
   const choice=page.locator('[data-action="event-choice"]').first(),choiceBox=await choice.boundingBox();
   await page.mouse.move(choiceBox.x+choiceBox.width*.45,choiceBox.y+choiceBox.height*.35);await page.mouse.down();await page.waitForTimeout(620);await page.mouse.up();
   const signed=()=>page.evaluate(()=>__mindrealm.getState().currentNode.eventData.outcome);
-  check(!await signed()&&await page.locator('.event-confirmation:visible').count()===1,'a held story option only reveals its own confirmation');
-  await choice.focus();await page.keyboard.down('Enter');await page.keyboard.down('Enter');await page.keyboard.up('Enter');
-  check(!await signed(),'repeated Enter on an armed event cannot accept the transaction');
+  check(!await signed()&&await page.locator('[data-action=event-confirm]:visible').count()===1,'a held story option only reveals its own confirmation');
+  await page.locator('[data-action=event-confirm]').press('Escape');await choice.focus();await page.keyboard.down('Enter');await page.keyboard.down('Enter');await page.keyboard.up('Enter');
+  check(!await signed(),'holding Enter from a folded choice only unfolds it');
   await page.evaluate(async route=>{const R=await import('/web/core/state.js');R.enterNode(route,route.nextNodes[0]);R.finishBattle(route,{won:true});__mindrealm.loadState(route);},route);await idle();
   const ink=selector=>page.locator(selector).first().evaluate(n=>({bg:getComputedStyle(n).backgroundColor,fg:getComputedStyle(n.querySelector('h3')||n).color}));
   const dark=rgb=>Math.max(...rgb.match(/[\d.]+/g).slice(0,3).map(Number))<110;

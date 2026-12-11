@@ -12,13 +12,14 @@ import {eventStory} from './core/event-stories.js';
 import {unitEffectText,unitEffectLines} from './core/unit-details.js';
 import {towers,enemies,relics,talents,events,acts,effects,contentUnlocks,messengers} from './core/content.js';
 import {normalizeDifficulty,difficultyProfile,difficultySummary,pressureTiers,MAX_PRESSURE,MAX_ECHO,enemyStats,enemyAbilityProfile,bossAdvanceProfile,xpRequirement,upgradeRequirement,CURRENT_DIFFICULTY_REVISION} from './core/difficulty.js';
-import {getSummary,eventPreview,servicePrice} from './core/state.js';
+import {getSummary,eventPreview,servicePrice,availableNodes} from './core/state.js';
 import * as Rules from './core/rules.js';
 import {makeEncounter} from './core/battle.js';
 import {inventoryStatus} from './core/inventory.js';
 import {itemBelt,itemRewardBody,shopBody} from './inventory-view.js';
 import {RESOLUTION_PRESETS} from './view/display-settings.js';
 import {icon,contentIcon,escapeHTML as e,labels,n,sprite,historyLabel} from './ui.js';
+import {readout} from './view/readouts.js';
 
 export const button=(action,text,cls='',extra='')=>`<button class="btn ${cls}" data-action="${action}" ${extra}>${text}</button>`;
 const ib=(action,symbol,title,cls='')=>`<button class="icon-btn ${cls}" data-action="${action}" title="${title}" aria-label="${title}">${mark(symbol)}</button>`;
@@ -73,7 +74,8 @@ function spiritDial(state) {
    aria-valuemax="${state.maxSpirit}" aria-valuenow="${state.spirit}" style="--hud-sweep:${sweep}" data-low="${low}" data-wide="${wide}" title="精神稳定耗尽即失败">
    <span class="dial-glass" aria-hidden="true"></span><span class="dial-ruler" aria-hidden="true"></span>
    <span class="dial-pointer" aria-hidden="true"></span>
-   <div class="dial-readout"><strong id="spirit-current">${n(state.spirit)}</strong><small>/ <span id="spirit-max">${n(state.maxSpirit)}</span></small></div>
+   <div class="dial-readout"><div class="dial-window"><strong id="spirit-current">${readout('spirit',state.spirit,'decimal')}</strong><span class="dial-echo" aria-hidden="true"></span></div><small>/ <span id="spirit-max">${readout('spirit-max',state.maxSpirit,'decimal')}</span></small></div>
+   <i class="dial-rim" aria-hidden="true"></i>
    <span class="dial-name">精神稳定</span>
  </div>`;
 }
@@ -87,31 +89,62 @@ export function header(state, actions='') {
  const bw=Rules.bandwidthState(state), bag=inventoryStatus(state), capped=state.depth>=12;
  const required=capped?1:xpRequirement(state), xp=capped?1:Math.min(state.xp,required);
  const xpText=capped?'已满级':`${n(state.xp)} / ${required}`;
- const echo=difficultyProfile(state).breachEcho?`<small class="hud-echo" title="防线突破或入幕干扰留下的余震">余震 <span id="hud-echo">${state.echo||0}</span>/${MAX_ECHO}</small>`:'';
+ const xpReading=capped?'已满级':`${readout('xp',state.xp)} / ${readout('xp-needed',required)}`;
+ const echo=difficultyProfile(state).breachEcho?`<small class="hud-echo" title="防线突破或入幕干扰留下的余震">余震 <span id="hud-echo">${readout('echo',state.echo||0)}</span>/${MAX_ECHO}</small>`:'';
  const bandLabel=bw.disabled.length?'带宽过载':'已用 / 有效带宽';
+ const next=nextRouteFloor(state);
  return `<div class="run-hud"><header class="command-rail expedition-rail" aria-label="远征状态与操作">
    <div class="hud-wing hud-port">
      <div class="hud-identity">${seal}<div><h1>${state.phase==='map'?'远征路线':e(acts[state.act]?.name||'心域防线')}</h1>
-       <span class="hud-position">第 ${state.act+1} 幕 · 第 ${Math.max(1,state.floor+1)} 层</span></div>${echo}</div>
+        <span class="hud-position">第 ${readout('act',state.act+1)} 幕 · ${next==null?'':'下一站'}第 ${readout('floor',next??Math.max(1,state.floor+1))} 层</span></div>${echo}</div>
      <div class="hud-supplies">
-       <div class="resource focus hud-resource" title="用于改造、维护与节点服务">${mark('focus')}<div><strong id="hud-focus">${n(state.focus)}</strong><span class="hud-caption">专注</span></div></div>
+        <div class="resource focus hud-resource" title="用于改造、维护与节点服务">${mark('focus')}<div><strong id="hud-focus">${readout('focus',state.focus,'decimal')}</strong><span class="hud-caption">专注</span></div></div>
        <div class="resource band hud-resource" id="hud-bandwidth" data-overloaded="${!!bw.disabled.length}" title="已用带宽 / 当前有效带宽">${mark('bandwidth')}<div>
-         <strong><span id="bandwidth-used">${bw.used}</span> <small>/ <span id="bandwidth-cap">${bw.cap}</span></small></strong><span class="hud-caption" id="hud-band-label">${bandLabel}</span></div></div>
+          <strong><span id="bandwidth-used">${readout('band-used',bw.used)}</span> <small>/ <span id="bandwidth-cap">${readout('band-cap',bw.cap)}</span></small></strong><span class="hud-caption" id="hud-band-label">${bandLabel}</span></div></div>
      </div>
    </div>
    ${spiritDial(state)}
+    <div class="spirit-notice" role="status" aria-live="polite" aria-atomic="true"></div>
    <div class="hud-wing hud-starboard">
      <div class="resource depth hud-resource" title="基础抗性 ${n(state.resistance+effects(state).resistance)}">${mark('depth')}
-       <div><strong id="hud-depth"><span id="depth-current">${state.depth}</span> <small>/ 12</small></strong><span class="hud-caption">精神深度</span></div>
-       <div class="hud-experience"><small id="hud-xp-value">${xpText}</small><span class="hud-caption">经验</span>
+        <div><strong id="hud-depth"><span id="depth-current">${readout('depth',state.depth)}</span> <small>/ 12</small></strong><span class="hud-caption">精神深度</span></div>
+        <div class="hud-experience"><small id="hud-xp-value">${xpReading}</small><span class="hud-caption">经验</span>
          <progress class="xp-meter" id="hud-xp-bar" value="${xp}" max="${required}" aria-label="当前升级经验" aria-valuetext="${capped?'已达到最大精神深度':xpText+' 经验'}"></progress></div></div>
-     <div class="hud-tools"><div class="hud-equipment">${itemBelt(state)}${button('inventory',mark('bag')+`<span class="bag-name">背包</span> <span>${bag.used}/${bag.capacity}</span>`,`bag-trigger ${bag.overflow?'danger':'ghost'}`,`aria-label="背包 ${bag.used}/${bag.capacity}"`)}</div>${utilities}</div>
-   </div></header></div>`;
+      <div class="hud-tools"><div class="hud-equipment">${itemBelt(state)}${button('inventory',mark('bag')+`<span class="bag-name">背包</span> <span>${readout('bag-used',bag.used)}/${readout('bag-cap',bag.capacity)}</span>`,`bag-trigger ${bag.overflow?'danger':'ghost'}`,`aria-label="背包 ${bag.used}/${bag.capacity}"`)}</div>${utilities}</div>
+    </div></header><div class="spirit-edge" aria-hidden="true"></div></div>`;
 }
 export const actTransitionScreen=(state,reducedMotion=false)=>actTransitionScene(state,header(state),{reducedMotion});
+function nextRouteFloor(state) {
+ const frontier=availableNodes(state);
+ return frontier.length?Math.min(...frontier.map(n=>n.floor))+1:null;
+}
+export function resumePosition(saved) {
+ if(!saved||!acts[saved.act])return '';
+ const where=acts[saved.act].name, node=saved.currentNode;
+ const floor=Number.isInteger(node?.floor)?node.floor:saved.floor;
+ const here=floor>=0?`第 ${floor+1} 层`:'';
+ let progress;
+ switch(saved.phase){
+  case 'map': {
+   const next=nextRouteFloor(saved);
+   const completed=node?.completed||saved.maps[saved.act].nodes.some(n=>n.floor===floor&&(n.completed||saved.visited?.includes(n.id)));
+   const onward=next!=null?`下一站第 ${next} 层`:'';
+   progress=[completed&&here?`已完成${here}`:'',onward].filter(Boolean).join(' · ');
+   break;
+  }
+  case 'nexus': progress='心神枢纽 · 待选择赠礼'; break;
+  case 'reward': progress=`${here} · 待领取奖励`; break;
+  case 'interlude': progress=`本幕已完成 · 下一站${acts[saved.nextAct]?.name||'下一幕'}`; break;
+  case 'prep': case 'battle': progress=`${here} · 战前部署`; break;
+  case 'node': progress=`${here} · ${node?.eventData?.outcome?'待查看事件结果':node?.eventData?'事件待选择':labels[node?.type]||'节点进行中'}`; break;
+  case 'won': progress='远征胜利'; break;
+  case 'lost': progress='远征结束'; break;
+ }
+ return [where,progress||here].filter(Boolean).join(' · ');
+}
 export function menu(hasSave,profile,saved=null){
  const pressure=normalizeDifficulty(profile?.unlockedPressure??profile?.maxPressure);
- const position=saved&&acts[saved.act]?`${acts[saved.act].name}　·　第 ${Math.max(1,saved.floor+1)} 层`:'';
+ const position=resumePosition(saved);
  return `<main class="expedition-home" aria-labelledby="home-title">
   <div class="home-scene" aria-hidden="true"><img src="${PV_ASSETS.menuPoster}" alt="" fetchpriority="high"><video muted playsinline loop preload="none" disablepictureinpicture tabindex="-1" data-menu-film></video></div>
   <section class="home-rail">
@@ -121,7 +154,7 @@ export function menu(hasSave,profile,saved=null){
       ${hasSave?button('new','另开新远征','home-new'):''}</div>
       ${button('tutorial',mark('tutorial')+'作战教程','home-link tutorial-entry')}${button('codex',mark('book')+'心智图鉴','home-link')}${button('pv',mark('play')+'游戏 PV','home-link pv-entry')}
     </nav>
-    <footer class="home-profile"><span>记忆碎片 <b>${n(profile?.fragments||0)}</b></span><span>已解锁最高压力 ${pressure}/${MAX_PRESSURE}</span></footer>
+    <footer class="home-profile"><span>记忆碎片 <b>${readout('fragments',profile?.fragments||0)}</b></span><span>已解锁最高压力 ${pressure}/${MAX_PRESSURE}</span></footer>
   </section>
   <nav class="home-tools" aria-label="设置与帮助">${button('help',mark('book')+' 操作指南')}${button('settings',mark('settings')+' 设置')}</nav>
   <div class="home-caption"><p>守住最后一簇醒觉火种。</p>${button('credits','制作与致谢','home-credits')}</div>
@@ -140,7 +173,7 @@ export function battleScreen(state,ctx){
  <div class="battle-commandbar"><div class="battle-caption"><span>${combat?'作战中':'战前整备'}</span><h2>${labels[state.currentNode.type]}</h2></div>${encounterProgress(state,plan)}
  <div class="camera-controls" aria-label="战场镜头"><span class="hint">WASD 平移 · 滚轮缩放</span><button data-action="camera" data-dir="left" aria-label="向左旋转镜头" title="左转 Q">↶</button><button data-action="camera" data-dir="right" aria-label="向右旋转镜头" title="右转 E">↷</button><button data-action="camera" data-dir="in" aria-label="放大镜头">＋</button><button data-action="camera" data-dir="out" aria-label="缩小镜头">−</button><button data-action="camera" data-dir="focus" aria-label="聚焦火种" title="聚焦火种 F">${mark('locate')}</button></div></div>
  <div id="overload"><div class="overload-banner" role="status" hidden></div></div><div id="item-status" class="active-item-status" role="status"></div>
- <div class="battle-middle"><aside class="battle-sidebar"><div id="inspector">${inspector(state,ctx)}</div></aside><div class="battle-stage"><div id="battle-viewport">${entranceMarkers(state,plan)}</div></div></div>${battleFooter(state,ctx,warehouse,combat)}</main>`;
+  <div class="battle-middle"><aside class="battle-sidebar"><div id="inspector">${inspector(state,ctx)}</div></aside><div class="battle-stage"><div id="battle-viewport">${entranceMarkers(state,plan)}<div class="placement-note" aria-hidden="true" hidden><i>×</i><span></span></div></div></div></div>${battleFooter(state,ctx,warehouse,combat)}</main>`;
 }
 function battleFooter(state,ctx,warehouse,combat){
  const status=`<div id="placement-status" role="status" aria-live="polite"></div>`;
@@ -149,22 +182,22 @@ function battleFooter(state,ctx,warehouse,combat){
  <div class="dock-toolbar"><div class="dock-navigation">
  ${button('toggle-footer',icon('arrow'),'dock-toggle ghost',`aria-expanded="${!ctx.footerCollapsed}" aria-controls="footer-drawer" aria-label="${ctx.footerCollapsed?'展开操作栏':'收起操作栏'}" title="${ctx.footerCollapsed?'展开操作栏':'收起操作栏'}"`)}
  <div class="dock-tabs" data-switch-rail="battle-tools" role="group" aria-label="战场工具">${button('tab-units',`${icon('bandwidth')} 构造仓库`,ctx.toolTab==='units'?'active':'ghost',`aria-pressed="${ctx.toolTab==='units'}"`)}${button('tab-terrain',`${icon('raise')} 地形改造`,ctx.toolTab==='terrain'?'active':'ghost',`aria-pressed="${ctx.toolTab==='terrain'}" ${combat?'disabled':''}`)}</div>
- ${ctx.toolTab==='units'&&!ctx.footerCollapsed?`<div class="warehouse-filters" data-switch-rail="warehouse" role="group" aria-label="构造筛选">${['stored','deployed','all'].map(tab=>button('warehouse-tab',`${{stored:'仓库',deployed:'已部署',all:'全部'}[tab]} ${counts[tab]}`,ctx.warehouseTab===tab?'active':'ghost',`data-tab="${tab}" aria-pressed="${ctx.warehouseTab===tab}"`)).join('')}</div>`:''}
+ ${ctx.toolTab==='units'&&!ctx.footerCollapsed?`<div class="warehouse-filters" data-switch-rail="warehouse" role="group" aria-label="构造筛选">${['stored','deployed','all'].map(tab=>button('warehouse-tab',`${{stored:'仓库',deployed:'已部署',all:'全部'}[tab]} ${readout('units-'+tab,counts[tab])}`,ctx.warehouseTab===tab?'active':'ghost',`data-tab="${tab}" aria-pressed="${ctx.warehouseTab===tab}"`)).join('')}</div>`:''}
  <div class="dock-insights">${ib('log','book','战斗日志')}${ib('build','depth','本局构筑')}</div>
- </div>${ctx.footerCollapsed?status:''}<div class="battle-controls">${combat?`<span class="battle-clock" id="hud-time">${n(state.battle.time)} 秒</span><div class="speed-controls" data-switch-rail="speed" role="group" aria-label="战斗速度">${[1,2,3].map(v=>`<button data-action="speed" data-speed="${v}" aria-pressed="${ctx.speed===v}" class="${ctx.speed===v?'active':''}" title="按 ${v} 切换倍速">${v}×</button>`).join('')}</div>${button('pause',`${icon(ctx.paused?'play':'pause')} ${ctx.paused?'继续战斗':'暂停战斗'}`,'primary',`aria-pressed="${ctx.paused}" title="空格：暂停或继续战斗"`)}`:button('start',`${icon('play')} 确认并开始战斗`,'primary')}</div></div>
+ </div>${ctx.footerCollapsed?status:''}<div class="battle-controls">${combat?`<span class="battle-clock" id="hud-time">${readout('battle-time',state.battle.time,'clock')} 秒</span><div class="speed-controls" data-switch-rail="speed" role="group" aria-label="战斗速度">${[1,2,3].map(v=>`<button data-action="speed" data-speed="${v}" aria-pressed="${ctx.speed===v}" class="${ctx.speed===v?'active':''}" title="按 ${v} 切换倍速">${v}×</button>`).join('')}</div>${button('pause',`${icon(ctx.paused?'play':'pause')} ${ctx.paused?'继续战斗':'暂停战斗'}`,'primary',`aria-pressed="${ctx.paused}" title="空格：暂停或继续战斗"`)}`:button('start',`${icon('play')} 确认并开始战斗`,'primary')}</div></div>
  ${ctx.footerCollapsed?'':status}
  <div id="footer-drawer" class="footer-drawer" data-contents="${ctx.toolTab==='terrain'?ctx.terrainTool+'-'+ctx.brush:ctx.warehouseTab}" ${ctx.footerCollapsed?'hidden':''}>${ctx.toolTab==='terrain'?terrainTools(state,ctx,combat):`<div class="warehouse-row" aria-label="构造仓库，可横向滚动">${warehouse.map(u=>unitCard(state,u,ctx.selectedUid)).join('')||'<div class="empty">此筛选下暂无构造，可切换“全部”查看防线。</div>'}</div>`}</div>
  </footer>`;
 }
 
-export function unitCard(state,u,selected){const t=towers[u.type],stats=Rules.unitStats(state,u);return `<button class="unit-card ${selected===u.uid?'selected':''} ${u.x!==null?'deployed':''} ${u.hp<=0?'broken':''}" data-action="select-unit" data-uid="${u.uid}" aria-pressed="${selected===u.uid}" draggable="${state.phase==='prep'&&u.hp>0}" aria-label="${t.name} · ${labels[t.role]} · 耐久 ${n(u.hp)}/${n(stats.maxHp)} · 带宽 ${stats.bandwidth}"><span class="tier">T${u.tier}${u.branch||''}</span>${sprite(u.type,'towers','',u)}<div><div class="card-name">${t.name}</div><small>${labels[t.role]} · <span class="bw">${stats.bandwidth} BW</span></small><div class="hpbar"><i style="width:${Math.max(0,100*u.hp/stats.maxHp)}%"></i></div></div><span class="deployed-mark">${u.hp<=0?'损毁':u.x!==null?'已部署':'仓库'}</span></button>`;}
-export function inspector(state,ctx){if(ctx.inspectUnit===false)return '';const u=state.units.find(x=>x.uid===ctx.selectedUid);if(!u)return '';const t=towers[u.type],s=Rules.unitStats(state,u),can=state.phase==='prep',bw=Rules.bandwidthState(state);return `<aside class="inspector panel" data-unit-id="${e(u.uid)}"><div class="panel-head row spread"><span class="eyebrow">CONSTRUCT / T${u.tier}${u.branch||''}</span>${ib('clear-selection','close','关闭单位检查器')}</div><div class="panel-body"><div class="unit-hero">${sprite(u.type,'towers','',u)}<div><h3>${t.name}</h3><small>${labels[t.role]} · ${u.x===null?'仓库':`坐标 ${u.x}, ${u.z}`}<br>${u.branch?t.branches[u.branch].name:'基础构造'}</small></div></div><p>${e(unitEffectText(state,u))}</p><div class="stats-grid"><div class="stat"><small>耐久</small><b id="selected-hp">${n(u.hp)} / ${n(s.maxHp)}</b></div><div class="stat"><small>攻击 / 间隔</small><b>${n(s.attack)} / ${n(s.rate)}s</b></div><div class="stat"><small>基础范围 / 护甲</small><b>${s.attack_kind==='support'&&Rules.unitAuras(state,u).every(a=>a.radius==null)?'全场':n(s.range)} / ${n(s.armor)}</b></div><div class="stat"><small>带宽 / 占地</small><b>${s.bandwidth} / ${s.footprint.join('×')}</b></div></div><p>${s.ability==='drone'?'追踪无人机 · 可越过地形':s.attack_kind==='indirect'?'间接攻击 · 可越过地形':s.attack_kind==='support'?(Rules.unitAuras(state,u).some(a=>a.radius!=null)?"支援覆盖 · 范围以带名称的虚线标示":'全场生效 · 无距离限制'):'直接攻击 · 需要清晰视线'}<br>目标：${({all:'地面与空中',ground:'地面',air:'空中',ally:'友军',none:'支援光环'})[s.targets]||s.targets}</p>${bw.disabled.includes(u.uid)?'<div class="danger-line">带宽过载：该构造已暂停工作</div>':''}<label>攻击优先级<select data-action="priority" data-uid="${u.uid}" ${!can?'disabled':''}>${[['near','离火种最近'],['far','离火种最远'],['hp','当前生命最高']].map(([v,text])=>`<option value="${v}" ${u.priority===v?'selected':''}>${text}</option>`).join('')}</select></label><div class="actions-grid">${button('move','搬迁','',`data-uid="${u.uid}" ${!can||u.x===null||u.hp<=0?'disabled':''}`)}${button('withdraw',`撤回 · ${n(Rules.moveCost(state,u))}`,'',`data-uid="${u.uid}" ${!can||u.x===null?'disabled':''}`)}${button('repair',`维修 · ${n(Rules.repairCost(state,u))}`,'',`data-uid="${u.uid}" ${!can||u.hp>=s.maxHp?'disabled':''}`)}${button('upgrade',u.tier>=3?'已达 T3':`升阶 ${Rules.upgradeCost(state,u)}`,'',`data-uid="${u.uid}" ${!can||u.tier>=3?'disabled':''}`)}${button('fuse','三件融合','wide',`data-uid="${u.uid}" ${!can||u.tier>=3?'disabled':''}`)}</div>${can?'<small style="display:block;margin-top:12px">维修会将构造送回仓库；搬迁与撤回按维护费支付专注。</small>':''}</div></aside>`;}
+export function unitCard(state,u,selected){const t=towers[u.type],stats=Rules.unitStats(state,u);return `<button class="unit-card ${selected===u.uid?'selected':''} ${u.x!==null?'deployed':''} ${u.hp<=0?'broken':''}" data-action="select-unit" data-uid="${u.uid}" data-hp="${u.hp}" aria-pressed="${selected===u.uid}" draggable="${state.phase==='prep'&&u.hp>0}" aria-label="${t.name} · ${labels[t.role]} · 耐久 ${n(u.hp)}/${n(stats.maxHp)} · 带宽 ${stats.bandwidth}"><span class="tier">T${readout(u.uid+'-tier',u.tier)}${u.branch||''}</span>${sprite(u.type,'towers','',u)}<div><div class="card-name">${t.name}</div><small>${labels[t.role]} · <span class="bw">${readout(u.uid+'-band',stats.bandwidth)} BW</span></small><div class="hpbar"><i style="width:${Math.max(0,100*u.hp/stats.maxHp)}%"></i></div></div><span class="deployed-mark">${u.hp<=0?'损毁':u.x!==null?'已部署':'仓库'}</span></button>`;}
+export function inspector(state,ctx){if(ctx.inspectUnit===false)return '';const u=state.units.find(x=>x.uid===ctx.selectedUid);if(!u)return '';const t=towers[u.type],s=Rules.unitStats(state,u),can=state.phase==='prep',bw=Rules.bandwidthState(state);return `<aside class="inspector panel" data-unit-id="${e(u.uid)}"><div class="panel-head row spread"><span class="eyebrow">CONSTRUCT / T${u.tier}${u.branch||''}</span>${ib('clear-selection','close','关闭单位检查器')}</div><div class="panel-body"><div class="unit-hero">${sprite(u.type,'towers','',u)}<div><h3>${t.name}</h3><small>${labels[t.role]} · ${u.x===null?'仓库':`坐标 ${u.x}, ${u.z}`}<br>${u.branch?t.branches[u.branch].name:'基础构造'}</small></div></div><p>${e(unitEffectText(state,u))}</p><div class="stats-grid"><div class="stat"><small>耐久</small><b id="selected-hp">${readout(u.uid+'-hp',u.hp,'decimal')} / ${readout(u.uid+'-max-hp',s.maxHp,'decimal')}</b></div><div class="stat"><small>攻击 / 间隔</small><b>${readout(u.uid+'-attack',s.attack,'decimal')} / ${readout(u.uid+'-rate',s.rate,'decimal')}s</b></div><div class="stat"><small>基础范围 / 护甲</small><b>${s.attack_kind==='support'&&Rules.unitAuras(state,u).every(a=>a.radius==null)?'全场':n(s.range)} / ${n(s.armor)}</b></div><div class="stat"><small>带宽 / 占地</small><b>${s.bandwidth} / ${s.footprint.join('×')}</b></div></div><p>${s.ability==='drone'?'追踪无人机 · 可越过地形':s.attack_kind==='indirect'?'间接攻击 · 可越过地形':s.attack_kind==='support'?(Rules.unitAuras(state,u).some(a=>a.radius!=null)?"支援覆盖 · 范围以带名称的虚线标示":'全场生效 · 无距离限制'):'直接攻击 · 需要清晰视线'}<br>目标：${({all:'地面与空中',ground:'地面',air:'空中',ally:'友军',none:'支援光环'})[s.targets]||s.targets}</p>${bw.disabled.includes(u.uid)?'<div class="danger-line">带宽过载：该构造已暂停工作</div>':''}<label>攻击优先级<select data-action="priority" data-uid="${u.uid}" ${!can?'disabled':''}>${[['near','离火种最近'],['far','离火种最远'],['hp','当前生命最高']].map(([v,text])=>`<option value="${v}" ${u.priority===v?'selected':''}>${text}</option>`).join('')}</select></label><div class="actions-grid">${button('move','搬迁','',`data-uid="${u.uid}" ${!can||u.x===null||u.hp<=0?'disabled':''}`)}${button('withdraw',`撤回 · ${n(Rules.moveCost(state,u))}`,'',`data-uid="${u.uid}" ${!can||u.x===null?'disabled':''}`)}${button('repair',`维修 · ${n(Rules.repairCost(state,u))}`,'',`data-uid="${u.uid}" ${!can||u.hp>=s.maxHp?'disabled':''}`)}${button('upgrade',u.tier>=3?'已达 T3':`升阶 ${Rules.upgradeCost(state,u)}`,'',`data-uid="${u.uid}" ${!can||u.tier>=3?'disabled':''}`)}${button('fuse','三件融合','wide',`data-uid="${u.uid}" ${!can||u.tier>=3?'disabled':''}`)}</div>${can?'<small style="display:block;margin-top:12px">维修会将构造送回仓库；搬迁与撤回按维护费支付专注。</small>':''}</div></aside>`;}
 function terrainTools(state,ctx,combat){
  const batch=ctx.terrainBatch,pricing=Rules.terrainPricing(state),snap=ctx.terrainTool==='ramp'&&ctx.brush==='single';
  return `<div class="terrain-toolbar"><div class="terrain-toolset" data-switch-rail="terrain" role="group" aria-label="地形工具">${['raise','lower','ramp','flatten'].map(tool=>`<button class="terrain-tool ${ctx.terrainTool===tool?'selected':''}" data-action="terrain-tool" data-tool="${tool}" aria-pressed="${ctx.terrainTool===tool}" ${combat?'disabled':''}>${icon(tool)}${{raise:'升高',lower:'降低',ramp:'斜坡',flatten:'铲平'}[tool]}</button>`).join('')}</div>
  <div class="terrain-brush"><label>笔刷<select data-action="brush" ${combat?'disabled':''}>${[['box','拖动框选'],['single','单格'],['square','3×3'],['line','直线 5 格']].map(([v,text])=>`<option value="${v}" ${ctx.brush===v?'selected':''}>${text}</option>`).join('')}</select></label><label ${ctx.terrainTool==='ramp'||ctx.brush==='line'?'':'hidden'}>朝向<select data-action="direction" ${combat?'disabled':''}>${snap?`<option value="auto" ${ctx.rampAuto?'selected':''}>自动贴合高台</option>`:''}${compassNames.map((text,i)=>`<option value="${i}" ${!(snap&&ctx.rampAuto)&&ctx.direction===i?'selected':''}>向${text}</option>`).join('')}</select></label></div>
- <div class="terrain-batch-actions">${button('undo',`${icon('undo')} ${batch?'撤销一笔':'撤销已确认'}`,'ghost',combat?'disabled':'')}${button('terrain-commit',`确认全部 · ${batch?.cost||0} 专注`,'primary',batch&&!combat?'':'disabled')}${button('terrain-cancel','取消草稿','ghost',batch&&!combat?'':'disabled')}</div>
- <div class="terrain-keyline"><div class="height-key" aria-label="地形高度图例">${heightInks.map((color,h)=>`<span><i style="background:${color}"></i>${h===0?'0 平地':h+' 级'}</span>`).join('')}</div><small class="terrain-note">${batch?`${ctx.terrainCommands.length} 笔 · ${batch.count} 格次待确认 · `:''}本场前 ${pricing.step} 格次 ${pricing.base} 专注/格，此后每 ${pricing.step} 格次 +1 · 累计计价</small></div></div>`;
+ <div class="terrain-batch-actions">${button('undo',`${icon('undo')} ${batch?'撤销一笔':'撤销已确认'}`,'ghost',combat?'disabled':'')}${button('terrain-commit',`确认全部 · ${readout('terrain-cost',batch?.cost||0)} 专注`,'primary',batch&&!combat?'':'disabled')}${button('terrain-cancel','取消草稿','ghost',batch&&!combat?'':'disabled')}</div>
+ <div class="terrain-keyline"><div class="height-key" aria-label="地形高度图例">${heightInks.map((color,h)=>`<span><i style="background:${color}"></i>${h===0?'0 平地':h+' 级'}</span>`).join('')}</div><small class="terrain-note">${batch?`${readout('terrain-strokes',ctx.terrainCommands.length)} 笔 · ${readout('terrain-cells',batch.count)} 格次待确认 · `:''}本场前 ${pricing.step} 格次 ${pricing.base} 专注/格，此后每 ${pricing.step} 格次 +1 · 累计计价</small></div></div>`;
 }
 
 
@@ -191,7 +224,7 @@ export function rewardScreen(state,practice=false){
  const [reward]=state.rewardQueue;
  if(!reward)return page(state,'信号已接收','','',button('refresh','返回路线'));
  const kinds={unit:'构造',relic:'收藏品',talent:'天赋',upgrade:'升阶',item:'道具'};
- const queue=`<div class="reward-queue" aria-label="实际待领取奖励">${state.rewardQueue.map((r,i)=>`<span class="${i?'':'current'}">${i+1} · ${kinds[r.kind]||'奖励'}</span>`).join('')}<small>剩余 ${state.rewardQueue.length} 项</small></div>`;
+ const queue=`<div class="reward-queue" aria-label="实际待领取奖励">${state.rewardQueue.map((r,i)=>`<span class="${i?'':'current'}">${i+1} · ${kinds[r.kind]||'奖励'}</span>`).join('')}<small>剩余 ${readout('rewards',state.rewardQueue.length)} 项</small></div>`;
  let content;
  if(reward.kind==='item')content=itemRewardBody(state);
  else{
@@ -214,16 +247,16 @@ export function nodeScreen(state,shopShelf='units'){const node=state.currentNode
 }
 function nodePage(state,title,eyebrow,subtitle,body,type){return `<main class="app-shell overlay-screen node-screen node-${type} ${['shop','workshop','camp','treasure'].includes(type)?'service-screen':''}">${header(state)}<div class="node-fit"><div class="node-sheet"><div class="content-heading"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2><p>${subtitle}</p></div></div><div class="node-content">${body}</div></div></div></main>`;}
 export function nexusScreen(state){return `<main class="app-shell node-screen node-nexus" aria-label="心神枢纽">${header(state)}${nexusBody(state)}</main>`;}
-function serviceUnit(state,u){const t=towers[u.type],s=Rules.unitStats(state,u),cost=Rules.repairCost(state,u);return `<div class="service-unit ${u.x!==null?'is-deployed':''}" data-unit="${u.uid}"><div class="row">${sprite(u.type,'towers','',u)}<div><span class="service-status">${u.x!==null?'● 已部署':'○ 仓库'}</span><h3>${t.name} · T${u.tier}${u.branch||''}</h3><small>耐久 ${n(u.hp)} / ${n(s.maxHp)}</small></div></div><div class="hpbar"><i style="width:${100*u.hp/s.maxHp}%"></i></div><div class="row">${button('repair',`维修 ${cost}`,'',`data-uid="${u.uid}" ${u.hp>=s.maxHp||state.focus<cost?'disabled':''}`)}${button('upgrade',u.tier>=3?'已达 T3':`升阶 ${Rules.upgradeCost(state,u)}`,'',`data-uid="${u.uid}" ${!upgradeRequirement(state,u).ok?'disabled':''} title="${e(upgradeRequirement(state,u).reason||'选择发展分支')}"`)}</div></div>`;}
+function serviceUnit(state,u){const t=towers[u.type],s=Rules.unitStats(state,u),cost=Rules.repairCost(state,u);return `<div class="service-unit ${u.x!==null?'is-deployed':''}" data-unit="${u.uid}"><div class="row">${sprite(u.type,'towers','',u)}<div><span class="service-status">${u.x!==null?'● 已部署':'○ 仓库'}</span><h3>${t.name} · T${readout(u.uid+'-tier',u.tier)}${u.branch||''}</h3><small>耐久 ${readout(u.uid+'-hp',u.hp,'decimal')} / ${readout(u.uid+'-max-hp',s.maxHp,'decimal')}</small></div></div><div class="hpbar"><i style="width:${100*u.hp/s.maxHp}%"></i></div><div class="row">${button('repair',`维修 ${readout(u.uid+'-repair',cost)}`,'',`data-uid="${u.uid}" ${u.hp>=s.maxHp||state.focus<cost?'disabled':''}`)}${button('upgrade',u.tier>=3?'已达 T3':`升阶 ${Rules.upgradeCost(state,u)}`,'',`data-uid="${u.uid}" ${!upgradeRequirement(state,u).ok?'disabled':''} title="${e(upgradeRequirement(state,u).reason||'选择发展分支')}"`)}</div></div>`;}
 function summaryBase(state,s,panels){
- const total=s.breachDamage+s.pressure||1;
+ const total=s.breachDamage+s.pressure+(s.drainDamage||0)||1;
  const metrics=[[`${s.act} — ${s.floor}`,'到达幕 / 层'],[s.completedNodes,'完成节点'],[s.kills,'击破敌人'],['+'+s.fragments,'记忆碎片']];
  const living=state.units.filter(u=>u.hp>0);
  return `<main class="app-shell field-summary" data-result="${s.won?'won':'lost'}">${header(state)}
  <div class="debrief-scroll"><header class="debrief-title"><span>${s.won?'远征完成':'远征结束'}</span><h2>${s.won?'众声，重新响起。':'火种熄灭，记忆仍在。'}</h2><p>${s.won?'三幕控制信号全部切断。':e(s.reasons.join('；')||'精神稳定已耗尽。')}</p></header>
  <div class="summary-numbers">${metrics.map(([value,label])=>`<div class="summary-number"><small>${label}</small><b>${value}</b></div>`).join('')}</div>
- <div class="debrief-panels"><section class="debrief-loss"><h3>精神损失来源</h3><div class="damage-bar"><i class="breach" style="width:${100*s.breachDamage/total}%"></i><i class="pressure" style="width:${100*s.pressure/total}%"></i></div>
- <div class="damage-row"><span>突破伤害 · ${s.breaches} 次突破</span><b>${n(s.breachDamage)}</b></div><div class="damage-row"><span>死亡压力</span><b>${n(s.pressure)}</b></div>
+ <div class="debrief-panels"><section class="debrief-loss"><h3>精神损失来源</h3><div class="damage-bar"><i class="breach" style="width:${100*s.breachDamage/total}%"></i><i class="pressure" style="width:${100*s.pressure/total}%"></i>${s.drainDamage?`<i style="width:${100*s.drainDamage/total}%;background:#bf9dcc"></i>`:''}</div>
+ <div class="damage-row"><span>突破伤害 · ${s.breaches} 次突破</span><b>${n(s.breachDamage)}</b></div><div class="damage-row"><span>死亡压力</span><b>${n(s.pressure)}</b></div>${s.drainDamage?`<div class="damage-row"><span>精神征收</span><b>${n(s.drainDamage)}</b></div>`:''}
  <small>击败精英 ${s.elites} · 首领 ${s.bosses.length}/3 · 损毁构造 ${state.stats.destroyed}<br>过载 ${n(state.stats.overloadSeconds)} 秒 · 道具消耗 ${state.stats.itemsUsed||0} 瓶<br>护膜吸收 ${n(state.stats.itemAbsorbed||0)} · 枢纽屏障吸收 ${n(state.stats.nexusAbsorbed||0)}</small>${button('log','查看战斗与压力记录','ghost')}</section>
  <section class="debrief-build"><h3>留下的防线</h3><div class="build-list">${living.map(u=>`<button data-action="unit-info" data-uid="${u.uid}" aria-label="${e(towers[u.type].name)} T${u.tier}${u.branch||''}">${sprite(u.type,'towers','small',u)}</button>`).join('')}</div>
  <p>${living.length} 个存活构造 · ${state.relics.length} 件收藏品</p>${button('build','查看构筑与成长','ghost')}</section></div>
@@ -234,7 +267,7 @@ function summaryBase(state,s,panels){
 function codexBase(profile,tab='towers'){
  const catalog={towers,enemies,relics,talents}[tab],discovered=new Set(profile.discoveries?.[tab]||[]);
  const tabs=Object.entries({towers:'心智构造',enemies:'异常信号',relics:'收藏品',talents:'天赋',archives:'世界档案',unlocks:'构筑解锁'}).map(([key,text])=>button('codex-tab',text,tab===key?'active':'',`data-tab="${key}" aria-pressed="${tab===key}"`)).join('');
- const toolbar=`<div class="collection-header"><div class="tabs" data-switch-rail="archive">${tabs}</div><span class="tag">记忆碎片 ${profile.fragments||0}</span></div>`;
+ const toolbar=`<div class="collection-header"><div class="tabs" data-switch-rail="archive">${tabs}</div><span class="tag">记忆碎片 ${readout('fragments',profile.fragments||0)}</span></div>`;
  let contents;
  if(tab==='archives'){
   contents=`<div class="help-grid">${Object.values(enemies).filter(x=>x.boss||x.kind==='boss'||acts.some(a=>a.bosses.includes(x.id))).map(x=>{
@@ -242,7 +275,7 @@ function codexBase(profile,tab='towers'){
    return `<article class="help-card"><h3>${known?e(x.name):'尚未解锁的控制档案'}</h3><p>${known?e(x.archive||x.description||x.ability):'击败对应首领后揭示档案。'}</p></article>`;
   }).join('')}</div>`;
  }else{
-  contents=`<div class="archive-search"><label>查找条目<input type="search" data-codex-search placeholder="名称或能力" autocomplete="off"></label><label><input type="checkbox" data-codex-known> 只看已发现</label><output data-codex-count aria-live="polite">${Object.keys(catalog).length} 项</output></div>
+  contents=`<div class="archive-search"><label>查找条目<input type="search" data-codex-search placeholder="名称或能力" autocomplete="off"></label><label><input type="checkbox" data-codex-known> 只看已发现</label><output data-codex-count aria-live="polite">${readout('catalog-count',Object.keys(catalog).length)} 项</output></div>
    <div class="codex-grid">${Object.entries(catalog).map(([id,item])=>{
     const known=discovered.has(id),role=labels[item.role]||'';
     return `<button class="codex-entry" data-action="catalog-info" data-id="${id}" data-kind="${tab}" data-known="${known}" data-keywords="${e([role,item.mechanics,item.brief,item.theme].filter(Boolean).join(' '))}">
@@ -253,7 +286,7 @@ function codexBase(profile,tab='towers'){
 }
 export function settingsScreen(settings,returnButton){return page(null,'设置','SYSTEM / PREFERENCES',settings.practice?'练习中的设置临时生效，退出教程后恢复原设置。':'设置自动保存，下次启动继续沿用。',`
  <div class="settings-grid"><section class="panel panel-body"><h3>声音</h3>
- ${[['master','主音量'],['music','音乐'],['sfx','战斗音效'],['ui','界面音效']].map(([key,name])=>`<div class="setting-row"><label for="volume-${key}">${name}</label><input id="volume-${key}" data-action="volume" data-key="${key}" type="range" min="0" max="100" value="${Math.round(settings[key]*100)}"><output id="value-${key}" for="volume-${key}">${Math.round(settings[key]*100)}%</output></div>`).join('')}
+ ${[['master','主音量'],['music','音乐'],['sfx','战斗音效'],['ui','界面音效']].map(([key,name])=>`<div class="setting-row"><label for="volume-${key}">${name}</label><input id="volume-${key}" data-action="volume" data-key="${key}" type="range" min="0" max="100" value="${Math.round(settings[key]*100)}"><output id="value-${key}" for="volume-${key}">${readout('volume-'+key,Math.round(settings[key]*100),'control')}%</output></div>`).join('')}
  <small class="setting-help">音乐随战况平滑变化，暂停时降噪。第一次操作后启用声音。</small></section>
  <section class="panel panel-body"><h3>画面与引导</h3>
  <div class="setting-row"><label for="resolution-setting">画面渲染分辨率</label><select id="resolution-setting" data-action="resolution-setting" aria-describedby="resolution-help resolution-status">${RESOLUTION_PRESETS.map(p=>`<option value="${p.id}" ${settings.resolution===p.id?'selected':''}>${p.id==='auto'?'自动适配':p.label}</option>`).join('')}</select></div>
@@ -269,7 +302,7 @@ export function helpScreen(){const pricing=Rules.terrainPricing();const parts=[[
 export function creditsScreen(){return page(null,'制作与致谢','CREDITS / OPEN RESOURCES','素材源自可免费使用的第三方资源，保留原许可和来源。',`<div class="panel panel-body credits-list"><p>游戏设计与实现：心域防线项目</p><p>建筑、敌人、无人机模型与配套动作：心域防线项目原创制作</p><p>实时 3D 渲染：Three.js · MIT</p><p>科幻音效：Kenney · CC0</p><p>自适应战斗音乐：<a href="https://opengameart.org/content/singularity-0" target="_blank" rel="noreferrer">Singularity — vitalezzz</a> · CC0</p><p>菜单、路线与节点音乐：<a href="https://opengameart.org/content/dark-sci-fi-audio-pack" target="_blank" rel="noreferrer">Dark Sci-Fi Audio Pack — SRG774</a> · CC0</p><p>中文像素字体：TakWolf / 缝合像素字体与上游作者 · SIL OFL 1.1</p><p>路线与道具符号的设计参考：<a href="https://game-icons.net/" target="_blank" rel="noreferrer">Game-icons.net / Lorc</a> · CC BY 3.0 · 游戏内图标已重新绘制</p><hr><p>愿每一个微小的不同，都能拥有继续响起的空间。</p></div>`,button('back','返回','ghost'));}
 export function codexScreen(profile,tab='towers'){
  if(tab!=='unlocks')return codexBase(profile,tab);
- return page(null,'构筑解锁','ARCHIVE / NEW POSSIBILITIES','消耗记忆碎片，扩展下一次远征的内容池。开局基础属性保持一致。',`<div class="collection-header"><div class="tabs">${button('codex-tab','返回图鉴','ghost','data-tab="towers"')}<span class="tag gold">${profile.fragments} 记忆碎片</span></div></div><div class="choice-grid">${contentUnlocks.map(pack=>{const owned=profile.unlockedContent?.includes(pack.id);return `<article class="choice-card"><span class="tag gold">局外内容解锁</span><div class="choice-art">${icon('book')}</div><h3>${pack.name}</h3><p>${pack.description}</p><small>${pack.relics.map(id=>relics[id].name).join(' · ')}<br>${pack.events.map(id=>events[id].title).join(' · ')}</small>${button('unlock-content',owned?'已加入后续远征':`${pack.cost} 记忆碎片`,'primary',`data-id="${pack.id}" ${owned||profile.fragments<pack.cost?'disabled':''}`)}</article>`;}).join('')}</div>`,button('menu','返回主菜单','ghost'));
+ return page(null,'构筑解锁','ARCHIVE / NEW POSSIBILITIES','消耗记忆碎片，扩展下一次远征的内容池。开局基础属性保持一致。',`<div class="collection-header"><div class="tabs">${button('codex-tab','返回图鉴','ghost','data-tab="towers"')}<span class="tag gold">${readout('fragments',profile.fragments)} 记忆碎片</span></div></div><div class="choice-grid">${contentUnlocks.map(pack=>{const owned=profile.unlockedContent?.includes(pack.id);return `<article class="choice-card"><span class="tag gold">局外内容解锁</span><div class="choice-art">${icon('book')}</div><h3>${pack.name}</h3><p>${pack.description}</p><small>${pack.relics.map(id=>relics[id].name).join(' · ')}<br>${pack.events.map(id=>events[id].title).join(' · ')}</small>${button('unlock-content',owned?'已加入后续远征':`${pack.cost} 记忆碎片`,'primary',`data-id="${pack.id}" ${owned||profile.fragments<pack.cost?'disabled':''}`)}</article>`;}).join('')}</div>`,button('menu','返回主菜单','ghost'));
 }
 export function summaryScreen(state,profile){
  const summary=getSummary(state),level=normalizeDifficulty(state),highest=normalizeDifficulty(profile?.unlockedPressure??(summary.won?Math.min(MAX_PRESSURE,level+1):level));

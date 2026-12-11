@@ -146,20 +146,32 @@ export function upgradeCost(state,uid) {
 export function placement(state,unit,x,z) {
   const cells=footprint(state,unit,x,z), bw=bandwidthState(state);
   const result={ok:false,reason:'',cells,cost:unit.everDeployed?moveCost(state,unit):0,used:bw.used,cap:bw.cap};
-  const fail=reason=>({...result,reason});
+  const fail=(reason,invalidCells=cells)=>({...result,reason,invalidCells});
   if(state.phase!=='prep') return fail('只能在战前部署');
-  if(!Number.isInteger(x)||!Number.isInteger(z)||cells.some(c=>!cellAt(state,c.x,c.z)))return fail('完整占地超出战场');
+  const outside=cells.filter(c=>!cellAt(state,c.x,c.z));
+  if(!Number.isInteger(x)||!Number.isInteger(z)||outside.length)return fail('完整占地超出战场',outside);
   if(unit.hp<=0)return fail('构造已损坏，请先维修');
-  if(cells.some(c=>cellAt(state,c.x,c.z).protected))return fail('火种或入口是保护区域');
+  const protectedCells=cells.filter(c=>cellAt(state,c.x,c.z).protected);
+  if(protectedCells.length)return fail('火种或入口是保护区域',protectedCells);
   const h=cellAt(state,x,z).h;
-  if(cells.some(c=>cellAt(state,c.x,c.z).h!==h))return fail('所有占地格必须等高');
-  if(cells.some(c=>cellAt(state,c.x,c.z).ramp>=0))return fail('斜坡上不能部署构造');
+  const heights=cells.map(c=>cellAt(state,c.x,c.z).h);
+  if(heights.some(height=>height!==h)){
+    // Use the most common height for the cross marks. The anchor wins a tie.
+    const counts=new Map();
+    for(const height of heights)counts.set(height,(counts.get(height)||0)+1);
+    let reference=h;
+    for(const [height,count] of counts)if(count>counts.get(reference))reference=height;
+    return fail(`这 ${cells.length} 格必须等高`,cells.filter((_,i)=>heights[i]!==reference));
+  }
+  const slopes=cells.filter(c=>cellAt(state,c.x,c.z).ramp>=0);
+  if(slopes.length)return fail('斜坡上不能部署构造',slopes);
   const stats=unitStats(state,unit);
   if(difficultyProfile(state).revision>=5&&unit.type==='bandwidth_relay'&&state.units.some(other=>other.uid!==unit.uid&&other.type==='bandwidth_relay'&&onField(other)))return fail('战场最多部署 1 座带宽中继；请先撤回现有中继，或维修后送回仓库');
   if(stats.role==='ranged'&&h<1)return fail("远程构造需要高度 1～4 的高台");
   if(stats.role==='melee'&&h!==0)return fail('近战构造需要高度 0 的地面');
   const occupied=new Set(state.units.filter(u=>u.uid!==unit.uid&&u.hp>0&&onField(u)).flatMap(u=>footprint(state,u).map(c=>`${c.x},${c.z}`)));
-  if(cells.some(c=>occupied.has(`${c.x},${c.z}`)))return fail('格位被其他构造占用');
+  const overlaps=cells.filter(c=>occupied.has(`${c.x},${c.z}`));
+  if(overlaps.length)return fail('格位被其他构造占用',overlaps);
   const trial={...state,units:state.units.map(u=>u.uid===unit.uid?{...u,x,z,order:Math.max(0,...state.units.map(t=>t.order||0))+1}:u)};
   const projected=bandwidthState(trial); result.used=projected.used; result.cap=projected.cap;
   if(projected.disabled.length)return fail(`带宽不足：部署后 ${projected.used}/${projected.cap}`);
