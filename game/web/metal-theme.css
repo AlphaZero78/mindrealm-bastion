@@ -1,5 +1,11 @@
 /* One flowing surface remains visible through the reading layers. */
-:root{--bg:#101222;--panel:#1b1e35;--line:#a79da44d;--muted:#c5c7dc;--text:#f7f1eb;--mint:#a9d9ff;--coral:#ff9a83;--gold:#ffc48a;--blue:#a2c8ff;--metal-ink:#111426bd;--metal-card:#1b2039d9;--metal-edge:#a9a4bd57}
+:root {
+  --metal-card: #1c2b32eb;
+  --metal-edge: #b6ccc638;
+  --metal-ink: #0b161bc4;
+  --panel: #17252d;
+  --bg: #10191e;
+}
 body.has-metal-flow{background:#090d20}
 #metal-background{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;isolation:isolate;contain:strict;background:#101936}
 .metal-flow-canvas{display:block;width:100%;height:100%;opacity:.96;image-rendering:auto}
@@ -16,78 +22,53 @@ body.has-metal-flow #app{z-index:2}
 
 /* Reading surfaces have no independent background images or animated filters. */
 body.has-metal-flow :is(.menu,.map-screen,.node-screen,.content-screen,.event-screen,.app-shell,.run-hud,.act-passage,.overlay-screen){background:transparent}
-body.has-metal-flow .menu:before{background:linear-gradient(90deg,rgba(7,11,30,.62),rgba(8,11,31,.30) 37%,transparent 70%)}
-body.has-metal-flow .menu h1{color:#f2f3ff;text-shadow:0 2px 0 #535a85,0 10px 32px #060c28b0}
-body.has-metal-flow .menu :is(p,.menu-footer,.menu-signal p){color:#cad5ec;text-shadow:0 1px 6px #0b102c}
-body.has-metal-flow .menu-signal h2{color:#c4c9e8;text-shadow:0 2px 12px #11132d}
-body.has-metal-flow .signal-dot{background:#ffd099;box-shadow:0 0 14px #c0d6ff88}
-body.has-metal-flow :is(.topbar,.battle-sidebar,.battle-footer,.modal-head,.section-bar){background:rgba(10,15,37,.68);border-color:var(--metal-edge);box-shadow:inset 0 1px 0 #e5eaff10}
+
+body.has-metal-flow :is(.topbar,.battle-sidebar,.battle-footer,.modal-head,.section-bar){background:#0f1e24bd;border-color:var(--metal-edge);box-shadow:inset 0 1px 0 #e5eaff10}
 body.has-metal-flow :is(.panel,.choice-card,.summary-number,.codex-entry,.help-card,.service-unit,.shop-product,.shop-service,.bag-unit,.bag-item,.bag-clues article,.nexus-gift,.messenger-panel){background:var(--metal-card);border-color:var(--metal-edge);box-shadow:inset 0 1px 0 #f1e7ff1a,0 8px 26px #03091c25}
-body.has-metal-flow .map-screen .map-scroll{background:rgba(10,17,39,.28);border-color:#bbc7ef45;box-shadow:inset 0 0 75px #070e2626}
-body.has-metal-flow :is(.panel p,.choice-card p,.codex-entry p,.help-card p,.modal-body p,.inspector p,.node-story p,.messenger-panel p,.messenger-panel small,.shop-product p,.unit-card .unit-meta){color:#d0d8ed}
+body.has-metal-flow :is(.panel p,.choice-card p,.codex-entry p,.help-card p,.modal-body p,.inspector p,.node-story p,.messenger-panel p,.messenger-panel small,.shop-product p,.unit-card .unit-meta){color:#cfdbd8}
 body.has-metal-flow :is(.panel-head,.modal-head,.section-bar,.battle-statusbar,.info-section,.enemy-behavior,.setting-row,.log-line){border-color:var(--metal-edge)}
 body.has-metal-flow :is(.summary-number b,.choice-card h3,.shop-product h3,.nexus-gift h3,.help-card h3,.section-title h2){color:#f8e1c4}
 body.has-metal-flow :is(.tag,.act-step,.history-list span,.intel){border-color:#b6c3e64a;background-color:rgba(17,24,52,.22)}
 body.has-metal-flow .tag.gold{color:#ffe0af;border-color:#ffd9a956}
 body.has-metal-flow .tag.coral{color:#ffb39b;border-color:#e6a3c45c}
 body.has-metal-flow :is(.act-step.current,.act-step.active){background:#6b6d9d3d;border-color:#c7bbec77}
-body.has-metal-flow :is(.eyebrow,.menu .subtitle,.brand,.chapter-number){color:#bbd9ff}
+body.has-metal-flow :is(.eyebrow,.menu .subtitle,.brand,.chapter-number){color:var(--brass)}
 body.has-metal-flow .messenger-panel blockquote{color:#f3e9fa}
 
-/* Compact metal controls, filled sticker icons supplied by sticker-style.css. */
-body.has-metal-flow button{background:rgba(26,34,68,.53);border-color:#a6b7e15c;color:#edf3ff;box-shadow:inset 0 1px #edf3ff10}
-body.has-metal-flow button:hover{background:rgba(95,90,143,.57);border-color:#c8d8ffb0}
-body.has-metal-flow button:is(.active,.selected){background:rgba(84,95,151,.52);border-color:#bad5ff;box-shadow:inset 0 -2px #b7d4ff}
-body.has-metal-flow button.primary{background:linear-gradient(112deg,#ffdaa4,#f3bd86 58%,#dfa27d);border-color:#ffe0b3;color:#302134;text-shadow:none;box-shadow:inset 0 1px #ffffffaa,inset 0 -2px #42537c35,0 5px 18px #7a80ca25}
-body.has-metal-flow button.primary:hover{background:linear-gradient(112deg,#ffe8c5,#ffd3a0 58%,#f1b691);border-color:#fff2ff}
-body.has-metal-flow button.danger{color:#ffb49e;border-color:#db9ab66b;background:#632d4d36}
-body.has-metal-flow button.ghost{background:rgba(11,18,42,.16)}
-body.has-metal-flow :is(input,select){background:#101934db;color:#f0f2ff;border-color:#9badcf77}
-body.has-metal-flow :is(input[type=checkbox],input[type=range]){accent-color:#c6c7f2}
-body.has-metal-flow :is(button,input,select,a):focus-visible{outline-color:#ffe0b6}
-body.has-metal-flow kbd{background:#202b4db0;border-color:#91a3c65c;color:#e0eaff}
-body.has-metal-flow .unit-card{background:rgba(26,34,66,.57);border-color:#9db4dc60;box-shadow:inset 0 1px #f2e9ff19}
-body.has-metal-flow .unit-card.selected{background:rgba(66,72,118,.64);border-color:#ccdcff;box-shadow:inset 0 0 0 1px #b6d3ff,0 0 16px #c6a8ef22}
-body.has-metal-flow :is(.unit-card.deployed,.bag-unit.is-deployed){background:#293d6557;border-color:#a1c1e67d}
-body.has-metal-flow :is(.unit-card.broken,.bag-unit.is-broken){border-color:#d891b2}
-body.has-metal-flow .bag-unit:has(input:checked){background:#7c5e8559;border-color:#ebbdde;box-shadow:inset 3px 0 #e8bddf}
-body.has-metal-flow :is(.bag-map-alert,.danger-line){background:#71354e9c;border-color:#f4a7cd73;color:#ffe0ee}
+/* Interactive surfaces use neutral backgrounds until a selection is confirmed. */
+body.has-metal-flow button { background: #203039; color: #e2eae5; border-color: var(--metal-edge); box-shadow: var(--inset-light); }
+body.has-metal-flow button:hover { background: #2b3d42; border-color: var(--accent-edge); }
+body.has-metal-flow button:is(.active,.selected) { background: #394740; border-color: var(--brass); box-shadow: var(--inset-light); }
+body.has-metal-flow button.danger { color: #ffbaa2; border-color: #dc916d73; background: #572e29; }
+body.has-metal-flow button.ghost { background: #c2d8d90a; }
+body.has-metal-flow :is(input,select) { background: #111e24eb; color: #f0f2e8; border-color: var(--metal-edge); }
+body.has-metal-flow :is(input[type=checkbox],input[type=range]) { accent-color: var(--brass); }
+body.has-metal-flow :is(button,input,select,a):focus-visible { outline-color: #ffe0b6; }
+body.has-metal-flow kbd { background: #273b3f; border-color: var(--metal-edge); color: #f9f1dc; }
+
+body.has-metal-flow :is(.unit-card.deployed,.bag-unit.is-deployed){background:#29484373;border-color:#97c8b872}
+body.has-metal-flow :is(.unit-card.broken,.bag-unit.is-broken){border-color:#df987d}
+body.has-metal-flow .bag-unit:has(input:checked){background:#9464322b;border-color:var(--brass);box-shadow:inset 3px 0 var(--brass)}
+body.has-metal-flow :is(.bag-map-alert,.danger-line){background:#be543c24;border-color:#ec987557;color:#ffd3bd;border-radius:7px}
 body.has-metal-flow :is(.cost-line,.unit-effect-list .effect-changed){background:#7d6b5933;border-color:#d8bb8f7d;color:#ffdfae}
-body.has-metal-flow .route-inspector{background:#151f3ceb;border-color:#a5b7dd63}
 body.has-metal-flow .battle-footer{box-shadow:inset 0 1px #edf1ff10,0 -9px 24px #040b2429}
-body.has-metal-flow .placement-status{background:#172345d9;border-color:#9bbcf176;color:#d5e8ff}
-body.has-metal-flow .placement-status.invalid{background:#4c243bdc;border-color:#e9aac6;color:#ffe0ed}
-body.has-metal-flow :is(.tutorial,.terrain-draft,.encounter-summary,.threat-panel,.item-belt button,.item-empty,.upgrade-comparison,.camera-controls,.service-status,.upgrade-effects section,.upgrade-target){background:rgba(17,25,53,.72);border-color:#a1b5dc66}
-body.has-metal-flow :is(.upgrade-effects section+section,.upgrade-target.is-deployed){background:rgba(52,56,98,.52)}
+body.has-metal-flow .placement-status{background:#17262bd9;border-color:var(--metal-edge);color:#d3e4e3}
+body.has-metal-flow .placement-status.invalid{background:#492921dc;border-color:#ec967a;color:#ffddd2}
+body.has-metal-flow :is(.tutorial,.terrain-draft,.encounter-summary,.threat-panel,.item-belt button,.item-empty,.upgrade-comparison,.camera-controls,.service-status,.upgrade-effects section,.upgrade-target){background:#101d22b5;border-color:#aac4bf47}
+body.has-metal-flow :is(.upgrade-effects section+section,.upgrade-target.is-deployed){background:#3a463f9c}
 body.has-metal-flow .battle-caption .tag{background:#172341bd}
-body.has-metal-flow .active-item-status:not(:empty){background:#765d7a38}
-body.has-metal-flow .overload-banner{background:#64364ae0;color:#ffe0ed}
-body.has-metal-flow .battle-progress{background:#252f50}
+body.has-metal-flow .active-item-status:not(:empty){background:#d1b26a22}
+body.has-metal-flow .overload-banner{background:#613224ec;color:#ffded2}
+body.has-metal-flow .battle-progress{background:#344549}
 body.has-metal-flow .detail-rule{background:linear-gradient(90deg,#b7bedb66,transparent)}
 body.has-metal-flow .node-illustration{background:radial-gradient(ellipse,#9eb5dd24,transparent 68%)}
-body.has-metal-flow .bag-location{color:#c7dcff!important}
-body.has-metal-flow :is(.hpbar,.spirit-meter,.damage-bar){background:#1a2447}
-body.has-metal-flow .spirit-meter i{background:linear-gradient(90deg,#91caff,#e9b6de)}
-body.has-metal-flow .hpbar i{background:#a4c9f1}
-body.has-metal-flow .xp-meter{background:#322847}
-body.has-metal-flow .xp-meter::-webkit-progress-bar{background:#322847}
-body.has-metal-flow .xp-meter::-webkit-progress-value{background:linear-gradient(90deg,#a3b7f2,#e4b7ed)}
-body.has-metal-flow .xp-meter::-moz-progress-bar{background:#cfb8ec}
+body.has-metal-flow .bag-location { color: var(--quiet) }
+body.has-metal-flow :is(.hpbar,.spirit-meter,.damage-bar) { background: #0d191d; }
+body.has-metal-flow .hpbar i { background: linear-gradient(90deg,#73b6b0,#aedbcb); }
+body.has-metal-flow .damage-bar .breach { background: #eb9d7e; }
+body.has-metal-flow .damage-bar .pressure { background: #8cc4c4; }
 
-/* Route tile colors remain semantic while their surfaces share the blue/pink metal. */
-body.has-metal-flow .map-node{background:#1c294e;border-color:#92a5cf73}
-body.has-metal-flow .map-node:before{background:linear-gradient(135deg,#687ea45c,#1a264868)}
-body.has-metal-flow .map-node.available{background:#69799b;border-color:#ffe6c4;filter:drop-shadow(0 0 5px #b9c9ed66)}
-body.has-metal-flow .map-node.available:before{background:linear-gradient(135deg,#6b86ab,#543f6c)}
-body.has-metal-flow .map-node.completed{background:#314775;border-color:#b6cfff;color:#c3d8ff}
-body.has-metal-flow .route-node-label{background:#111b36dc;color:#dde5f8}
-body.has-metal-flow .route-nexus{background:#2d3257c9;border-color:#c3b5dd72;color:#dfd2f5}
-body.has-metal-flow :is(.choice-card .choice-art,.nexus-gift-art){background:radial-gradient(ellipse,#c7bce91f,transparent 68%)}
-body.has-metal-flow .nexus-gift-art>.icon{background:#293758;border-color:#dcc5ed}
-
-body.has-metal-flow .modal-backdrop{background:#080d265e;backdrop-filter:none}
-/* Shared frosted surface keeps every dialog readable above the moving scene. */
-body.has-metal-flow .modal.panel{background:rgba(19,26,51,.94);backdrop-filter:blur(18px) saturate(.7);-webkit-backdrop-filter:blur(18px) saturate(.7);border-color:#b8c7e79c;box-shadow:inset 0 1px #e4ecff24,0 24px 90px #030718b3}
+body.has-metal-flow .modal.panel { backdrop-filter: blur(18px) saturate(.75); -webkit-backdrop-filter: blur(18px) saturate(.75); }
 .map-screen .topbar{flex-wrap:nowrap}
 .map-screen .resources,.map-screen .resource{flex-shrink:0;white-space:nowrap}
 .map-screen .top-actions{align-items:center;flex:none}
@@ -95,8 +76,8 @@ body.has-metal-flow .modal.panel{background:rgba(19,26,51,.94);backdrop-filter:b
 .map-screen .signal-trigger .icon{width:22px;height:22px}
 @container(max-width:1250px){.map-screen .topbar .brand,.map-screen .top-actions .optional{display:none}.map-screen .topbar{padding:0 14px;gap:12px}.map-screen .resources{gap:16px}.map-screen .signal-trigger{padding:8px 10px;font-size:11px}}
 @container(max-width:900px){.map-screen .topbar{gap:10px;padding:0 10px}.map-screen .resources{gap:11px}.map-screen .resource{gap:6px}.map-screen .signal-trigger{padding:7px 8px;gap:5px}.map-screen .signal-trigger .icon{width:19px;height:19px}.map-screen .xp-meter{width:90px}}
-body.has-metal-flow #toast{background:#1b2a50ed;border-color:#c4d7ff;color:#f0f3ff}
-body.has-metal-flow #toast.error{background:#542b4cec;border-color:#eeb3d1;color:#ffe8f3}
-body.has-metal-flow .act-passage-shade{background:#111531b8}
+body.has-metal-flow #toast{background:#192b31f7;border-color:#b7cdc9;color:#f0f3ff}
+body.has-metal-flow #toast.error{background:#4e2c25f2;border-color:#e0a489;color:#ffebe6}
+body.has-metal-flow .act-passage-shade{background:#10171dbc}
 
 @media(prefers-reduced-motion:reduce){#metal-background:before{animation:none!important;will-change:auto}}

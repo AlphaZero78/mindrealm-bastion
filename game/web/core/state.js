@@ -5,13 +5,14 @@ import {items,ensureInventory,inventoryStatus,addItem,discardUnits,MAX_CAPACITY,
 import {generateTerrain} from './world.js';
 import {eventChoice,eventResolution,eventRequirements,eventModifierInfo} from './event-balance.js';
 import {eventClues} from './event-redesign.js';
+import {assignRecovery,makeBattleReport,addRecoveryBatch,recoveryGoal} from './field-recovery.js';
 
 export const cloneState = state => JSON.parse(JSON.stringify(state));
 const ok = extra => ({ ok: true, ...extra });
 const fail = reason => ({ ok: false, reason });
 const pick = (items, random) => items[Math.floor(random() * items.length)];
 const heal = (state, amount) => { state.spirit = Math.min(state.maxSpirit, state.spirit + amount); };
-const record = (state, text) => state.stats.history.push({ act: state.act, floor: state.floor, text });
+const record = (state, text, details) => state.stats.history.push({ act: state.act, floor: state.floor, text, ...details });
 
 export {generateTerrain} from './world.js';
 
@@ -64,6 +65,7 @@ export function generateMap(seed, actIndex, pool = contentPool()) {
   const middle = layers[Math.floor(act.floors / 2)];
   if (middle.every(n => n.type === 'treasure')) middle[1].type = 'battle';
   for (const node of nodes) { const info = nodeInfo[node.type]; node.name = info[0]; node.risk = info[1]; node.reward = info[2]; node.map_icon_id = node.type; }
+  assignRecovery(layers,seed,actIndex);
   return { id: act.id, name: act.name, floors: act.floors, boss, nodes };
 }
 
@@ -202,11 +204,32 @@ export function addXP(state, amount) {
   return levels;
 }
 
+function recordBattle(state,won){
+  const before=state.preBattle;
+  if(!before?.stats||!state.battle?.record||!state.currentNode?.id)return;
+  const report=makeBattleReport(state,won,spiritDamage(before.stats),spiritDamage(state.stats));
+  state.lastReport=report;
+  if(report.goal){
+    const outcome=report.achieved?'达成':'未达成';
+    record(state,`战地回收 · ${recoveryGoal(state).name} · ${outcome}`,{recovery:report.achieved});
+    const offer=state.rewardQueue.find(r=>r.kind==='unit');
+    if(report.achieved&&offer)addRecoveryBatch(state,offer);
+  }
+}
+
+function closeBattle(state,won){
+  recordBattle(state,won);
+  // A continued game has no live fight. The same must hold immediately after
+  // winning: a last-frame jammer or a temporary buff cannot affect rewards.
+  state.battle=null;
+  state.preBattle=null;
+}
+
 export function finishBattle(state, result = {}) {
   if (!['battle', 'prep'].includes(state.phase)) return fail('当前没有待结算的战斗。');
   const lost = result.won === false || result.victory === false || state.spirit <= 0;
   if(!lost&&state.phase==='battle'&&(state.battle?.result!=='won'||state.battle.spawned<state.battle.queue.length||state.battle.enemies.some(e=>!e.dead)))return fail('请先清理全部计划敌人与增援。');
-  if (lost) { state.spirit = Math.max(0, state.spirit); state.phase = 'lost'; state.preBattle = null; record(state, '醒觉火种熄灭'); state.summary = getSummary(state); return ok({ terminal: true }); }
+  if (lost) { state.spirit = Math.max(0, state.spirit); state.phase = 'lost'; closeBattle(state,false); record(state, '醒觉火种熄灭'); state.summary = getSummary(state); return ok({ terminal: true }); }
   addXP(state, result.xp || 0);
   const type = state.currentNode.type, modifier = effects(state);
   if(state.phase==='battle'&&state.stats.breaches>state.preBattle?.stats.breaches)addEcho(state,difficultyProfile(state).breachEcho,'敌人突破防线');
@@ -217,7 +240,7 @@ export function finishBattle(state, result = {}) {
     if (!state.stats.bosses.includes(id)) state.stats.bosses.push(id);
     discover(state, 'enemies', id); discover(state, 'archives', id);
     heal(state, state.maxSpirit * (state.act === 2 ? .35 : .20));
-    if (state.act === 2) { completeNode(state); state.phase = 'won'; state.rewardQueue = []; state.preBattle = null; record(state, '最终控制信号已切断'); state.summary = getSummary(state); return ok({ terminal: true }); }
+    if (state.act === 2) { closeBattle(state,true); completeNode(state); state.phase = 'won'; state.rewardQueue = []; record(state, '最终控制信号已切断'); state.summary = getSummary(state); return ok({ terminal: true }); }
     state.focus += combatFocusReward(state,'boss'); pushReward(state, 'relic', 'act-boss'); state.nextAct = state.act + 1;
   } else {
     heal(state, type === 'elite' ? 12 : 8); state.focus += combatFocusReward(state,type);
@@ -230,18 +253,32 @@ export function finishBattle(state, result = {}) {
   if (modifier.melee_post_repair) for (const u of state.units) if (towers[u.type].role === 'melee' && u.hp > 0) u.hp = Math.min(Rules.unitStats(state, u).maxHp, u.hp + Rules.unitStats(state, u).maxHp * modifier.melee_post_repair);
   if (modifier.post_repair) { const u = [...state.units].filter(u => u.hp > 0).sort((a, b) => (Rules.unitStats(state, b).maxHp - b.hp) - (Rules.unitStats(state, a).maxHp - a.hp))[0]; if (u) u.hp = Math.min(Rules.unitStats(state, u).maxHp, u.hp + Rules.unitStats(state, u).maxHp * modifier.post_repair); }
   if (modifier.unused_bandwidth_focus) { const b = Rules.bandwidthState({ ...state, battle:null }); state.focus += Math.floor(Math.max(0, b.cap - b.used) / 5) * modifier.unused_bandwidth_focus; }
-  state.preBattle = null; completeNode(state); return ok({ terminal: false });
+  closeBattle(state,true);
+  completeNode(state); return ok({ terminal: false });
+}
+
+export function selectRecoveryBatch(state,index){
+  const offer=state.rewardQueue?.[0];
+  if(state.phase!=='reward'||offer?.kind!=='unit'||offer.recoveryBatch===undefined||offer.reserves?.length!==6||
+     !state.lastReport?.achieved||state.lastReport.nodeId!==state.currentNode?.id||![0,1].includes(index))return fail('当前奖励没有这批构造。');
+  offer.recoveryBatch=index;
+  offer.options=offer.reserves.slice(index*3,index*3+3);
+  return ok();
+}
+
+export function canPassUnit(state){
+  return state.phase==='reward'&&state.rewardQueue[0]?.kind==='unit'&&state.units.length>=inventoryStatus(state).capacity;
 }
 
 export function chooseReward(state, id, payload={}) {
   if (state.phase !== 'reward' || !state.rewardQueue.length) return fail('当前没有待领取的奖励。');
   const reward = state.rewardQueue[0];
-  if (!reward.options.includes(id)&&!(reward.kind==='item'&&id==='skip')) return fail('只能选择显示的奖励。');
+  if (!reward.options.includes(id)&&!(id==='skip'&&(reward.kind==='item'||canPassUnit(state)))) return fail('只能选择显示的奖励。');
   if(reward.kind==='item'&&id!=='skip'){const result=addItem(state,id,payload.replaceUid??null);if(!result.ok)return result;}
-  if (reward.kind === 'unit') addUnit(state, id, reward.tier || 1, reward.tier === 2 ? reward.branch || 'A' : null);
+  if (reward.kind === 'unit'&&id!=='skip') addUnit(state, id, reward.tier || 1, reward.tier === 2 ? reward.branch || 'A' : null);
   if (reward.kind === 'relic' || reward.kind === 'talent') { const list = reward.kind === 'relic' ? state.relics : state.talents; if (list.includes(id)) return fail('已经拥有该奖励。'); list.push(id); discover(state, reward.kind === 'relic' ? 'relics' : 'talents', id); }
   if (reward.kind === 'upgrade') { const [uid, branch] = id.split(':'); const r = Rules.upgrade(state, uid, branch, {free:true}); if (!r.ok) return r; }
-  record(state, id==='skip'?'放弃道具':`选择 ${towers[id]?.name || relics[id]?.name || talents[id]?.name || items[id]?.name || id}`); state.rewardQueue.shift();
+  record(state, id==='skip'?(reward.kind==='unit'?'背包已满，放弃本次构造奖励':'放弃道具'):`选择 ${towers[id]?.name || relics[id]?.name || talents[id]?.name || items[id]?.name || id}`); state.rewardQueue.shift();
   // Refill later offers from their saved order, keeping three unowned options
   // whenever the pool has enough. No interface action advances a random stream.
   for (const offer of state.rewardQueue) if (offer.kind === 'talent' || offer.kind === 'relic') offer.options = (offer.reserves || offer.options).filter(choice => !(offer.kind === 'talent' ? state.talents : state.relics).includes(choice)).slice(0, 3);
@@ -476,7 +513,9 @@ export function getSummary(state) {
   if (!won && state.currentNode?.type === 'event' && state.spirit <= 0) reasons.unshift('事件交换耗尽精神稳定');
   if (!state.units.some(u => u.hp > 0 && u.x !== null && towers[u.type].targets === 'all')) reasons.push('防线缺少存活对空火力');
   const fragments = fragmentReward(state);
-  return { won, act: state.act + 1, floor: state.floor + 1, completedNodes: stats.completedNodes, kills: stats.kills, breaches: stats.breaches, ...damage, eventDamage:stats.eventDamage || 0, elites: stats.elites, bosses: [...stats.bosses], bossStatus:state.maps.map((map, index) => ({ act:index+1, id:map.boss, name:enemies[map.boss].name, defeated:stats.bosses.includes(map.boss) })), fragments, reasons,
+  const goals=stats.history.filter(entry=>typeof entry?.recovery==='boolean');
+  const recovery={completed:goals.filter(entry=>entry.recovery).length,total:goals.length};
+  return { won, recovery, act: state.act + 1, floor: state.floor + 1, completedNodes: stats.completedNodes, kills: stats.kills, breaches: stats.breaches, ...damage, eventDamage:stats.eventDamage || 0, elites: stats.elites, bosses: [...stats.bosses], bossStatus:state.maps.map((map, index) => ({ act:index+1, id:map.boss, name:enemies[map.boss].name, defeated:stats.bosses.includes(map.boss) })), fragments, reasons,
     damageSources:Object.entries(stats.damageByUnit).map(([uid, damage]) => ({ uid, damage, name:state.unitOrigins?.[uid]?.name || towers[state.units.find(u => u.uid === uid)?.type]?.name || '已融合构造' })).sort((a, b) => b.damage - a.damage),
     survivors: state.units.filter(u => u.hp > 0).map(u => ({ uid: u.uid, name: towers[u.type].name, tier: u.tier, branch: u.branch, hp: u.hp })), build: { relics: [...state.relics], talents: [...state.talents], damage: { ...stats.damageByUnit } }, route: [...state.visited], history: cloneState(stats.history), pressureLog: cloneState(stats.pressureLog), pressureLevel: state.pressureLevel };
 }

@@ -2,9 +2,10 @@ import {towers,enemies,acts,seededRandom} from './content.js';
 import {unitStats,unitCenter,onField,cellAt,coreOf,entriesOf,pathToCore,distanceToCore,edgeInfo,bandwidthState,solveAttack,incomingDamage,clamp,ruleEffects as effects,beginRulesFrame,endRulesFrame,invalidateRulesFrame,supportInRange,unitAuras,auraCovers} from './rules.js';
 import {hasUnitEffect} from './tower-progression.js';
 import {addXP,spiritDamage} from './state.js';
+import {beginFieldRecord} from './field-recovery.js';
 import {difficultyProfile,enemyStats,enemyAbilityProfile,enemyRecoveryBase,killRewardScale,bossAdvanceProfile} from './difficulty.js';
 import {items,ensureInventory} from './inventory.js';
-import {actEnemies,frontlineByAct,escortByAct,enemyTactics} from './enemy-expansion.js';
+import {actEnemies,frontlineByAct,escortByAct,enemyTactics,enemyCastName} from './enemy-expansion.js';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const nodeOf=s=>typeof s.currentNode==='object'?s.currentNode:{id:s.currentNode,type:'battle'};
@@ -64,6 +65,7 @@ export function startBattle(state) {
   state.stats ||= {};for(const key of ['kills','breaches','pressure','breachDamage','destroyed','elites','overloadSeconds'])state.stats[key]??=0;
   state.stats.damageByUnit ||= {};state.stats.history ||= [];state.stats.pressureLog ||= [];
   const m=effects(state),bw=bandwidthState(state);
+  state.battle.record=beginFieldRecord(Math.max(0,bw.cap-bw.used));
   state.battle.nexusShield=(m.nexus_shield||0)+Math.min(60,Math.max(0,bw.cap-bw.used)*(m.nexus_reserve_shield||0));
   if(state.battle.nexusShield)emit(state,{type:'heal',...coreOf(state),label:`枢纽屏障 +${state.battle.nexusShield}`});
   return {ok:true,reason:'防线已锁定，敌群开始入侵'};
@@ -145,8 +147,12 @@ function spiritHit(state,amount,source) {
   if(state.spirit<=0)b.result='lost';
   return damage;
 }
-function currentResistance(state,active) {
-  const b=state.battle,m=effects(state);let value=state.resistance+(m.resistance||0)+b.resistanceStacks-b.corrosion;
+export function currentResistance(state,active){
+  const b=state.phase==='battle'?state.battle:null,m=effects(state);
+  if(!active){
+    const bw=bandwidthState(state);active=aliveUnits(state).filter(u=>!bw.disabled.includes(u.uid));
+  }
+  let value=state.resistance+(m.resistance||0)+(b?.resistanceStacks||0)-(b?.corrosion||0);
   const beacons=active.filter(u=>u.hp>0&&unitStats(state,u).ability==='resistance_plus').map(u=>unitStats(state,u).support_value);
   value+=difficultyProfile(state).revision>=5?Math.max(0,...beacons):beacons.reduce((sum,amount)=>sum+amount,0);
   return Math.max(0,value);
@@ -184,6 +190,7 @@ function killEnemy(state,e,active,hit={}) {
   if(m.pressure_absorb&&amount<=m.pressure_absorb&&b.time>=b.pressureAbsorbAt){absorbed=amount;amount=0;b.pressureAbsorbAt=b.time+10;}
   if(amount===0&&m.resistance_stack)b.resistanceStacks=Math.min(m.resistance_stack,b.resistanceStacks+1);
   const actual=spiritHit(state,amount,'pressure');
+  if(b.record){if(dist>=12)b.record.far++;if(actual===0)b.record.quiet++;}
   const log={source:e.name,raw:e.pressure,modified:raw,distance:dist,distanceReduction:raw-arrival,resistance,absorbed,itemAbsorbed:b.lastItemAbsorbed||0,nexusAbsorbed:b.lastNexusAbsorbed||0,damage:actual,time:b.time};
   state.stats.pressureLog.push(log);if(state.stats.pressureLog.length>600)state.stats.pressureLog.shift();
   emit(state,{type:'kill',x:e.x,z:e.z,enemy:e.id,amount:actual,spiritCause:'pressure',label:actual>0?`压力 −${actual<.05?'<0.1':actual.toFixed(1)}`:'压力已吸收'});
@@ -206,7 +213,12 @@ function hitEnemy(state,e,amount,unit,active,{area=false,origin=null}={}) {
   actual-=shield;
   const before=e.hp;e.hp-=actual;
   if(actual>0||shield>0)e.lastHitAt=state.battle.time;
-  if(unit){state.stats.damageByUnit[unit.uid]=(state.stats.damageByUnit[unit.uid]||0)+Math.min(before,actual);}
+  if(unit){
+    state.stats.damageByUnit[unit.uid]=(state.stats.damageByUnit[unit.uid]||0)+Math.min(before,actual);
+    const track=state.battle.record;
+    if(track&&shield)track.shields[unit.uid]=(track.shields[unit.uid]||0)+shield;
+    if(track&&deflected)track.deflected[unit.uid]=(track.deflected[unit.uid]||0)+deflected;
+  }
   if(e.hp<=0)killEnemy(state,e,active,{overkill:-e.hp,area});
   return {damage:Math.min(before,actual),shieldDamage:shield,...(deflected?{deflected}:{})};
 }
@@ -219,6 +231,8 @@ function hitUnit(state,enemy,unit,amount,active,detail={}) {
   if(protection)damage*=1-protection;
   if(unit.hp-damage<=0&&s.role==='melee'&&m.melee_guard&&!unit.guardUsed&&enemy.kind==='normal'){damage=Math.max(0,unit.hp-1);unit.guardUsed=true;}
   if(unit.hp-damage<=0&&m.nexus_rebirth&&!b.nexusRebirthUsed&&!b.disabled.includes(unit.uid)){b.nexusRebirthUsed=true;unit.hp=s.maxHp*.5;damage=0;emit(state,{type:'heal',...unitCenter(unit),unit:unit.uid,label:'余烬再生 · 恢复半数耐久'});}
+  // Record effective durability lost before repairs and without overkill.
+  if(b.record)b.record.taken[unit.uid]=(b.record.taken[unit.uid]||0)+Math.min(unit.hp,damage);
   unit.hp=Math.max(0,unit.hp-damage);unit.lastHitAt=b.time;unit.hitsTaken++;
   const event=emit(state,{type:'hit',stage:'release',actionKind:enemy.ability==='tower_hunter'?'ranged':enemy.ability==='siege'?'siege':'melee',...detail,x:enemy.x,z:enemy.z,tx:unitCenter(unit).x,tz:unitCenter(unit).z,unit:unit.uid,enemy:enemy.id,amount:damage,ability:detail.ability??enemy.ability,retaliation:[]});
   const enabled=!b.disabled.includes(unit.uid);
@@ -275,7 +289,8 @@ function updateAbilities(state,e,dt,active) {
   if(boss&&phase>e.phase){e.phase=phase;e.abilityClock=Math.min(e.abilityClock,1.2);emit(state,{type:'boss',action:'phase',phase,x:e.x,z:e.z,enemy:e.id,label:`${e.name} · 第 ${phase+1} 阶段`});}
   e.abilityClock-=dt;
   if(e.abilityClock<=1.1&&!e.warningUntil&&['heal','group_shield','summon','copy','teleport','jam','corrode_resistance','siege','sprint','pressure_aura','haste','shield'].includes(e.ability)){
-    e.warningUntil=b.time+1.1;emit(state,{type:'warning',stage:'windup',actionKind:'ability-windup',ability:e.ability,phase:e.phase,duration:Math.max(0,e.abilityClock),endsAt:b.time+Math.max(0,e.abilityClock),x:e.x,z:e.z,enemy:e.id,label:`${e.name} · 能力准备`});
+    e.castDuration=Math.max(0,e.abilityClock);
+    e.warningUntil=b.time+1.1;emit(state,{type:'warning',stage:'windup',actionKind:'ability-windup',ability:e.ability,phase:e.phase,duration:e.castDuration,endsAt:b.time+e.castDuration,x:e.x,z:e.z,enemy:e.id,label:`${e.name} · ${enemyCastName(e)}`});
   }
   e.castUntil=e.warningUntil?b.time+Math.max(0,e.abilityClock):0;
   if(e.abilityClock<=0){ability(state,e,active);e.warningUntil=0;e.castUntil=0;e.abilityClock=enemyAbilityProfile(state,e,e.phase).cycle;}
@@ -464,7 +479,9 @@ function towerActions(state,active,dt) {
     const choirs=cover.filter(t=>unitStats(state,t).ability==='haste_aura').map(t=>unitAuras(state,t).find(a=>a.id==='haste')?.haste||0),haste=(current?Math.max(0,...choirs):choirs.reduce((sum,value)=>sum+value,0))*overlap;
     u.cooldown-=dt*(1+haste);if(hasUnitEffect(s,'self_repair')&&b.time-u.lastHitAt>4)u.hp=Math.min(s.hp,u.hp+dt*s.hp*.025);
     const regen=local.filter(x=>x.aura.id==='regeneration').sort((a,c)=>c.aura.recovery-a.aura.recovery)[0];
-    if(regen&&u.hp<s.hp){const healed=Math.min(s.hp-u.hp,dt*s.hp*regen.aura.recovery);u.hp+=healed;const pulses=b.regenPulses||={};const pulse=pulses[u.uid]||={at:0,amount:0};pulse.amount+=healed;if(b.time>=pulse.at){emit(state,{type:'heal',actionKind:'regeneration',unit:regen.source.uid,targetId:u.uid,targetKind:'unit',...unitCenter(regen.source),tx:origin.x,tz:origin.z,amount:pulse.amount});pulse.at=b.time+1;pulse.amount=0;}}
+    if(regen&&u.hp<s.hp){const healed=Math.min(s.hp-u.hp,dt*s.hp*regen.aura.recovery);u.hp+=healed;
+      if(b.record)b.record.repairs[regen.source.uid]=(b.record.repairs[regen.source.uid]||0)+healed;
+      const pulses=b.regenPulses||={};const pulse=pulses[u.uid]||={at:0,amount:0};pulse.amount+=healed;if(b.time>=pulse.at){emit(state,{type:'heal',actionKind:'regeneration',unit:regen.source.uid,targetId:u.uid,targetKind:'unit',...unitCenter(regen.source),tx:origin.x,tz:origin.z,amount:pulse.amount});pulse.at=b.time+1;pulse.amount=0;}}
     if(hasUnitEffect(s,'slow_aura'))for(const e of b.enemies)if(!e.dead&&distance(origin,e)<=s.range)e.slow=Math.max(e.slow,.3*controlDuration);
     if(u.cooldown>0)continue;
     if(s.attack_kind==='support'){
@@ -476,7 +493,9 @@ function towerActions(state,active,dt) {
         });
         const t=targets[0];if(t){const overlap=supports.some(other=>other.hp>0&&other.uid!==u.uid&&(!current||other.type!==u.type)&&!b.disabled.includes(other.uid)&&supportInRange(state,other,t));let amount=s.attack*(1+(m.support_efficiency||0))*(overlap?1+(m.support_overlap||0):1);
           if(hasUnitEffect(s,'critical_repair')&&t.hp<unitStats(state,t).hp*.35)amount*=1.6;
-          const repair=(target,value,secondary=false)=>{const before=target.hp;target.hp=Math.min(unitStats(state,target).hp,target.hp+value);if(hasUnitEffect(s,'armor_repair'))target.armorBuffUntil=b.time+3;if(hasUnitEffect(s,'repair_shield'))target.repairShieldUntil=b.time+3;emit(state,{type:'heal',actionKind:'repair',stage:'release',ability:s.ability,effect:s.effect,targetId:target.uid,targetKind:'unit',...origin,tx:unitCenter(target).x,tz:unitCenter(target).z,unit:u.uid,amount:value,healed:target.hp-before,armorUntil:target.armorBuffUntil||0,secondary});};
+          const repair=(target,value,secondary=false)=>{const before=target.hp;target.hp=Math.min(unitStats(state,target).hp,target.hp+value);
+            if(b.record)b.record.repairs[u.uid]=(b.record.repairs[u.uid]||0)+(target.hp-before);
+            if(hasUnitEffect(s,'armor_repair'))target.armorBuffUntil=b.time+3;if(hasUnitEffect(s,'repair_shield'))target.repairShieldUntil=b.time+3;emit(state,{type:'heal',actionKind:'repair',stage:'release',ability:s.ability,effect:s.effect,targetId:target.uid,targetKind:'unit',...origin,tx:unitCenter(target).x,tz:unitCenter(target).z,unit:u.uid,amount:value,healed:target.hp-before,armorUntil:target.armorBuffUntil||0,secondary});};
           repair(t,amount);if(hasUnitEffect(s,'repair_link')&&targets[1])repair(targets[1],amount*.6,true);u.cooldown=s.rate;
         }
       }else {

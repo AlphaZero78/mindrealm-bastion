@@ -6,9 +6,9 @@
 }
 body.has-metal-flow .run-hud { background: transparent; }
 .command-rail {
-  --dial-size: 84px; --wing-height: 52px; --rail-height: 55px;
+  --dial-size: 84px; --wing-height: 57px; --rail-height: 58px;
   --edge-space: clamp(12px,2.2cqw,40px); --ear-space: clamp(9px,1.3cqw,24px);
-  --wing-metal: var(--paper-grain),linear-gradient(180deg,#4a5050 -12%,#252e30 15%,#192326 60%,#10191d 94%,#364247);
+  --wing-metal: linear-gradient(180deg,#243337,#17252b 78%,#162228);
   display: grid; grid-template-columns: minmax(0,1fr) var(--dial-size) minmax(0,1fr);
   align-items: start; position: relative; isolation: isolate; height: var(--rail-height);
   color: #eee6d6; font-family: var(--interface-face); background: var(--wing-metal);
@@ -24,18 +24,18 @@ body.has-metal-flow .run-hud { background: transparent; }
 .hud-identity { gap: 10px; }
 .hud-seal { width: 31px; height: 36px; object-fit: contain; filter: drop-shadow(0 2px 2px #03090c); }
 .hud-identity h1 { margin: 0; color: #e9e1cf; font: 700 clamp(14px,1.26cqw,20px)/1.2 var(--display-face); letter-spacing: .07em; white-space: nowrap; }
-.hud-position, .hud-echo { display: block; font: 11px/1.45 var(--interface-face); color: #c3c6b9; white-space: nowrap; }
+.hud-position, .hud-echo { display: block; font: 12px/1.55 var(--interface-face); color: #bac9c6; white-space: nowrap; }
 .hud-echo { color: #e7af87; }
-.hud-supplies { justify-content: flex-end; gap: clamp(14px,2.4cqw,41px); }
+.hud-supplies { justify-content: flex-end; gap: clamp(18px,2.6cqw,46px); }
 .command-rail .hud-resource { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 0 0 auto; white-space: nowrap; }
-.hud-resource > .control-glyph { width: 22px; height: 22px; color: #c9b28c; filter: sepia(.24) drop-shadow(0 1px 1px #02090c); }
+.hud-resource > .control-glyph { width: 22px; height: 22px; color: #c9b28c; filter: sepia(.38) brightness(1.18) drop-shadow(0 1px 1px #02090c); }
 .hud-resource strong { display: block; color: #f3ecdb; font: 650 21px/1 var(--digits); font-variant-numeric: lining-nums tabular-nums; }
 .hud-resource strong small { font-size: 12px; font-weight: 400; color: #c6c7b8; }
-.hud-caption { display: block; color: #d1d1c2; font: 11px/1.35 var(--interface-face); margin-top: 2px; }
+.hud-caption { display: block; color: #d1d1c2; font: 12px/1.3 var(--interface-face); margin-top: 3px; }
 .hud-resource[data-overloaded=true] :is(strong,.hud-caption) { color: #ffb28b; }
 .hud-experience { position: relative; min-width: 57px; margin-left: clamp(6px,1.2cqw,20px); }
 .hud-experience > small { display: flex; align-items: baseline; gap: .22em; height: 21px; padding-top: 3px; font: 600 15px/1 var(--digits); font-variant-numeric: lining-nums tabular-nums; color: #dbe6da; }
-.command-rail .xp-meter { position: absolute; bottom: .48em; left: 2.1em; width: calc(100% - 2.1em); height: 2px; margin: 0; background: #435251; }
+.command-rail .xp-meter { position:absolute; bottom:6px; left:29px; width:calc(100% - 29px); height:3px; margin:0; border-radius:4px; background:#50625f; }
 .command-rail .xp-meter::-webkit-progress-bar { background: #435251; }
 .command-rail .xp-meter::-webkit-progress-value { background: #a6c7b6; }
 .command-rail .xp-meter::-moz-progress-bar { background: #a6c7b6; }
@@ -133,24 +133,26 @@ body.has-metal-flow .run-hud { background: transparent; }
 
 .hud-tools,.hud-equipment,.hud-nav { gap: 5px; flex: none; }
 .hud-tools { gap: clamp(7px,1cqw,16px); margin-left: auto; }
-.hud-nav { padding-left: 9px; border-left: 1px solid #8e93816b; }
-.command-rail .hud-nav .icon-btn, .command-rail .item-belt > *, .command-rail .bag-trigger {
-  height: 33px; min-height: 0; border-radius: 50%; border: 1px solid #86908a88; color: #e8e5d8;
-  background: var(--paper-grain),linear-gradient(155deg,#3a4546,#202b30 61%,#172025);
-  box-shadow: inset 0 1px #e0e4d13d,inset 0 -2px #090f15ab,0 1px 2px #02080b80;
+.hud-nav { padding-left: 10px; border-left: 1px solid var(--rule); }
+.command-rail .hud-nav .icon-btn, .command-rail .bag-trigger, .command-rail .item-belt > * {
+  display: grid; place-items: center; min-height: 0; height: 34px; width: 34px;
+  color: #e8ece4; border: 1px solid transparent; border-radius: var(--round-control);
+  background: transparent; padding: 0; box-shadow: none;
 }
-.command-rail .hud-nav .icon-btn { width: 33px; display: grid; place-items: center; padding: 6px; }
-.hud-nav .control-glyph { width: 17px; height: 17px; }
-.command-rail .bag-trigger { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 9px; border-radius: 16px; font: 600 12px/1 var(--interface-face); white-space: nowrap; }
-.command-rail .bag-trigger .control-glyph { width: 16px; height: 16px; }
+.hud-nav .control-glyph { width: 20px; height: 20px; }
+.command-rail .bag-trigger {
+  width: auto; display: inline-flex; gap: 6px; align-items: center; padding-inline: 10px; white-space: nowrap;
+  box-shadow: var(--inset-light); border-color: var(--rule); background: #b2d8d211; font: 500 13px/1 var(--interface-face);
+}
+.command-rail .bag-trigger .control-glyph { width: 17px; height: 17px; }
 .command-rail .bag-trigger.danger { border-color: #e2a079; color: #ffd0ac; }
-.command-rail .item-belt { display: flex; gap: 3px; }
-.command-rail .item-belt > * { width: 29px; height: 29px; position: relative; display: grid; place-items: center; padding: 2px; }
-.command-rail .item-belt .item-empty { color: #acb6ad; border-style: solid; border-color: #63706a8c; background: #151e22; box-shadow: inset 1px 2px 4px #080d11,0 1px #c4bd9f35; font: 12px Georgia,serif; }
-.command-rail .item-belt small { bottom: -1px; right: 1px; background: #1c2528; border-radius: 5px; padding: 0 2px; color: #ffdf9d; }
+.command-rail .item-belt { display: flex; gap: 4px; align-items: center; margin-inline-end: 4px; }
+.command-rail .item-belt > * { width: 30px; height: 30px; padding: 2px; position: relative; border-color: var(--rule); background: #06111663; }
+.command-rail .item-belt .item-empty { color: #99acae; border: 1px dashed #bbcec447; font: 12px var(--digits); }
+.command-rail .item-belt small { bottom: -2px; right: -2px; background: #132025; border-radius: 5px; padding: 0 2px; color: #ffdf9d; }
 .command-rail button:focus-visible { outline: 2px solid #f2ca90; outline-offset: 2px; }
 @media(hover:hover) {
-  .command-rail button:hover { border-color: #e3c69b; color: #fff2d6; }
+  .command-rail :is(.hud-tools,.hud-nav) button:hover { background: #b4d1cc17; border-color: #e3c69b66; color: #fff2d6; box-shadow: var(--inset-light); }
 }
 .desk-rail { --dial-size: 54px; --wing-height: 42px; --rail-height: 42px; }
 .desk-medallion { display: grid; place-items: center; }
@@ -160,15 +162,9 @@ body.has-metal-flow .run-hud { background: transparent; }
 .battle-screen .dial-name { font-size: 9px; }
 .battle-screen .dial-readout small { font-size: 9px; }
 body.has-metal-flow .battle-commandbar { background: #202b30; border-bottom-color: #89948752; }
-.expedition-home .home-tools {
-  top: 0; padding: 5px 9px; gap: 4px; border-radius: 0 0 14px 14px;
-  background: var(--paper-grain),linear-gradient(#344043e8,#1a252be6);
-  border-bottom: 1px solid #a7a38a85; box-shadow: inset 0 -1px #dedfcb23,0 3px 7px #050c115c;
-}
-body.has-metal-flow .expedition-home .home-tools .btn { border-radius: 18px; background: transparent; border-color: transparent; color: #eee5cf; }
-body.has-metal-flow .expedition-home .home-tools .btn:is(:hover,:focus-visible) { border-color: #cbb88e; background: #253238; }
 
 @container(max-width:1180px) {
+  .command-rail .hud-caption { font-size: 11px; }
   .command-rail { --edge-space: 12px; --ear-space: 8px; }
   .hud-wing,.hud-tools,.hud-supplies { gap: 8px; }
   .hud-supplies { gap: clamp(10px,2cqw,26px); }
@@ -210,6 +206,8 @@ body.has-metal-flow .expedition-home .home-tools .btn:is(:hover,:focus-visible) 
   .hud-caption { font-size: 12px; }
   .hud-experience > small { font-size: 12px; height: 18px; padding-top: 2px; }
   .hud-identity .hud-seal { display: none; }
+  .command-rail .item-belt { gap: 2px; margin-right: 0; }
+  .command-rail .hud-nav .control-glyph { width: 17px; height: 17px; }
   .hud-echo { white-space: normal; max-width: 35px; }
   .hud-identity h1 { max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
   .hud-nav { padding-left: 4px; }
@@ -221,4 +219,25 @@ body.has-metal-flow .expedition-home .home-tools .btn:is(:hover,:focus-visible) 
 @media(forced-colors:active) {
   .spirit-dial,.command-rail .hud-nav button,.command-rail .bag-trigger { border: 1px solid ButtonText; }
   .dial-readout,.dial-name { color: CanvasText; }
+}
+/* During combat the resource readout shares the free space in the command
+   bar. On a two-line rail it fits beneath the dial, above the utility row. */
+.battle-screen { position:relative; }
+.battle-commandbar .spirit-notice:empty { display:none; }
+.battle-commandbar .spirit-loss { font-size:11px; gap:4px; padding:3px 6px; }
+.battle-commandbar .spirit-loss b { font-size:13px; }
+@container(min-width:1021px) {
+  .battle-commandbar .spirit-notice { position:static; flex:none; }
+  .battle-commandbar:has(.spirit-loss) .camera-controls .hint { display:none; }
+  .battle-commandbar:has(.spirit-loss:nth-child(2)) .field-order small { display:none; }
+}
+@container(min-width:1021px) and (max-width:1170px) {
+  .battle-commandbar:has(.spirit-loss:nth-child(3)) .arrival-progress { display:none; }
+  .battle-commandbar:has(.spirit-loss:nth-child(3)) .spirit-loss i { display:none; }
+  .battle-commandbar:has(.spirit-loss:nth-child(3)) { gap:9px; }
+}
+@container(max-width:1020px) {
+  .battle-screen[data-phase=battle] .expedition-rail { grid-template-rows:72px auto; }
+  .battle-commandbar .spirit-notice { top:52px; z-index:9; }
+  .battle-screen:has(.spirit-loss) .dial-name { opacity:0; }
 }

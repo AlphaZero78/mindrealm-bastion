@@ -2,6 +2,7 @@ import {bindChoicePreview} from './view/choice-preview.js';
 import {revealContent} from './view/interface-motion.js';
 import {bindRouteTrace} from './view/route-trace.js';
 import {readout} from './view/readouts.js';
+import {routeFacts} from './field-report.js';
 import {availableNodes} from './core/state.js';
 import {messengers,relics} from './core/content.js';
 import {escapeHTML as e,labels,icon,contentIcon} from './ui.js';
@@ -52,8 +53,8 @@ export function routeBody(state,practice=false){
   return `<div class="journey">
     <header class="journey-head"><div class="journey-title"><span>${practice?'引导练习':chapters[state.act]}</span><h2>${e(map.name)}</h2></div>
       <div class="journey-position"><strong>${readout('route-layer',floor+1,'two')}</strong><span>/ ${two(map.floors)} 层</span></div>
-      <div class="route-tools">${practice?'':`<button class="route-locate" type="button" data-action="boss-intel">${mark('boss')}本幕首领情报</button>`}
-        <button class="route-locate" type="button" data-route-locate>${mark('locate')}当前位置</button></div></header>
+      <div class="route-tools">${practice?'':`<button class="route-locate" type="button" data-action="boss-intel" aria-label="本幕首领情报">${mark('boss')}<span class="route-boss-label"><span>本幕</span>首领情报</span></button>`}
+        <button class="route-locate" type="button" data-route-locate aria-label="回到当前位置" title="回到当前位置">${mark('locate')}<span>当前位置</span></button></div></header>
     <div class="journey-layout"><div class="route-reader-canvas">
       <div class="map-scroll interactive" id="map-scroll" aria-label="分支路线，从左向右推进"><div class="route-map" style="width:${width}px">
         <div class="route-frontier" style="left:${column(floor)}px"><span>可前往</span></div>
@@ -80,7 +81,7 @@ export function mapDetail(state,id,pinned=false,reachable=reachableRouteNodes(st
   const can=availableNodes(state).some(n=>n.id===id),type=typeOf(node),status=node.completed?'已完成':can?'可前往':reachable.has(id)?'后续可达':'当前路线不可达';
   const next=map.nodes.filter(n=>node.next.includes(n.id)).sort((a,b)=>a.lane-b.lane);
   return `<header class="route-detail-heading"><div class="route-type-badge">${icon(type)}</div><div><small>第 ${two(node.floor+1)} 层 · 第 ${node.lane+1} 道</small><h3>${labels[type]}</h3></div></header>
-  <p class="reader-status">${pinned&&can?'已选定 · 可前往':status}</p><dl class="route-facts"><div><dt>风险</dt><dd>${e(node.risk)}</dd></div><div><dt>收益</dt><dd>${e(node.reward)}</dd></div>
+  <p class="reader-status">${pinned&&can?'已选定 · 可前往':status}</p><dl class="route-facts">${routeFacts(state,node)}
   <div><dt>后续去向</dt><dd class="route-exits">${next.map(n=>`<span>${n.lane<node.lane?'↗':n.lane>node.lane?'↘':'→'} ${labels[typeOf(n)]} · 第 ${n.lane+1} 道</span>`).join('')||'本幕终点'}</dd></div></dl>
   ${can&&pinned?`<button type="button" class="btn route-commit primary" data-action="enter" data-id="${e(id)}">进入节点 ${mark('arrow')}</button>`:`<small class="route-entry-hint">${can?'点击地图上的节点选定路线':status}</small>`}`;
 }
@@ -101,7 +102,7 @@ export function bindJourney(root,state,previous){
   const departure=nodes.find(node=>node.completed&&node.floor===floor-1)?.id||(nexus?'nexus':null);
   const trace=bindRouteTrace(sc.querySelector('.connections'),origins,departure,frontier,reachable,reduced);
   const clampLeft=x=>Math.max(0,Math.min(sc.scrollWidth-sc.clientWidth,x));
-  const currentColumn=()=>column(availableNodes(state)[0]?.floor??state.floor)-sc.clientWidth*.25;
+  const currentColumn=()=>floor===0?0:column(floor)-Math.max(sc.clientWidth*.25,gap+45);
   function stop(){cancelAnimationFrame(animation);animation=0;}
   function advance(time){
     const dt=Math.min(64,Math.max(1,time-lastFrame));lastFrame=time;

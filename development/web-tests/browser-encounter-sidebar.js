@@ -5,6 +5,7 @@ async page=>{
  const idle=()=>page.waitForFunction(()=>{const q=window.__mindrealm;return q&&!q.transitions.active&&!q.dialogs.active&&q.dialogs.animations.size===0;});
  const click=async selector=>{await idle();await page.locator(selector).first().click();await idle();};
  try{
+  await page.setViewportSize({width:320,height:568});
   await page.reload();await idle();
   const expected=await page.evaluate(async()=>{
    const q=window.__mindrealm,R=await import('/web/core/state.js'),B=await import('/web/core/battle.js'),C=await import('/web/core/content.js');let state,plan;
@@ -26,8 +27,13 @@ async page=>{
   await first.hover();check(!await page.locator('.gate-roster:visible').count(),'hover keeps the roster folded');
   await first.focus();await first.press('Enter');await page.waitForSelector('.gate-roster:visible');
   await second.click();check(await page.locator('.gate-roster:visible').count()===1&&await first.getAttribute('aria-expanded')==='false','switching gates leaves one local panel');
+  const gatesAccessible=()=>toggles.evaluateAll(buttons=>buttons.filter(b=>b.offsetWidth).every(b=>{
+   const r=b.getBoundingClientRect();
+   return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  }));
+  check(await gatesAccessible(),'a narrow side roster leaves its neighbouring entrances reachable');
   await second.press('Escape');check(!await page.locator('.gate-roster:visible').count(),'Escape closes the roster without leaving preparation');
-  for(const [width,height,scale] of [[1440,900,1],[960,540,1],[960,700,1.5]]){
+  for(const [width,height,scale] of [[320,568,1],[1440,900,1],[960,540,1],[960,700,1.5]]){
    await page.setViewportSize({width,height});
    await page.evaluate(scale=>{const q=window.__mindrealm;q.getSettings().uiScale=scale;q.render();q.field.frameBoard();},scale);await idle();
    const open=page.locator('.entry-intel:not([hidden]) .gate-toggle').first();
@@ -37,10 +43,12 @@ async page=>{
     const f=window.__mindrealm.field,g=f.state.terrain.entries.find(g=>g.id===el.dataset.entry),base=f.project(g.x+.5,g.z+.5,f.heightAt(g.x,g.z)),point=f.project(g.x+.5,g.z+.5,f.heightAt(g.x,g.z)+1.65);
     return {id:g.id,width:innerWidth,panelFits:p.left>=vp.left-.6&&p.right<=vp.right+.6&&p.top>=vp.top-.6&&p.bottom<=vp.bottom+.6,above:b.bottom<vp.top+base.y,dx:Math.abs(b.x+b.width/2-vp.left-point.x),position:[b.x,b.y],scrollable:el.querySelector('.gate-roster').scrollHeight>=p.height/Math.max(1,window.__mindrealm.getSettings().uiScale)-2};
    });
+   check(await gatesAccessible(),'each entrance remains clickable at '+width+'/'+scale);
    const firstLayout=await measure();check(firstLayout.panelFits&&firstLayout.above&&firstLayout.dx<3,'button follows its pylon and roster fits at '+width+'/'+scale);layouts.push(firstLayout);
    await page.screenshot({path:'output/playwright/entrance-'+width+'-'+height+'.jpg',type:'jpeg',quality:82});
    await page.evaluate(()=>{const f=window.__mindrealm.field;f.rotate(.24);f.zoom('in');});
    await page.waitForFunction(([oldX,oldY])=>{const r=document.querySelector('.entry-intel.expanded .gate-toggle')?.getBoundingClientRect();return r&&(Math.abs(r.x-oldX)>1||Math.abs(r.y-oldY)>1);},firstLayout.position);
+   check(await gatesAccessible(),'rotating does not cover a different entrance at '+width+'/'+scale);
    const after=await measure();check(after.panelFits&&after.dx<3,'expanded marker tracks rotated and zoomed camera');
    await page.locator('.gate-roster:visible .entry-enemy').first().click();
    check(await page.locator('#dialog-title').isVisible(),'enemy details remain accessible from the gate');

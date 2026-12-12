@@ -60,6 +60,35 @@ export function entranceMarkers(state,plan){
 }
 
 // Reuse the battlefield projection, including its internal resolution and the HUD's CSS zoom.
+// Fit the roster next to its marker, leaving every other marker clickable.
+// A column may be split into several vertical gaps by the other entrances.
+function rosterBox(anchor,buttons,w,h){
+ const {left,right,top}=anchor,center=(left+right)/2,gap=4,width=Math.min(250,w-2*gap);
+ const columns=[
+  {x:right+gap,width:Math.min(width,w-right-2*gap),outer:center>=w/2},
+  {x:Math.max(gap,left-width-gap),width:Math.min(width,left-2*gap),outer:center<w/2},
+  {x:Math.max(gap,Math.min(w-width-gap,center-width/2)),width}
+ ];
+ let best;
+ for(const column of columns){
+  const {x,width}=column;
+  if(width<Math.min(172,w-2*gap))continue;
+  const obstacles=buttons.filter(b=>b.left<x+width+gap&&b.right>x-gap).sort((a,b)=>a.top-b.top);
+  let start=gap;
+  for(const stop of [...obstacles,{top:h,bottom:h}]){
+   const height=Math.min(312,stop.top-gap-start);
+   if(height>0){
+    const y=Math.max(start,Math.min(stop.top-gap-height,top));
+    const detached=Math.max(0,top-y-height,y-anchor.bottom);
+    const score=width*height-detached*140+(column.outer?5000:0);
+    if(!best||score>best.score)best={x,y,width,height,score};
+   }
+   start=Math.max(start,stop.bottom+gap);
+  }
+ }
+ return best;
+}
+
 export function bindEntranceMarkers(layer,field,openId=null){
  if(!layer)return null;
  const gates=new Map(entriesOf(field.state).map(entry=>[entry.id,entry]));
@@ -80,31 +109,33 @@ export function bindEntranceMarkers(layer,field,openId=null){
   const key=[c.x,c.z,c.yaw,c.scale,c.width,c.height,w,h,field.state.terrain.revision].join('/');
   if(lastCamera===key)return;
   lastCamera=key;
+  // Reserve the HTML badges in the canvas label solver. Both use the same
+  // projection, even when the interface has a different zoom from the field.
+  const occupied=field.entranceRects=[],buttons=[];
+  const reserve=(x,y,width,height)=>occupied.push({
+    left:x*c.width/w,right:(x+width)*c.width/w,top:y*c.height/h,bottom:(y+height)*c.height/h
+  });
   for(const marker of markers){
-   const {gate,element,button,panel}=marker,x=gate.x+.5,z=gate.z+.5,ground=field.heightAt(gate.x,gate.z);
+   const {gate,element,button}=marker,x=gate.x+.5,z=gate.z+.5,ground=field.heightAt(gate.x,gate.z);
    const base=field.p(x,z,ground),top=field.p(x,z,ground+1.65);
    const visible=base.x>=0&&base.x<=c.width&&base.y>=0&&base.y<=c.height;
    element.hidden=!visible;
    if(!visible){if(opened===marker)select(null);continue;}
    const half=button.offsetWidth/2,buttonHeight=button.offsetHeight;
-   const left=Math.max(half+3,Math.min(w-half-3,top.x*w/c.width));
-   const bottom=Math.max(buttonHeight+4,Math.min(h-3,top.y*h/c.height-3));
-   element.style.transform=`translate(${Math.round(left)}px,${Math.round(bottom)}px)`;
-   if(opened!==marker)continue;
-   const width=Math.min(236,w-8),above=bottom-buttonHeight-8;
-   const leftSpace=left-half-8,rightSpace=w-left-half-8;
-   if(above<128&&Math.max(leftSpace,rightSpace)>=160){
-    // At the top edge, put the list beside the badge so arrivals stay visible below it.
-    const right=rightSpace>=leftSpace,sideWidth=Math.min(width,right?rightSpace:leftSpace),height=Math.min(272,h-8);
-    panel.style.width=`${sideWidth}px`;panel.style.left=`${right?half+4:-half-sideWidth-4}px`;
-    panel.style.maxHeight=`${height}px`;panel.style.top=`${Math.max(4,Math.min(h-height-4,bottom-buttonHeight))-bottom}px`;panel.style.bottom='auto';
-   }else{
-    const up=above>=100||above>=h-bottom-8;
-    panel.style.width=`${width}px`;panel.style.left=`${Math.max(4,Math.min(w-width-4,left-width/2))-left}px`;
-    panel.style.maxHeight=`${Math.max(1,Math.min(272,up?above:h-bottom-8))}px`;
-    panel.style.top=up?'auto':'4px';panel.style.bottom=up?`${buttonHeight+4}px`:'auto';
-   }
+   const left=Math.round(Math.max(half+3,Math.min(w-half-3,top.x*w/c.width)));
+   const bottom=Math.round(Math.max(buttonHeight+4,Math.min(h-3,top.y*h/c.height-3)));
+   element.style.transform=`translate(${left}px,${bottom}px)`;
+   buttons.push({marker,left:left-half,right:left+half,top:bottom-buttonHeight,bottom});
+   reserve(left-half,bottom-buttonHeight,half*2,buttonHeight);
   }
+  if(!opened)return;
+  const anchor=buttons.find(b=>b.marker===opened),panel=opened.panel;
+  const box=rosterBox(anchor,buttons,w,h);
+  if(!box){select(null);return;}
+  const center=(anchor.left+anchor.right)/2;
+  panel.style.width=`${box.width}px`;panel.style.maxHeight=`${box.height}px`;
+  panel.style.left=`${box.x-center}px`;panel.style.top=`${box.y-anchor.bottom}px`;
+  reserve(box.x,box.y,panel.offsetWidth,panel.offsetHeight);
  }
  select(markers.find(marker=>marker.gate.id===openId)||null);
  return {position,get openId(){return opened?.gate.id;},

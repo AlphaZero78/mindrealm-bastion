@@ -5,6 +5,7 @@ import { CURRENT_DIFFICULTY_REVISION, MAX_PRESSURE, MAX_ECHO, normalizeDifficult
 import {unitFootprint} from './rules.js';
 import {items,ensureInventory,MAX_CAPACITY,MAX_ITEM_CAPACITY} from './inventory.js';
 import {ensureShopStock,ensureNexus} from './state.js';
+import {validRecovery,recoveryGoal,recoveryProgress} from './field-recovery.js';
 
 const clone = value => JSON.parse(JSON.stringify(value));
 const defaults = () => ({ version: 2, fragments: 0, unlockedPressure: 0, runs: 0, wins: 0, settledRuns: [], discoveries: { towers: [], enemies: [], relics: [], talents: [], archives: [] }, unlockedArchives: [], unlockedContent: [] });
@@ -19,6 +20,18 @@ const numericTree = value => typeof value === 'number' ? finite(value) : value =
 const record = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const validCell = c => record(c) && Number.isInteger(c.h) && c.h >= 0 && c.h <= 4 && Number.isInteger(c.ramp) && c.ramp >= -1 && c.ramp <= 3 && typeof c.protected === 'boolean';
 const validDiscoveries = d => d && idsIn(d.towers, towers) && idsIn(d.enemies, enemies) && idsIn(d.relics, relics) && idsIn(d.talents, talents) && idsIn(d.archives, Object.fromEntries(Object.values(enemies).filter(e => e.kind === 'boss').map(e => [e.id, e])));
+function validBattleReport(report,maps){
+  if(!record(report)||!Number.isInteger(report.act)||!record(report.score)||!Array.isArray(report.units))return false;
+  const node=maps[report.act]?.get(report.nodeId);
+  if(!node||report.floor!==node.floor||typeof report.won!=='boolean'||typeof report.achieved!=='boolean')return false;
+  if(!finite(report.focus)||!['time','pressure','drain','breach','restored'].every(k=>nonnegative(report[k])))return false;
+  if(!['melee','ranged','high','spare','far','quiet','kills','breaches','broken'].every(k=>nonnegative(report.score[k])))return false;
+  const goal=recoveryGoal(report,node);
+  if(report.goal!==(goal?.id||null)||report.achieved!==!!(report.won&&goal&&recoveryProgress(goal,report.score).met))return false;
+  return report.units.every(u=>record(u)&&/^u[1-9]\d*$/.test(u.uid)&&idIn(u.type,towers)&&[1,2,3].includes(u.tier)&&
+    [null,'A','B'].includes(u.branch)&&['taken','deflected'].every(k=>u[k]===undefined||nonnegative(u[k]))&&
+    ['x','z','hp','maxHp','damage','shield','repaired','hits'].every(k=>nonnegative(u[k])));
+}
 function validRun(state) {
   if (!state || state.version !== 2 || !numericTree(state) || typeof state.seed !== 'string' || !['map', 'prep', 'reward', 'node', 'nexus', 'interlude', 'won', 'lost'].includes(state.phase)) return false;
   // Earlier v2 runs have no revision: keep their original balance and payload.
@@ -52,11 +65,13 @@ function validRun(state) {
     mapNodes.push(nodes);
     if (nodes.size !== map.nodes.length) return false;
     for (const node of map.nodes) {
+      if(node.recovery!==undefined&&!validRecovery(node.recovery))return false;
       if (typeof node.id !== 'string' || !Number.isInteger(node.floor) || node.floor < 0 || node.floor >= acts[i].floors) return false;
       if (!Number.isInteger(node.lane) || node.lane < 0 || node.lane > 4 || !['battle', 'elite', 'camp', 'workshop', 'shop', 'treasure', 'event', 'unknown', 'boss'].includes(node.type)) return false;
       if (!distinct(node.next) || !node.next.every(id => nodes.get(id)?.floor === node.floor + 1)) return false;
     }
   }
+  if(state.lastReport!==undefined&&!validBattleReport(state.lastReport,mapNodes))return false;
   if (!idsIn(state.relics, relics) || !idsIn(state.talents, talents) || !state.stats || !Array.isArray(state.rewardQueue) || !distinct(state.nextNodes)) return false;
   if(state.nexus!==undefined&&(!Array.isArray(state.nexus)||state.nexus.length!==3||!state.nexus.every((room,act)=>record(room)&&room.act===act&&idIn(room.messenger,messengers)&&messengers[room.messenger].act===act&&distinct(room.options)&&room.options.length===3&&room.options.every(id=>messengers[room.messenger].gifts.some(g=>g.id===id))&&typeof room.skipped==='boolean'&&(room.choice===null||room.options.includes(room.choice)&&state.relics.includes(room.choice)&&!room.skipped&&act<=state.act))))return false;
   if(state.phase==='nexus'&&(!state.nexus||state.nexus[state.act].choice||state.nexus[state.act].skipped||state.floor!==-1||state.currentNode||state.rewardQueue.length))return false;
@@ -89,6 +104,12 @@ function validRun(state) {
     if (!['unit', 'relic', 'talent', 'upgrade','item'].includes(reward.kind) || !distinct(reward.options) || !reward.options.length || reward.options.length > 3) return false;
     const catalog = {item:items,unit:towers,relic:relics,talent:talents}[reward.kind];
     const validOption = id => catalog ? idIn(id,catalog) : typeof id === 'string' && /^[^:]+:[AB]$/.test(id) && uids.has(id.split(':')[0]);
+    if(reward.recoveryBatch!==undefined){
+      const index=reward.recoveryBatch;
+      if(reward.kind!=='unit'||![0,1].includes(index)||state.rewardQueue[0]!==reward||reward.options.length!==3||
+         !state.lastReport?.achieved||state.lastReport.nodeId!==node?.id||reward.reserves?.length!==6||
+         !reward.options.every((id,i)=>id===reward.reserves[index*3+i]))return false;
+    }
     if (!reward.options.every(validOption) || reward.reserves && (!distinct(reward.reserves) || !reward.reserves.every(validOption))) return false;
   }
   return true;

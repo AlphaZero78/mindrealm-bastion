@@ -116,6 +116,28 @@ export function syncRails(root,previous=null){
   }
 }
 
+// Route vertical mouse wheels only while this shelf overflows. Horizontal
+// trackpad gestures, Shift+wheel and browser zoom retain their native behavior.
+export function bindWarehouse(row){
+  if(!row)return;
+  row.addEventListener('wheel',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||!event.deltaY||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+    if(row.scrollWidth<=row.clientWidth)return;
+    event.preventDefault();
+    const unit=event.deltaMode===1?18:event.deltaMode===2?row.clientWidth:1;
+    const delta=event.deltaY*unit;
+    row.scrollBy({left:delta,behavior:Math.abs(delta)>=45&&allowsMotion(row)?'smooth':'instant'});
+  },{passive:false});
+  row.addEventListener('keydown',event=>{
+    if(event.ctrlKey||event.metaKey||event.altKey||!event.target.matches('.unit-card'))return;
+    const card=event.target;
+    const next={ArrowLeft:card.previousElementSibling,ArrowRight:card.nextElementSibling,Home:row.firstElementChild,End:row.lastElementChild}[event.key];
+    if(!next?.matches?.('.unit-card'))return;
+    event.preventDefault();next.focus({preventScroll:true});
+    next.scrollIntoView({block:'nearest',inline:'nearest',behavior:allowsMotion(row)?'smooth':'instant'});
+  });
+}
+
 const scrollAreas=['.content-screen','.node-content','.debrief-scroll','.warehouse-row','.battle-sidebar','.battle-dock','.route-inspector'];
 const tradeCards='.service-unit[data-unit],.shop-product,.shop-service,.unit-card,.market-balance,.choice-card:has([data-action="unlock-content"])';
 function controlKey(element){

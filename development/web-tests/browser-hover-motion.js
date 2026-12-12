@@ -117,5 +117,33 @@ async page=>{
   await idle();await node(next).hover();await settled(ids.lower,next);
   await node(ids.upper).hover();
   check(!await page.locator('.route-trace[data-target],.route-ink[d]').count()&&(await page.locator('#route-tooltip').innerText()).includes('当前路线不可达'),'an unchosen earlier station has no arrow, even though it has an incoming edge');
+  // Measure drawn seals, captions and buttons with the same scaled layout the player uses.
+  for(const [width,height] of [[960,540],[320,568]]){
+    await page.setViewportSize({width,height});
+    await page.evaluate(async()=>{
+      const R=await import('/web/core/state.js'),s=R.newRun('shieldRoute1');
+      R.chooseNexus(s,s.nexus[0].options[0]);__mindrealm.loadState(s);
+    });
+    await click('.map-node.available');
+    check(await page.evaluate(()=>{
+      const bounds=s=>document.querySelector(s).getBoundingClientRect();
+      const panel=bounds('.route-inspector'),button=bounds('.route-commit'),ruler=bounds('.route-ruler');
+      const labels=[...document.querySelectorAll('.map-node.available .route-node-label')].map(e=>e.getBoundingClientRect());
+      const seals=[...document.querySelectorAll('.map-node.available .route-symbol')].map(e=>e.getBoundingClientRect());
+      return button.bottom<=panel.bottom&&button.top>=panel.top&&labels.length>1&&labels.every(a=>a.bottom<=ruler.top&&
+        seals.every(b=>a.top>=b.bottom||a.bottom<=b.top));
+    }),'route captions and pinned action fit at '+width);
+    await click('.route-commit');
+    await page.evaluate(async()=>{
+      const R=await import('/web/core/state.js'),s=__mindrealm.getState();
+      R.finishBattle(s,{won:true});__mindrealm.loadState(s);
+    });
+    await idle();
+    check(await page.locator('.choice-card').evaluateAll(cards=>cards.length===3&&cards.every(card=>{
+      const art=card.querySelector('.choice-art .sprite').getBoundingClientRect(),title=card.querySelector('h3').getBoundingClientRect();
+      const claim=card.querySelector('[data-action=reward]').getBoundingClientRect();
+      return art.width>30&&(art.bottom<=title.top||art.right<=title.left)&&(innerWidth<700||claim.bottom<=innerHeight);
+    })),'reward portraits stay clear of titles and actions at '+width);
+  }
   return {checks,framesOnFirstBend:middle.length,tangentErrorDegrees:Math.max(...middle.map(f=>f.angleErr))*180/Math.PI,firstFifthMs:Math.round(when(.2)-when(.01)),middleFifthMs:Math.round(when(.6)-when(.41)),lastFifthMs:Math.round(when(.99)-when(.8)),forkLength:low,scaledTipGap:fit};
 }

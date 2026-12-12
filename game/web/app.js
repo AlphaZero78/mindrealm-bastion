@@ -1,6 +1,6 @@
 import * as Run from './core/state.js';
 import * as Rules from './core/rules.js';
-import {makeEncounter,startBattle,stepBattle,itemPreview,useItem} from './core/battle.js';
+import {makeEncounter,startBattle,stepBattle,itemPreview,useItem,currentResistance} from './core/battle.js';
 import {items,inventoryStatus,discardUnits,discardItem} from './core/inventory.js';
 import {inventoryBody,itemArt} from './inventory-view.js';
 import {eventEffectRows,revealEvent,refreshEventScene} from './event-view.js';
@@ -10,7 +10,7 @@ import {controlIcon as mark} from './view/control-icons.js';
 import {selectGift} from './nexus-view.js';
 import {bindJourney} from './route-view.js';
 import {bindChoicePreview} from './view/choice-preview.js';
-import {bridgeFieldFrame,fadeDepartingPanel,filterArchive,finishInterfaceMotion,matchingControl,railPositions,rememberPage,restorePage,revealContent,syncRails} from './view/interface-motion.js';
+import {bindWarehouse,bridgeFieldFrame,fadeDepartingPanel,filterArchive,finishInterfaceMotion,matchingControl,railPositions,rememberPage,restorePage,revealContent,syncRails} from './view/interface-motion.js';
 import {playActEntry} from './act-transition-view.js';
 import {unitEffectText} from './core/unit-details.js';
 import * as Catalog from './core/content.js';
@@ -28,8 +28,9 @@ import {updateTutorialGuide,updateTutorialTargets} from './tutorial-view.js';
 import {MetalFlowBackground} from './view/metal-flow.js';
 import {PVPlayer,PV_ASSETS} from './pv-player.js';
 import * as Screens from './screens.js';
+import {updateOrder,orderDetails,preflight,reportLink,reportBody} from './field-report.js';
+import {growthDialog,growthBranches,materialWarning,positionLabel} from './growth-view.js';
 import {bindEntranceMarkers,enemyBrief} from './encounter-view.js';
-import {bindPlacementNote} from './view/placement-note.js';
 import {ReadoutMotion,readout} from './view/readouts.js';
 import {SpiritFeedback} from './view/spirit-feedback.js';
 import {icon,contentIcon,escapeHTML as e,labels,n,sprite,historyLabel} from './ui.js';
@@ -136,7 +137,7 @@ function updateInteraction(){const locked=interactionLocked();app.inert=locked||
 function sceneIdentity(){
  if(screen!=='run')return screen==='codex'?`${screen}:${ctx.codexTab}`:screen;
  const reward=state?.rewardQueue?.[0],event=state?.phase==='node'?state.currentNode?.eventData:null;
- return JSON.stringify([screen,state?.seed,state?.phase,state?.act,state?.currentNode?.id,state?.stats.completedNodes,state?.phase==='reward'?[state.rewardQueue.length,reward?.kind,reward?.options]:null,event?[event.id,event.outcome?.index??null]:null]);
+ return JSON.stringify([screen,state?.seed,state?.phase,state?.act,state?.currentNode?.id,state?.stats.completedNodes,state?.phase==='reward'?[state.rewardQueue.length,reward?.kind,reward?.recoveryBatch===undefined?reward?.options:reward.reserves]:null,event?[event.id,event.outcome?.index??null]:null]);
 }
 function deploymentUnit(){const u=state?.units.find(u=>u.uid===ctx.deployUid);return u?{...u,rotation:ctx.deployRotation}:null;}
 function displayState(){return ctx.terrainBatch?.trial||state;}
@@ -145,7 +146,7 @@ function terrainDirection(cell){
  const world=displayState(),dirs=Rules.rampDirections(world,cell.x,cell.z),existing=Rules.cellAt(world,cell.x,cell.z)?.ramp;
  return [cell.rampSide,existing,ctx.direction].find(d=>dirs.includes(d))??dirs[0]??ctx.direction;
 }
-function activeSelection(){return {unit:deploymentUnit(),selectedUid:ctx.selectedUid,terrainTool:ctx.terrainTool,brush:ctx.brush,direction:terrainDirection(ctx.hover),preview:ctx.preview,previewOrigin:modalRoot.children.length?ctx.hover:null,reducedMotion:settings.reducedMotion};}
+function activeSelection(){return {unit:deploymentUnit(),practice:!!tutorialSession,selectedUid:ctx.selectedUid,terrainTool:ctx.terrainTool,brush:ctx.brush,direction:terrainDirection(ctx.hover),preview:ctx.preview,previewOrigin:modalRoot.children.length?ctx.hover:null,reducedMotion:settings.reducedMotion};}
 function bindReadouts(previousKind){
  const reduced=settings.reducedMotion||motionPreference.matches;
  const scope=screen==='run'?state:profile;
@@ -244,12 +245,12 @@ function render(fieldChanged=false){
  field.setEncounter?.(encounter);
  entranceIntel=bindEntranceMarkers(app.querySelector('.gate-markers'),field,changing?null:entranceIntel?.openId);
  field.hasEntranceMarkers=!!entranceIntel;
- field.placementNote=bindPlacementNote(app.querySelector('.placement-note'),field);
  field.setSelection(battle?activeSelection():{});
  updateInteraction();
  audio.setScene(screen==='run'?state.phase:screen);audio.update({danger:state?.battle?.danger||0,boss:state?.currentNode?.type==='boss',paused:state?.phase==='battle'&&(ctx.paused||screen!=='run')});
  applyScale(priorRails,battle&&!changing,fieldChanged===true);
  const drawer=app.querySelector('#footer-drawer:not([hidden])');
+ bindWarehouse(drawer?.querySelector('.warehouse-row'));
  if(battle&&!changing&&drawer?.dataset.contents!==priorDrawer)revealContent(drawer||app.querySelector('.dock-toolbar'));
  routeReader=state?.phase==='map'&&screen==='run'?bindJourney(app,state,changing?null:priorRoute):null;
  restorePage(app,oldPage);bindReadouts(previousView?.kind);updateHud();updatePlacementStatus();
@@ -418,6 +419,7 @@ function cancelSelection(){
  clearTimeout(toastTimer);toastNode.className='';clearInput();
  if(wasEditing)ctx.toolTab='units';
  if(visibleBattle()){
+  for(const card of app.querySelectorAll('.unit-card.selected')){card.classList.remove('selected');card.setAttribute('aria-pressed','false');}
   fadeDepartingPanel(app.querySelector('.battle-sidebar:has(#inspector>*)'),transitions);
   if(wasEditing)renderDock();
   else{app.querySelector('#inspector').replaceChildren();applyScale(null,true);}
@@ -425,13 +427,20 @@ function cancelSelection(){
  audio.play('cancel');
 }
 function renderDock(){fadeDepartingPanel(app.querySelector('.battle-dock'),transitions);render();}
-function startNew(){
- modal('开始新的远征',`<div class="expedition-setup"><div class="setup-level"><output data-pressure-value aria-hidden="true">${readout('setup-pressure',0,'two')}</output><div><span>本次远征</span><h3>控制压力</h3></div><select id="pressure-input" aria-label="控制压力" hidden>${Screens.pressureOptions(profile.unlockedPressure)}</select></div><p class="setup-resources">开局拥有 ${readout('starting-spirit',difficultyProfile(0).startingSpirit)} 精神稳定、99 专注和 ${readout('starting-bandwidth',difficultyProfile(0).startingBandwidth)} 带宽。</p>${Screens.pressurePreviewLevels(profile.unlockedPressure)}<div class="field"><label for="seed-input">远征种子</label><div class="seed-entry"><input id="seed-input" maxlength="64" value="${createRunSeed()}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="seed-help"><button type="button" class="btn" data-random-seed>重新随机</button></div><small id="seed-help">可输入自己的种子，相同种子与规则会生成相同的战场和路线。</small></div>${store.has()?'<div class="danger-line">开始后将替换当前远征。图鉴、碎片和已解锁的难度会保留。</div>':''}</div>`,[{text:'取消'},{text:'开始远征',primary:true,run:()=>{const seed=document.querySelector('#seed-input').value.trim()||createRunSeed(),pressure=normalizeDifficulty(Number(document.querySelector('#pressure-input').value));if(pressure>normalizeDifficulty(profile.unlockedPressure)){toast('请先通关已开放的压力等级。',true);return false;}state=Run.newRun(seed,pressure,profile);clearInput();ctx.paused=false;ctx.speed=1;ctx.mapHover=null;screen='run';save();render();}}]);
+function startNew(retry=null){
+ const seed=retry?.seed||createRunSeed();
+ const level=retry?Math.min(normalizeDifficulty(retry),normalizeDifficulty(profile.unlockedPressure)):0;
+ const rules=difficultyProfile(level);
+ modal(retry?'同种子再战':'开始新的远征',`<div class="expedition-setup"><div class="setup-level"><output data-pressure-value aria-hidden="true">${readout('setup-pressure',level,'two')}</output><div><span>本次远征</span><h3>控制压力</h3></div><select id="pressure-input" aria-label="控制压力" hidden>${Screens.pressureOptions(profile.unlockedPressure,level)}</select></div><p class="setup-resources">开局拥有 ${readout('starting-spirit',rules.startingSpirit)} 精神稳定、99 专注和 ${readout('starting-bandwidth',rules.startingBandwidth)} 带宽。</p>${Screens.pressurePreviewLevels(profile.unlockedPressure)}<div class="field"><label for="seed-input">远征种子</label><div class="seed-entry"><input id="seed-input" maxlength="64" value="${e(seed)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="seed-help"><button type="button" class="btn" data-random-seed>重新随机</button></div><small id="seed-help">可输入自己的种子，相同种子与规则会生成相同的战场和路线。</small></div>${store.has()?'<div class="danger-line">开始后将替换当前远征。图鉴、碎片和已解锁的难度会保留。</div>':''}</div>`,[{text:'取消'},{text:'开始远征',primary:true,run:()=>{const seed=document.querySelector('#seed-input').value.trim()||createRunSeed(),pressure=normalizeDifficulty(Number(document.querySelector('#pressure-input').value));if(pressure>normalizeDifficulty(profile.unlockedPressure)){toast('请先通关已开放的压力等级。',true);return false;}state=Run.newRun(seed,pressure,profile);clearInput();ctx.paused=false;ctx.speed=1;ctx.mapHover=null;screen='run';save();render();}}]);
  modalRoot.querySelector('[data-random-seed]').addEventListener('click',()=>{const input=modalRoot.querySelector('#seed-input');input.value=createRunSeed();input.focus();input.select();});
 }
-function selectUnit(uid,move=false,inspect=true,glideField=true){if(!tutorialPermit('select-unit',{uid}))return;const u=state?.units.find(x=>x.uid===uid);if(!u)return;if(ctx.terrainBatch){toast('先确认或取消地形草稿，再选择构造。',true);return;}ctx.selectedUid=uid;ctx.inspectUnit=inspect;ctx.deployRotation=u.rotation||0;ctx.terrainTool=null;ctx.toolTab='units';ctx.deployUid=state.phase==='prep'&&u.hp>0&&(u.x===null||move)?uid:null;ctx.preview=null;if(visibleBattle()){const panel=document.querySelector('#inspector'),prior=panel.querySelector('[data-unit-id]')?.dataset.unitId;panel.innerHTML=Screens.inspector(state,ctx);bindReadouts();applyScale(null,glideField);if(ctx.inspectUnit&&prior!==uid)revealContent(panel);field.setSelection(activeSelection());for(const card of app.querySelectorAll('.unit-card'))card.classList.toggle('selected',card.dataset.uid===uid);}updatePlacementStatus();audio.play('select');}
+function selectUnit(uid,move=false,inspect=true,glideField=true){if(!tutorialPermit('select-unit',{uid}))return;const u=state?.units.find(x=>x.uid===uid);if(!u)return;if(ctx.terrainBatch){toast('先确认或取消地形草稿，再选择构造。',true);return;}ctx.selectedUid=uid;ctx.inspectUnit=inspect;ctx.deployRotation=u.rotation||0;ctx.terrainTool=null;ctx.toolTab='units';ctx.deployUid=state.phase==='prep'&&u.hp>0&&(u.x===null||move)?uid:null;ctx.preview=null;if(visibleBattle()){const panel=document.querySelector('#inspector'),prior=panel.querySelector('[data-unit-id]')?.dataset.unitId;panel.innerHTML=Screens.inspector(state,ctx);bindReadouts();applyScale(null,glideField);if(ctx.inspectUnit&&prior!==uid)revealContent(panel);field.setSelection(activeSelection());for(const card of app.querySelectorAll('.unit-card')){const selected=card.dataset.uid===uid;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));}}updatePlacementStatus();audio.play('select');}
 // Keep explanations outside the playfield; selection never changes its geometry.
 const placementMarkup=new WeakMap();
+function enemyVitals(enemy){
+ const guard=enemy.shield>0?' · 护盾 '+n(enemy.shield):'';
+ return `生命 ${n(enemy.hp)}/${n(enemy.maxHp)}${guard}`;
+}
 function updatePlacementStatus(){
  const status=document.querySelector('#placement-status');if(!status||!visibleBattle())return;
  document.querySelector('.battle-screen').dataset.placing=String(!!(ctx.deployUid||ctx.terrainTool));
@@ -439,7 +448,16 @@ function updatePlacementStatus(){
  const pointed=state.phase==='battle'?field.hoveredEnemy:null;
  let portrait='',enemyName='';
  let detail=state.phase==='battle'?'防线已锁定 · 指向敌人查看能力，点击构造查看射程':'选择构造或拖到战场 · 滚轮缩放 · 右键单击 / Esc 取消';
- if(ctx.deployUid&&unit){const stats=Rules.unitStats(state,deploymentUnit()||unit);detail=p?`${Catalog.towers[unit.type].name} · ${p.reason} · 带宽 ${p.used??Rules.bandwidthState(state).used}/${p.cap??Rules.bandwidthState(state).cap}`:`${Catalog.towers[unit.type].name} · ${stats.footprint.join('×')} 占地 · 需要 ${stats.bandwidth} 带宽 · ${Catalog.towers[unit.type].role==='ranged'?'放在等高高台':Catalog.towers[unit.type].role==='melee'?'放在等高地面':'放在等高空地'}`;}
+ const guide=ctx.deployUid?field.placementSites:null;
+ const unavailable=guide&&!guide.count;
+ if(ctx.deployUid&&unit){
+  const stats=Rules.unitStats(state,deploymentUnit()),size=stats.footprint.join('×'),name=Catalog.towers[unit.type].name;
+  const ground=stats.role==='ranged'?'等高高台':stats.role==='melee'?'等高地面':'等高空地';
+  const rotate=stats.footprint[0]!==stats.footprint[1];
+  if(unavailable)detail=guide.reason||`没有可容纳 ${size} 的${ground}，可${rotate?'按 R 转向或':''}改造地形`;
+  else if(p)detail=`${name} · ${p.reason} · ${p.ok?'部署后':''}带宽 ${p.used}/${p.cap}`;
+  else detail=`${name} · ${size} ${ground} · ${guide?'点击青绿地格部署':'需要 '+stats.bandwidth+' 带宽'}${guide?' · 部署后带宽 '+guide.used+'/'+guide.cap:''}`;
+ }
  else if(ctx.terrainTool){
   const hover=ctx.hover,terrain=displayState(),base=hover&&Rules.cellAt(terrain,hover.x,hover.z);
   const cost=p?.ok?` · ${p.cost} 专注`:'';
@@ -459,18 +477,22 @@ function updatePlacementStatus(){
   const spec=Catalog.enemies[pointed.type];
   portrait=sprite(pointed.type,'enemies','hover-portrait',pointed);
   enemyName=spec.name;
-  const feature=pointed.tactics?.guard&&pointed.shield<=0?'护盾已破，恢复正常索敌':enemyBrief(spec,state).feature;
+  const guard=pointed.tactics?.guard;
+  const feature=guard?(pointed.shield<=0?'护盾已破，恢复正常索敌':`正面 ${guard.arc}° 直击减伤 ${Math.round(guard.reduction*100)}% · 从侧后攻击`):enemyBrief(spec,state).feature;
   detail=`${feature}${pointed.pressureMarked?' · 高压力目标':''}`;
  }
- else if(unit)detail=`${Catalog.towers[unit.type].name} · 已显示实际覆盖范围 · 详细属性与操作在左栏`;
- if(ctx.deployUid&&unit&&Catalog.towers[unit.type].footprint[0]!==Catalog.towers[unit.type].footprint[1])detail+=` · R 转向 ${ctx.deployRotation*90}°`;
- const auras=unit&&!pointed?Rules.unitAuras(state,unit):[];if(auras.length)detail+=' · '+auras.map(a=>`${a.label}${a.radius==null?'：全场':`：${n(a.radius)} 格`}`).join(' / ');
+ else if(unit)detail=`${Catalog.towers[unit.type].name} · ${unit.hp<=0?'待维修':unit.x===null?'仓库':`已部署 · 坐标 ${unit.x}, ${unit.z}`}`;
+ if((!unavailable||!guide?.reason)&&ctx.deployUid&&unit&&Catalog.towers[unit.type].footprint[0]!==Catalog.towers[unit.type].footprint[1])detail+=` · R 转向 ${ctx.deployRotation*90}°`;
+ const auras=unit&&!pointed?Rules.unitAuras(state,unit):[];if(!unavailable&&auras.length&&(!ctx.deployUid||p?.ok))detail+=' · '+auras.map(a=>`${a.label}${a.radius==null?'：全场':`：${n(a.radius)} 格`}`).join(' / ');
 
- const showRange=!pointed&&!!unit&&(!ctx.deployUid||p?.ok)&&(unit.x!==null||ctx.hover);
+ const showRange=!pointed&&unit?.hp>0&&(!ctx.deployUid||p?.ok)&&(unit.x!==null||ctx.hover);
+ const hasCoverage=auras.some(a=>a.radius!=null);
+ const rangeLegend=unit&&Catalog.towers[unit.type].attack_kind==='support'?(hasCoverage?'光环：带名称虚线':''):'攻击：青色实线 · 遮挡：橙色斜纹'+(hasCoverage?' · 光环：带名称虚线':'');
+ const showSites=guide?.count>0&&p&&!p.ok;
  const hint=ctx.tutorial&&!ctx.footerCollapsed&&state.phase==='prep'&&!ctx.terrainTool&&!unit&&state.stats.completedNodes<5;
  if(hint)detail=['在下方选择构造，再点战场部署。近战放地面，远程放高台。','地形改造可查看高台等级，或用斜坡连通相邻高度。','提前击杀高压力敌人，可减轻火种附近的死亡压力。'][Math.min(2,state.stats.completedNodes)];
- const name=enemyName?`<strong class="hover-name">${e(enemyName)}</strong> `:'';
- const html=`<div class="placement-status ${p&&!p.ok?'invalid':''}">${portrait||icon(p?(p.ok?'check':'close'):unit?'range':'info')}<span>${name}${e(detail)}</span>${hint?'<button type="button" class="dismiss-hint" data-action="skip-tutorial" aria-label="跳过教学提示">关闭提示</button>':''}${showRange?`<span class="range-legend"><i></i>攻击：青色实线 · 遮挡：橙色斜纹${auras.some(a=>a.radius!=null)?' · 光环：带名称虚线':''}</span>`:''}</div>`;
+ const name=enemyName?`<strong class="hover-name">${e(enemyName)}</strong> <span id="enemy-vitals">${enemyVitals(pointed)}</span> · `:'';
+ const html=`<div class="placement-status ${unavailable||p&&!p.ok?'invalid':''}">${portrait||icon(unavailable?'close':p?(p.ok?'check':'close'):unit?'range':'info')}<span>${name}${e(detail)}</span>${hint?'<button type="button" class="dismiss-hint" data-action="skip-tutorial" aria-label="跳过教学提示">关闭提示</button>':''}${showSites?'<span class="range-legend placement-key"><i></i>青绿地格可放置</span>':showRange&&rangeLegend?`<span class="range-legend"><i></i>${rangeLegend}</span>`:''}</div>`;
  if(placementMarkup.get(status)!==html){
   const subject=pointed?.id||ctx.deployUid||ctx.terrainTool||ctx.selectedUid||'idle';
   if(status.dataset.subject!==undefined&&status.dataset.subject!==String(subject))revealContent(status);
@@ -486,7 +508,7 @@ function hoverCell(cell){if(modalRoot.children.length&&!cell)return;ctx.hover=ce
  }ctx.preview=p;updatePlacementStatus();field.selection={...activeSelection()};}
 function previewTerrainArea(area){ctx.terrainArea=area;if(!visibleBattle()||state.phase!=='prep'||!ctx.terrainTool)return;ctx.preview=area?Rules.previewTerrain(displayState(),{...area,tool:ctx.terrainTool,brush:'box',direction:ctx.direction}):null;updatePlacementStatus();field.selection={...activeSelection()};}
 function commitTerrainArea(area){if(!visibleBattle()||state.phase!=='prep'||!ctx.terrainTool||modalRoot.children.length||interactionLocked())return;ctx.terrainArea=null;setTerrainDraft([...ctx.terrainCommands,{...area,tool:ctx.terrainTool,brush:'box',direction:ctx.direction}]);}
-function cellClick(cell){if(!visibleBattle()||modalRoot.children.length||interactionLocked()||!cell)return;if(!tutorialPermit('cell',{cell,unit:deploymentUnit(),terrainTool:ctx.terrainTool}))return;if(state.phase==='prep'&&ctx.deployUid){const uid=ctx.deployUid,unit=deploymentUnit(),p=Rules.placement(state,unit,cell.x,cell.z);if(!p.ok){audio.play('error');return;}const deploy=()=>{const result=Rules.deploy(state,uid,cell.x,cell.z,unit.rotation);if(result.ok){ctx.deployUid=null;ctx.preview=null;}complete(result,undefined,'deploy');};if(p.cost>0)confirm('确认维护与部署',`<p>${Catalog.towers[unit.type].name} → 坐标 ${cell.x}, ${cell.z}</p><div class="cost-line">消耗 ${p.cost} 专注 · 剩余 ${n(state.focus-p.cost)}<br>部署后带宽 ${p.used} / ${p.cap}</div><small>取消不扣费，构造保留当前位置。</small>`,deploy,'支付并部署');else deploy();return;}
+function cellClick(cell){if(!visibleBattle()||modalRoot.children.length||interactionLocked()||!cell)return;if(!tutorialPermit('cell',{cell,unit:deploymentUnit(),terrainTool:ctx.terrainTool}))return;if(state.phase==='prep'&&ctx.deployUid){const uid=ctx.deployUid,unit=deploymentUnit(),p=Rules.placement(state,unit,cell.x,cell.z);if(!p.ok){audio.play('error');return;}const deploy=()=>{const result=Rules.deploy(state,uid,cell.x,cell.z,unit.rotation);if(result.ok){ctx.deployUid=null;ctx.preview=null;}complete(result,'','deploy');};if(p.cost>0)confirm('确认维护与部署',`<p>${Catalog.towers[unit.type].name} → 坐标 ${cell.x}, ${cell.z}</p><div class="cost-line">消耗 ${p.cost} 专注 · 剩余 ${n(state.focus-p.cost)}<br>部署后带宽 ${p.used} / ${p.cap}</div><small>取消不扣费，构造保留当前位置。</small>`,deploy,'支付并部署');else deploy();return;}
  if(state.phase==='prep'&&ctx.terrainTool){const command={x:cell.x,z:cell.z,tool:ctx.terrainTool,brush:ctx.brush,direction:terrainDirection(cell)};setTerrainDraft([...ctx.terrainCommands,command]);return;}
  const u=state.units.find(u=>u.x!==null&&Rules.footprint(state,u).some(c=>c.x===cell.x&&c.z===cell.z));if(u)selectUnit(u.uid);else cancelSelection();
 }
@@ -496,22 +518,45 @@ function setTerrainDraft(commands){
  ctx.terrainCommands=commands;ctx.terrainBatch=batch;ctx.preview=null;render(true);return true;
 }
 function unitDialog(uid){const u=state.units.find(u=>u.uid===uid);if(!u)return;const t=Catalog.towers[u.type],s=Rules.unitStats(state,u);modal(`${t.name} · T${u.tier}${u.branch||''}`,`${sprite(u.type,'towers','big',u)}<p>${e(unitEffectText(state,u))}</p><div class="stats-grid"><div>耐久 ${n(u.hp)} / ${n(s.maxHp)}</div><div>攻击 ${n(s.attack)}</div><div>射程 ${n(s.range)}</div><div>带宽 ${s.bandwidth}</div></div><small>${u.branch?'当前分支：'+t.branches[u.branch].name:'T1 · 尚未选择分支'}</small>`);}
-function upgradeDialog(uid,{free=false,fusion=false}={}){const u=state.units.find(u=>u.uid===uid);if(!u)return;const t=Catalog.towers[u.type];if(u.tier>=3){toast('该构造已达到最高阶。',true);return;}const materials=fusion?state.units.filter(x=>x.uid!==uid&&x.type===u.type&&x.tier===u.tier&&(u.tier===1||x.branch===u.branch)).slice(0,2):[];if(fusion&&materials.length<2){toast('融合需要另外两个同类型、同阶、同分支构造。',true);return;}
- const candidate=state.units.find(u=>u.uid===uid),requirement=upgradeRequirement(state,candidate);if(!requirement.ok){toast(requirement.reason,true);return;}
- const branches=u.tier===1?['A','B']:[u.branch],cost=free||fusion?0:Rules.upgradeCost(state,u);
- const body=`${upgradeTarget(u)}<p>${fusion?'以当前构造为核心，消耗另外两个匹配构造。':'比较升级后的属性和效果，选择这座构造的发展方向。'}</p>${fusion?`<div class="danger-line">材料：${materials.map(x=>`${t.name} T${x.tier}${x.branch||''} · ${n(x.hp)} 耐久`).join('<br>')}<br>继承材料总耐久比例，核心保留原位置。</div>`:`<div class="cost-line">${free?'本次升阶免费':`消耗 ${cost} 专注 · 当前 ${n(state.focus)}`}</div>`}<div class="choice-grid">${branches.map(branch=>{const plan=Rules.growthPreview(state,u,branch,{free,fusion});return `<article class="choice-card"><span class="tag">T${u.tier+1} · ${branch}</span>${sprite(u.type,'towers','big',{...u,tier:u.tier+1,branch})}<h3>${t.branches[branch].name}</h3>${Screens.upgradeComparison(state,u,branch,{free,fusion})}<button class="btn primary wide" data-dialog-upgrade="${branch}" ${!plan.ok?'disabled':''} title="${e(plan.reason)}">确认 ${branch} 分支</button></article>`;}).join('')}</div>`;
- modal(fusion?'确认三件融合':'选择升级分支',body,[{text:'取消'}],true);
- for(const b of modalRoot.querySelectorAll('[data-dialog-upgrade]'))b.addEventListener('click',()=>{const branch=b.dataset.dialogUpgrade,result=fusion?Rules.fuse(state,uid,branch):state.phase==='node'?Run.nodeAction(state,'upgrade',{uid,branch}):Rules.upgrade(state,uid,branch,{free});if(complete(result,undefined,'upgrade'))closeDialog();});
+function upgradeDialog(uid,{free=false,fusion=false}={}){
+ const u=state.units.find(unit=>unit.uid===uid);if(!u)return;
+ const requirement=upgradeRequirement(state,u);
+ if(!requirement.ok){toast(requirement.reason,true);return;}
+ const materialIds=fusion?Rules.fusionCandidates(state,u).slice(0,2).map(unit=>unit.uid):undefined;
+ if(fusion&&materialIds.length<2){toast('融合需要另外两座同类、同阶、同分支构造。',true);return;}
+ const options={free,fusion,materialIds};
+ modal(fusion?'三件融合':u.tier===1?'选择升级分支':'升级构造',growthDialog(state,u,options),[{text:'取消'}],true);
+ const panel=modalRoot.querySelector('.growth-panel');
+ panel.addEventListener('change',event=>{
+  if(!event.target.matches('[name=material]'))return;
+  const inputs=[...panel.querySelectorAll('[name=material]')];
+  options.materialIds=inputs.filter(el=>el.checked).map(el=>el.value);
+  for(const input of inputs)input.disabled=!input.checked&&options.materialIds.length===2;
+  panel.querySelector('.material-warning').innerHTML=materialWarning(state,options.materialIds,inputs.length);
+  panel.querySelector('.growth-branches').innerHTML=growthBranches(state,u,options);
+ });
+ panel.addEventListener('click',event=>{
+  const button=event.target.closest('[data-dialog-upgrade]');
+  if(!button||button.disabled||!panel.isConnected||interactionLocked())return;
+  const branch=button.dataset.dialogUpgrade;
+  const result=fusion?Rules.fuse(state,uid,branch,options.materialIds):state.phase==='node'?Run.nodeAction(state,'upgrade',{uid,branch}):Rules.upgrade(state,uid,branch,{free});
+  if(result.ok){ctx.deployUid=null;ctx.hover=null;}
+  if(complete(result,undefined,'upgrade'))closeDialog();
+ });
 }
 function repairDialog(uid,free=false){const u=state.units.find(u=>u.uid===uid);if(!u)return;const s=Rules.unitStats(state,u),cost=free?0:Rules.repairCost(state,u);confirm('确认维修',`<p>${s.name}：耐久 ${n(u.hp)} → ${n(s.maxHp)}</p><div class="cost-line">${free?'本次维修免费':`消耗 ${cost} 专注 · 剩余 ${n(state.focus-cost)}`}</div><p>维修后将回到仓库，需要重新选择部署位置。</p>`,()=>complete(state.phase==='node'?Run.nodeAction(state,'repair',{uid}):Rules.repair(state,uid)),free?'免费维修并离开':'支付并维修');}
 function campPick(action){
  const units=[...state.units].filter(u=>action==='repair'?u.hp<Rules.unitStats(state,u).maxHp:u.tier<3).sort((a,b)=>Number(Rules.onField(b))-Number(Rules.onField(a)));
  if(!units.length){toast(action==='repair'?'所有构造耐久已满。':'所有构造均已达到 T3。',true);return;}
- modal(action==='repair'?'选择免费维修的构造':'选择免费升阶的构造',`<p class="muted">高亮边框与“已部署”标记对应当前防线中的构造。</p><div class="service-units">${units.map(u=>{const requirement=upgradeRequirement(state,u),locked=action==='upgrade'&&!requirement.ok;return `<button class="option-button service-unit ${Rules.onField(u)?'is-deployed':''}" data-camp-uid="${u.uid}" ${locked?'disabled':''}><span class="service-status">${Rules.onField(u)?'● 已部署 · 防线中':'○ 仓库'}</span>${sprite(u.type,'towers','small',u)}<span><strong>${Catalog.towers[u.type].name} T${u.tier}${u.branch||''}</strong><small>${u.uid} · 耐久 ${n(u.hp)} / ${n(Rules.unitStats(state,u).maxHp)}${locked?`<br>${e(requirement.reason)}`:''}</small></span></button>`;}).join('')}</div>`,[{text:'取消'}],true);
+ modal(action==='repair'?'选择免费维修的构造':'选择免费升阶的构造',`<p class="muted">高亮边框与“已部署”标记对应当前防线中的构造。</p><div class="service-units">${units.map(u=>{const requirement=upgradeRequirement(state,u),locked=action==='upgrade'&&!requirement.ok;return `<button class="option-button service-unit ${Rules.onField(u)?'is-deployed':''}" data-camp-uid="${u.uid}" ${locked?'disabled':''}><span class="service-status">${positionLabel(u)}</span>${sprite(u.type,'towers','small',u)}<span><strong>${Catalog.towers[u.type].name} T${u.tier}${u.branch||''}</strong><small>${u.uid} · 耐久 ${n(u.hp)} / ${n(Rules.unitStats(state,u).maxHp)}${locked?`<br>${e(requirement.reason)}`:''}</small></span></button>`;}).join('')}</div>`,[{text:'取消'}],true);
  for(const b of modalRoot.querySelectorAll('[data-camp-uid]'))b.addEventListener('click',()=>{ctx.selectedUid=b.dataset.campUid;action==='repair'?repairDialog(b.dataset.campUid,true):upgradeDialog(b.dataset.campUid,{free:true});});
 }
-function openBuild(){if(!state){toast('开始远征后可以查看当前构筑。');return;}const sorted=Object.entries(state.stats.damageByUnit).sort((a,b)=>b[1]-a[1]);modal('当前心智构筑',`<h3>核心输出</h3>${sorted.slice(0,6).map(([uid,damage])=>`<div class="damage-row"><span>${e(state.unitOrigins?.[uid]?.name||Catalog.towers[state.units.find(u=>u.uid===uid)?.type]?.name||uid)}</span><span>${n(damage)} 伤害</span></div>`).join('')||'<p>战斗开始后记录每个构造的贡献。</p>'}<hr><h3>收藏品 · ${state.relics.length}</h3>${state.relics.map(id=>`<p style="margin-top:12px">${contentIcon('relics',id,'sticker-inline')}<strong class="gold">${Catalog.relics[id].name}</strong><br>${Catalog.relics[id].description}</p>`).join('')||'<p>尚未获得收藏品</p>'}<hr><h3>天赋 · ${state.talents.length}</h3>${state.talents.map(id=>`<p style="margin-top:12px">${contentIcon('talents',id,'sticker-inline')}<strong class="mint">${Catalog.talents[id].name}</strong><br>${Catalog.talents[id].description}</p>`).join('')||'<p>到达偶数精神深度时获得天赋选择</p>'}<hr><small>${state.depth>=12?'已达到最大精神深度':'经验 '+state.xp+' / '+xpRequirement(state)} · 基础抗性 ${state.resistance}</small>`,[{text:'返回'}]);}
-function openLog(){if(!state){toast('远征开始后才会产生战斗记录。');return;}const logs=state.stats.pressureLog||[],damage=Run.spiritDamage(state.stats);modal('战斗与精神压力记录',`<div class="row spread"><span class="coral">突破伤害 ${n(state.stats.breachDamage)}</span><span class="gold">死亡压力 ${n(damage.pressure)}</span>${damage.drainDamage?`<span>精神征收 ${n(damage.drainDamage)}</span>`:''}</div><hr><div class="scroll-panel">${logs.slice(-150).reverse().map(log=>`<div class="log-line">${e(log.name||log.source||log.enemy||'异常信号')}<br>原始 ${n(log.raw??log.original)} · 距离 ${n(log.distance)} · 传入 ${n((log.modified??log.raw)-(log.distanceReduction??0))}<br>抗性吸收 ${n(Math.min(log.resistance,(log.modified??log.raw)-(log.distanceReduction??0)))} · 枢纽屏障 ${n(log.nexusAbsorbed||0)} · 道具吸收 ${n(log.itemAbsorbed||0)} → 最终伤害 ${n(log.damage??log.final)}</div>`).join('')||'<p>尚未记录死亡压力。</p>'}</div><hr><div class="scroll-panel">${state.stats.history.slice(-60).reverse().map(h=>`<div class="log-line">${e(historyLabel(h))}</div>`).join('')}</div>`,[{text:'返回'}],true);}
+function openBuild(){if(!state){toast('开始远征后可以查看当前构筑。');return;}const sorted=Object.entries(state.stats.damageByUnit).sort((a,b)=>b[1]-a[1]);modal('当前心智构筑',`${reportLink(state.lastReport,'build')}<h3>累计生命伤害</h3>${sorted.slice(0,6).map(([uid,damage])=>{
+ const unit=state.units.find(u=>u.uid===uid);
+ const name=state.unitOrigins?.[uid]?.name||Catalog.towers[unit?.type]?.name||'构造';
+ return `<div class="damage-row"><span>${e(name)} #${e(uid.slice(1))} <small>${unit?positionLabel(unit):'已离队'}</small></span><span>${n(damage)}</span></div>`;
+}).join('')||'<p>战斗开始后记录每个构造的贡献。</p>'}<hr><h3>收藏品 · ${state.relics.length}</h3>${state.relics.map(id=>`<p style="margin-top:12px">${contentIcon('relics',id,'sticker-inline')}<strong class="gold">${Catalog.relics[id].name}</strong><br>${Catalog.relics[id].description}</p>`).join('')||'<p>尚未获得收藏品</p>'}<hr><h3>天赋 · ${state.talents.length}</h3>${state.talents.map(id=>`<p style="margin-top:12px">${contentIcon('talents',id,'sticker-inline')}<strong class="mint">${Catalog.talents[id].name}</strong><br>${Catalog.talents[id].description}</p>`).join('')||'<p>到达偶数精神深度时获得天赋选择</p>'}<hr><small>${state.depth>=12?'已达到最大精神深度':'经验 '+state.xp+' / '+xpRequirement(state)} · 基础抗性 ${n(state.resistance)} · 当前有效抗性 ${n(currentResistance(state))}</small>`,[{text:'返回'}]);}
+function openLog(){if(!state){toast('远征开始后才会产生战斗记录。');return;}const logs=state.stats.pressureLog||[],damage=Run.spiritDamage(state.stats);modal('战斗与精神压力记录',`${reportLink(state.lastReport,'log')}<div class="row spread"><span class="coral">突破伤害 ${n(state.stats.breachDamage)}</span><span class="gold">死亡压力 ${n(damage.pressure)}</span>${damage.drainDamage?`<span>精神征收 ${n(damage.drainDamage)}</span>`:''}</div><hr><div class="scroll-panel">${logs.slice(-150).reverse().map(log=>`<div class="log-line">${e(log.name||log.source||log.enemy||'异常信号')}<br>原始 ${n(log.raw??log.original)} · 距离 ${n(log.distance)} · 传入 ${n((log.modified??log.raw)-(log.distanceReduction??0))}<br>抗性吸收 ${n(Math.min(log.resistance,(log.modified??log.raw)-(log.distanceReduction??0)))} · 枢纽屏障 ${n(log.nexusAbsorbed||0)} · 道具吸收 ${n(log.itemAbsorbed||0)} → 最终伤害 ${n(log.damage??log.final)}</div>`).join('')||'<p>尚未记录死亡压力。</p>'}</div><hr><div class="scroll-panel">${state.stats.history.slice(-60).reverse().map(h=>`<div class="log-line">${e(historyLabel(h))}</div>`).join('')}</div>`,[{text:'返回'}],true);}
 function catalogInfo(kind,id,encounterState=null){
  const c=Catalog[kind]?.[id];if(!c)return;
  if(kind==='enemies'){modal(c.name,Screens.enemyDetails(encounterState,c),[{text:'了解'}],true);return;}
@@ -530,6 +575,7 @@ async function dispatch(action,target){
  if(!tutorialPermit(action,d))return;
  if(inventoryAction(action,d))return;
  if(action==='new'){startNew();return;}
+ if(action==='retry-seed'&&['won','lost'].includes(state?.phase)){startNew(state);return;}
  if(action==='continue'){const loaded=store.load();if(!loaded.ok){toast(loaded.reason,true);return;}state=loaded.state;screen='run';navigation.length=0;clearInput();ctx.footerCollapsed=false;ctx.paused=false;settle();render();if(loaded.recovered)toast(loaded.reason,true);else if(difficultyProfile(state).revision<CURRENT_DIFFICULTY_REVISION)toast('这次远征沿用旧难度规则；新建远征将采用新的敌人强度与机制。');return;}
  if(action==='menu'){if(screen==='run'&&state?.phase==='battle'){confirm('返回主菜单',`<p>本场战斗的部署已保存。下次继续将回到开战前，重新开始本场战斗。</p>`,()=>{save();ctx.paused=true;screen='menu';clearInput();render();},'保存并返回');}else{save();screen='menu';clearInput();render();}return;}
  if(['settings','help','credits','codex'].includes(action)){if(screen!==action)navigation.push(screen);screen=action;render();return;}
@@ -539,6 +585,14 @@ async function dispatch(action,target){
  if(action==='boss-intel'){modal('控制信号情报',Screens.bossIntel(state));return;}
  if(action==='build'){openBuild();return;}
  if(action==='log'){openLog();return;}
+ if(action==='field-report'&&state?.lastReport){
+  const parent=target.dataset.returnTo;
+  const back=parent==='build'?openBuild:parent==='log'?openLog:null;
+  modal('单场战报',reportBody(state.lastReport),[{text:'返回',run:back}],true);return;
+ }
+ if(action==='recovery-info'&&visibleBattle()){
+  const details=orderDetails(state);if(details)modal('战地回收 · 可选目标',details);return;
+ }
  if(action==='codex-tab'){ctx.codexTab=d.tab;render();return;}
  if(action==='catalog-info'){catalogInfo(d.kind,d.id);return;}
  if(action==='enemy-info'){catalogInfo('enemies',d.id,d.bossPreview?{...state,floor:Catalog.acts[state.act].floors-1}:state);return;}
@@ -562,7 +616,7 @@ async function dispatch(action,target){
  if(action==='camera'){if(d.dir==='focus')field.focus(true);else if(d.dir==='left'||d.dir==='right')field.rotate((d.dir==='left'?-1:1)*Math.PI/4,true);else field.zoom(d.dir,true);return;}
  if(action==='enemy-intel'){entranceIntel?.toggle(target);if(state.phase==='battle')entranceIntel?.updateClock(state.battle);return;}
  if(action==='encounter'){openEncounter();return;}
- if(action==='start'){if(ctx.terrainBatch){toast('先确认或取消地形草稿，再开始战斗。',true);return;}const live=state.units.filter(u=>u.x!==null&&u.hp>0),bw=Rules.bandwidthState(state);confirm('锁定防线并开始战斗',`<p>${live.length} 个构造已部署，带宽 ${bw.used} / ${bw.cap}。</p>${live.length?'':'<div class="danger-line">当前没有部署任何构造，敌人将直接威胁火种。</div>'}<p>战斗中可暂停和调整速度。部署、维修、成长与地形在本场锁定。</p>`,()=>{clearInput();if(!save())return;const result=tutorialSession?Tutorial.startTutorialBattle(state):startBattle(state);if(result.ok){ctx.paused=false;ctx.footerCollapsed=true;ctx.toolTab='units';ctx.warehouseTab='deployed';save();render();audio.play('heavy');}else toast(result.reason,true);},'开始战斗');return;}
+ if(action==='start'){if(ctx.terrainBatch){toast('先确认或取消地形草稿，再开始战斗。',true);return;}confirm('锁定防线并开始战斗',preflight(state,currentEncounter()),()=>{clearInput();if(!save())return;const result=tutorialSession?Tutorial.startTutorialBattle(state):startBattle(state);if(result.ok){ctx.paused=false;ctx.footerCollapsed=true;ctx.toolTab='units';ctx.warehouseTab='deployed';save();render();audio.play('heavy');}else toast(result.reason,true);},'开始战斗');return;}
  if(action==='pause'||action==='speed'){updatePlayback(action,Number(d.speed));return;}
  if(action==='skip-tutorial'){settings.tutorial=false;persistSettings();render();return;}
  if(action==='nexus-gift'){
@@ -572,6 +626,18 @@ async function dispatch(action,target){
   const selected=app.querySelector('.nexus-gift[aria-pressed="true"]');
   if(state.phase==='nexus'&&selected&&selected.dataset.id===d.id)completeActEntry(Run.chooseNexus(state,d.id));
   return;
+ }
+ if(action==='reward-batch'){
+  const index=Number(d.index);if(index===state.rewardQueue[0]?.recoveryBatch)return;
+  const result=Run.selectRecoveryBatch(state,index);
+  if(!result.ok){toast(result.reason,true);return;}
+  const keyboard=target.matches(':focus-visible');
+  save();render();
+  if(keyboard)app.querySelector('[data-action=reward-batch][aria-pressed=true]')?.focus({preventScroll:true});
+  revealContent(app.querySelector('.reward-screen .choice-grid'));return;
+ }
+ if(action==='pass-unit'&&Run.canPassUnit(state)){
+  confirm('放弃本次构造奖励','<p>不领取这份奖励，背包里的构造保持不变。其余奖励仍可领取。</p>',()=>complete(Run.chooseReward(state,'skip')),'确认放弃');return;
  }
  if(action==='reward'){clearInput();complete(Run.chooseReward(state,d.id));return;}
  if(action==='camp-heal'){confirm('在营地休息','<p>恢复精神后会离开营地，本节点其他服务不再可用。</p>',()=>complete(Run.nodeAction(state,'heal')),'休息并离开');return;}
@@ -678,7 +744,7 @@ document.addEventListener('keydown',event=>{
  }
  if(interactionLocked())return;
  if(modalRoot.children.length){if(event.key==='Tab'){const focusable=[...modalRoot.querySelectorAll('button:not(:disabled),input,select,a,[tabindex="0"]')],first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}return;}
- if(editing||event.target.closest?.('.gate-markers')&&(event.code==='Space'||event.key==='Enter'))return;if(visibleBattle()&&state.phase==='prep'&&event.key.toLowerCase()==='r'&&(ctx.deployUid||ctx.selectedUid)){event.preventDefault();const selected=state.units.find(u=>u.uid===(ctx.deployUid||ctx.selectedUid));if(ctx.terrainBatch){toast('先确认或取消地形草稿。',true);return;}if(!selected||selected.hp<=0||Catalog.towers[selected.type].footprint[0]===Catalog.towers[selected.type].footprint[1])return;if(!ctx.deployUid)selectUnit(selected.uid,true);const u=deploymentUnit(),fp=Catalog.towers[u.type].footprint;if(fp[0]!==fp[1]){ctx.deployRotation=(ctx.deployRotation+1)%4;ctx.preview=null;field.setSelection(activeSelection());if(ctx.hover)hoverCell(ctx.hover);field.render(performance.now());}return;}if(visibleBattle()&&state.phase==='battle'&&event.code==='Space'){event.preventDefault();if(!event.repeat)updatePlayback('pause');}else if(visibleBattle()&&state.phase==='battle'&&['1','2','3'].includes(event.key)){updatePlayback('speed',Number(event.key));}
+ if(editing||event.target.closest?.('.gate-markers')&&(event.code==='Space'||event.key==='Enter'))return;if(visibleBattle()&&state.phase==='prep'&&event.key.toLowerCase()==='r'&&(ctx.deployUid||ctx.selectedUid)){event.preventDefault();const selected=state.units.find(u=>u.uid===(ctx.deployUid||ctx.selectedUid));if(ctx.terrainBatch){toast('先确认或取消地形草稿。',true);return;}if(!selected||selected.hp<=0||Catalog.towers[selected.type].footprint[0]===Catalog.towers[selected.type].footprint[1])return;if(!ctx.deployUid)selectUnit(selected.uid,true);const u=deploymentUnit(),fp=Catalog.towers[u.type].footprint;if(fp[0]!==fp[1]){ctx.deployRotation=(ctx.deployRotation+1)%4;ctx.preview=null;field.setSelection(activeSelection());if(ctx.hover)hoverCell(ctx.hover);else updatePlacementStatus();field.render(performance.now());}return;}if(visibleBattle()&&state.phase==='battle'&&event.code==='Space'){event.preventDefault();if(!event.repeat)updatePlayback('pause');}else if(visibleBattle()&&state.phase==='battle'&&['1','2','3'].includes(event.key)){updatePlayback('speed',Number(event.key));}
 });
 function clearTransientPreviews(){routeReader?.clearPreview();pressureHover?.clear();field.clearHover();}
 window.addEventListener('blur',clearTransientPreviews);
@@ -766,6 +832,8 @@ function updateHud(){
  }
  if(state.phase!=='battle')return;
  const b=state.battle;
+ if(field.hoveredEnemy)setHudText('enemy-vitals',enemyVitals(field.hoveredEnemy));
+ updateOrder(app.querySelector('.field-order'),state);
  for(const card of app.querySelectorAll('.unit-card[data-hp]')){
   const u=state.units.find(unit=>unit.uid===card.dataset.uid);
   if(!u||Number(card.dataset.hp)===u.hp)continue;
@@ -793,7 +861,7 @@ function updateHud(){
 }
 function frame(time){const dt=Math.min(.1,(time-lastTime)/1000||0);lastTime=time;let events=[];
  try{if(screen==='run'&&state?.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&!interactionLocked()){accumulator+=dt*ctx.speed;let steps=0;while(accumulator>=.05&&steps++<12){accumulator-=.05;const result=stepBattle(state,.05);events.push(...(result.events||[]));if(result.finished){Run.finishBattle(state,{won:result.finished==='won'});clearInput();settle();save();render();audio.play(state.phase==='lost'?'defeat':'victory');break;}}}else if(state?.phase!=='battle')accumulator=0;
- const spiritHit=events.length&&spiritFeedback.receive(events,time);
+ const spiritHit=events.length&&visibleBattle()&&spiritFeedback.receive(events,time);
  if(visibleBattle()&&state.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&!interactionLocked())field.setInterpolation(accumulator/.05);
  if(visibleBattle()&&!transitions.active){field.render(time,events);entranceIntel?.position();}if(tutorialSession&&screen==='run')updateTutorialTargets(tutorialRoot,tutorialSession,state,ctx,field,time);for(const event of events)audio.play(event);audio.update({danger:state?.battle?.danger||0,boss:state?.currentNode?.type==='boss',paused:state?.phase==='battle'&&(ctx.paused||screen!=='run'||!!modalRoot.children.length||interactionLocked())});if(visibleBattle()&&state.phase==='battle'&&!ctx.paused&&!modalRoot.children.length&&(spiritHit||time-lastHud>200)){lastHud=time;updateHud();}
  numbers.tick(time);spiritFeedback.tick(time);

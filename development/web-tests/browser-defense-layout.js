@@ -7,6 +7,11 @@ async page=>{
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.reload();
   await page.waitForFunction(()=>window.__mindrealm?.field.realtime?.ready,null,{timeout:60000});
+  const clearControls=selector=>page.locator(selector).evaluateAll(controls=>{
+    const boxes=controls.map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+    return boxes.every((a,i)=>a.left>=-1&&a.right<=innerWidth+1&&a.bottom<=innerHeight+1&&
+      boxes.slice(i+1).every(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)<=1||Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<=1));
+  });
   const prep=async()=>page.evaluate(async()=>{
     const R=await import('/web/core/state.js'),q=window.__mindrealm,s=R.newRun('defense-layout');
     R.chooseNexus(s,s.nexus[0].options[0]);R.enterNode(s,R.availableNodes(s)[0].id);
@@ -35,6 +40,16 @@ async page=>{
         single:['::before','::after'].every(p=>getComputedStyle(rail,p).content==='none')};
     });
     check(!result.overlaps.length&&Object.entries(result).every(([k,v])=>k==='overlaps'||v),'battle controls at '+width+'px / '+scale+' '+JSON.stringify(result));
+    await page.locator('[data-action=tab-terrain]').click();
+    await page.locator('[data-tool=ramp]').click();
+    check(await clearControls('.terrain-toolbar :is(button,select),.height-key,.terrain-note'),'ramp tools and confirmation fit at '+width);
+    await page.locator('[data-action=tab-units]').click();
+    await page.locator('.unit-card').first().click();
+    check(await page.locator('.inspector .stat').evaluateAll(rows=>rows.length===4&&rows.every(row=>{
+      const a=row.querySelector('small').getBoundingClientRect(),b=row.querySelector('b').getBoundingClientRect();
+      return a.right<=b.left&&a.top<b.bottom&&b.top<a.bottom;
+    })),'each unit value fits beside its label at '+width);
+    await page.locator('[data-action=clear-selection]').click();
   }
   await page.locator('[data-action=warehouse-tab][data-tab=deployed]').click();
   check(await page.locator('.warehouse-row .empty').isVisible(),'warehouse filter switches both highlight and content');
@@ -66,6 +81,11 @@ async page=>{
     q.loadState(s);
   });
   await page.locator('[data-action=pause]').click();
+  await page.setViewportSize({width:320,height:568});
+  check(await clearControls('.dock-toolbar button,.battle-clock'),'combat speed and pause stay clear of the filters on a phone');
+  await page.locator('[data-action=speed][data-speed="2"]').click();
+  check(await page.locator('[data-speed="2"]').getAttribute('aria-pressed')==='true','combat speed can be selected at phone width');
+  await page.setViewportSize({width:1440,height:860});
   const volumes=await page.evaluate(()=>{
     const q=__mindrealm,f=q.field,b=q.getState().battle,renderer=f.realtime;
     const counts=()=>[0,120].map(arc=>(renderer.defenses.batches.get(arc)||[]).reduce((n,m)=>n+(m.visible?m.count:0),0));

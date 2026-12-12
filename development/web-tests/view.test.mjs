@@ -64,7 +64,10 @@ test('live state contract renders airborne string IDs and six bosses, caches pat
     field.rotate(.1);field.render(116);assert.equal(field.paths,paths,'camera rotation must not recalculate navigation');
     state.terrain.cells[10*41+10].h=0;state.terrain.revision++;field.render(132);assert.notEqual(field.paths,paths);assert.equal(field.tiles.find(t=>t.x===10&&t.z===10).h,0);
     state.phase='battle';state.battle={time:1,entries:Rules.entriesOf(state),enemies:Object.values(enemies).filter(e=>e.air||e.kind==='boss').map((e,i)=>({...e,id:`e${i+1}`,type:e.id,x:8+i,z:18,maxHp:e.hp,warningUntil:2,pressureMarked:true}))};field.hover={x:8,z:18};field.render(148);
-    assert.equal(Rules.entriesOf(state).filter(e=>field.entryStatus(e).active).length,3);const draws=canvas.ctx.calls.filter(c=>c.method==='drawImage');assert.ok(draws.length>6,'actual sprite atlas frames were drawn');assert.ok([...canvas.ctx.calls,...(field.entityLayer?.ctx.calls||[])].some(c=>c.method==='fillText'&&String(c.args[0]).includes('能力蓄力')));
+    assert.equal(Rules.entriesOf(state).filter(e=>field.entryStatus(e).active).length,3);const draws=canvas.ctx.calls.filter(c=>c.method==='drawImage');assert.ok(draws.length>6,'actual sprite atlas frames were drawn');
+    assert.ok(field.worldLabels.some(label=>label.cast&&label.text.includes('召援')));
+    const labels=[...canvas.ctx.calls,...(field.entityLayer?.ctx.calls||[])].filter(c=>c.method==='fillText').map(c=>String(c.args[0]));
+    assert.ok(labels.some(label=>/^! (召援|复制|群体治疗|群体护盾|干扰带宽|零频冲击|精神征收)/.test(label)),'a named enemy windup is visible even in a crowded fight');
     field.setInteractive(true);
     const front=field.entityBoxes.findLast(box=>box.enemy);
     field.pointer={x:(front.left+front.right)/2,y:(front.top+front.bottom)/2};

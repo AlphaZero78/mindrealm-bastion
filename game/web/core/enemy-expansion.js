@@ -40,3 +40,15 @@ export const escortByAct=[
  ['siege_ram','repair_skiff'],
  ['ordered_sentinel','shield_conductor','null_wing']
 ];
+const castNames={
+  heal:'群体治疗',group_shield:'群体护盾',summon:'召援',copy:'复制',teleport:'迁跃',jam:'干扰带宽',
+  sprint:'冲刺',pressure_aura:'压力增幅',haste:'群体加速',shield:'补盾'
+};
+export function enemyCastName(enemy){
+  if(enemy.ability==='siege')return enemy.kind==='boss'?'零频冲击':'攻城准备';
+  if(enemy.ability==='corrode_resistance')return enemy.kind==='elite'?'精神征收':'削弱抗性';
+  if(enemy.type==='chorus_overseer'&&enemy.phase>=1)return '群盾与干扰';
+  if(enemy.type==='noise_hive'&&enemy.phase>=1)return '召援与加速';
+  if(enemy.type==='mirror_censor'&&enemy.phase>=1)return '复制与补盾';
+  return castNames[enemy.ability]||'能力蓄力';
+}

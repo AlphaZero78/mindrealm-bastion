@@ -143,40 +143,78 @@ export function repairCost(state,uid) {
 export function upgradeCost(state,uid) {
   const u=getUnit(state,uid),revision=difficultyProfile(state).revision; return u?Math.ceil((u.tier===1?(revision>=5?90:revision>=3?65:42):(revision>=5?190:revision>=3?140:80))*(unitStats(state,u).upkeep/45)*(1-clamp(effects(state).upgrade_discount||0,0,0.9))*(1+(effects(state).nexus_upgrade_tax||0))*difficultyProfile(state).serviceMultiplier):0;
 }
-export function placement(state,unit,x,z) {
-  const cells=footprint(state,unit,x,z), bw=bandwidthState(state);
-  const result={ok:false,reason:'',cells,cost:unit.everDeployed?moveCost(state,unit):0,used:bw.used,cap:bw.cap};
-  const fail=(reason,invalidCells=cells)=>({...result,reason,invalidCells});
-  if(state.phase!=='prep') return fail('只能在战前部署');
-  const outside=cells.filter(c=>!cellAt(state,c.x,c.z));
-  if(!Number.isInteger(x)||!Number.isInteger(z)||outside.length)return fail('完整占地超出战场',outside);
-  if(unit.hp<=0)return fail('构造已损坏，请先维修');
-  const protectedCells=cells.filter(c=>cellAt(state,c.x,c.z).protected);
-  if(protectedCells.length)return fail('火种或入口是保护区域',protectedCells);
-  const h=cellAt(state,x,z).h;
-  const heights=cells.map(c=>cellAt(state,c.x,c.z).h);
-  if(heights.some(height=>height!==h)){
-    // Use the most common height for the cross marks. The anchor wins a tie.
-    const counts=new Map();
-    for(const height of heights)counts.set(height,(counts.get(height)||0)+1);
-    let reference=h;
-    for(const [height,count] of counts)if(count>counts.get(reference))reference=height;
-    return fail(`这 ${cells.length} 格必须等高`,cells.filter((_,i)=>heights[i]!==reference));
+// A coloured tile is an origin, not just a free patch of ground. A 3 × 2
+// building needs the same six cells whether dragging, pointing or confirming.
+function placementPlan(state,unit) {
+  const {size,cells}=state.terrain,[width,depth]=unitFootprint(unit);
+  const occupied=new Set();
+  for(const other of state.units)if(other.uid!==unit.uid&&other.hp>0&&onField(other)){
+    for(const c of footprint(state,other))occupied.add(c.z*size+c.x);
   }
-  const slopes=cells.filter(c=>cellAt(state,c.x,c.z).ramp>=0);
-  if(slopes.length)return fail('斜坡上不能部署构造',slopes);
-  const stats=unitStats(state,unit);
-  if(difficultyProfile(state).revision>=5&&unit.type==='bandwidth_relay'&&state.units.some(other=>other.uid!==unit.uid&&other.type==='bandwidth_relay'&&onField(other)))return fail('战场最多部署 1 座带宽中继；请先撤回现有中继，或维修后送回仓库');
-  if(stats.role==='ranged'&&h<1)return fail("远程构造需要高度 1～4 的高台");
-  if(stats.role==='melee'&&h!==0)return fail('近战构造需要高度 0 的地面');
-  const occupied=new Set(state.units.filter(u=>u.uid!==unit.uid&&u.hp>0&&onField(u)).flatMap(u=>footprint(state,u).map(c=>`${c.x},${c.z}`)));
-  const overlaps=cells.filter(c=>occupied.has(`${c.x},${c.z}`));
-  if(overlaps.length)return fail('格位被其他构造占用',overlaps);
-  const trial={...state,units:state.units.map(u=>u.uid===unit.uid?{...u,x,z,order:Math.max(0,...state.units.map(t=>t.order||0))+1}:u)};
-  const projected=bandwidthState(trial); result.used=projected.used; result.cap=projected.cap;
-  if(projected.disabled.length)return fail(`带宽不足：部署后 ${projected.used}/${projected.cap}`);
-  if(state.focus<result.cost)return fail(`搬迁需要 ${result.cost} 专注`);
-  return {...result,ok:true,reason:result.cost?`可部署 · 维护 ${result.cost} 专注`:'可部署 · 首次免费'};
+  const role=towers[unit.type].role,cost=unit.everDeployed?moveCost(state,unit):0;
+  // Bandwidth depends on deployment order and living units, not on elevation.
+  const order=Math.max(0,...state.units.map(u=>u.order||0))+1;
+  const units=state.units.map(u=>u.uid===unit.uid?{...unit,x:0,z:0,order}:u);
+  const projected=bandwidthState({...state,units});
+  let reason='';
+  if(state.phase!=='prep')reason='只能在战前部署';
+  else if(unit.hp<=0)reason='构造已损坏，请先维修';
+  else if(unit.type==='bandwidth_relay'&&difficultyProfile(state).revision>=5&&state.units.some(u=>u.uid!==unit.uid&&u.type===unit.type&&onField(u)))reason='战场最多部署 1 座带宽中继；请先撤回现有中继，或维修后送回仓库';
+  else if(projected.disabled.length)reason=`带宽不足：部署后 ${projected.used}/${projected.cap}`;
+  else if(state.focus<cost)reason=`搬迁需要 ${cost} 专注`;
+  function obstacle(x,z){
+    if(!Number.isInteger(x)||!Number.isInteger(z)||x<0||z<0||x+width>size||z+depth>size)return 'outside';
+    const h=cells[z*size+x].h;
+    let uneven=false,ramp=false,taken=false;
+    for(let dz=0;dz<depth;dz++)for(let dx=0;dx<width;dx++){
+      const i=(z+dz)*size+x+dx,cell=cells[i];
+      if(cell.protected)return 'protected';
+      if(cell.h!==h)uneven=true;
+      if(cell.ramp>=0)ramp=true;
+      if(occupied.has(i))taken=true;
+    }
+    if(uneven)return 'height';
+    if(ramp)return 'ramp';
+    if(role==='ranged'&&h<1)return 'high';
+    if(role==='melee'&&h!==0)return 'ground';
+    return taken?'occupied':null;
+  }
+  return {obstacle,occupied,reason,cost,projected};
+}
+
+export function placementGuide(state,unit) {
+  const {obstacle,reason,projected}=placementPlan(state,unit),size=state.terrain.size;
+  const origins=new Uint8Array(size*size);
+  let count=0;
+  if(!reason)for(let z=0;z<size;z++)for(let x=0;x<size;x++){
+    if(!obstacle(x,z)){origins[z*size+x]=1;count++;}
+  }
+  return {origins,count,reason,used:projected.used,cap:projected.cap};
+}
+
+export function placement(state,unit,x,z) {
+  const {obstacle,occupied,cost,reason,projected}=placementPlan(state,unit);
+  const cells=footprint(state,unit,x,z);
+  const result={ok:false,reason:'',cells,cost,used:projected.used,cap:projected.cap};
+  const fail=(reason,invalidCells=cells)=>({...result,reason,invalidCells});
+  if(reason)return fail(reason);
+  switch(obstacle(x,z)){
+    case 'outside':return fail('完整占地超出战场',cells.filter(c=>!cellAt(state,c.x,c.z)));
+    case 'protected':return fail('火种或入口是保护区域',cells.filter(c=>cellAt(state,c.x,c.z).protected));
+    case 'height':{
+      // Only cross out the odd heights. The anchor wins a tie.
+      const heights=cells.map(c=>cellAt(state,c.x,c.z).h),counts=new Map();
+      for(const h of heights)counts.set(h,(counts.get(h)||0)+1);
+      let reference=heights[0];
+      for(const [h,count] of counts)if(count>counts.get(reference))reference=h;
+      return fail(`这 ${cells.length} 格必须等高`,cells.filter((_,i)=>heights[i]!==reference));
+    }
+    case 'ramp':return fail('斜坡上不能部署构造',cells.filter(c=>cellAt(state,c.x,c.z).ramp>=0));
+    case 'high':return fail('远程构造需要高度 1～4 的高台');
+    case 'ground':return fail('近战构造需要高度 0 的地面');
+    case 'occupied':return fail('格位被其他构造占用',cells.filter(c=>occupied.has(c.z*state.terrain.size+c.x)));
+  }
+  return {...result,ok:true,reason:cost?`可部署 · 维护 ${cost} 专注`:unit.everDeployed?'可部署 · 免维护费':'可部署 · 首次免费'};
 }
 export function deploy(state,uid,x,z,rotation) {
   const u=getUnit(state,uid); if(!u)return failure('未找到构造');
@@ -199,38 +237,64 @@ export function repair(state,uid,{free=false}={}) {
   const cost=free?0:repairCost(state,u); if(state.focus<cost)return failure(`需要 ${cost} 专注`);
   state.focus-=cost;u.hp=s.hp;u.x=null;u.z=null;return {ok:true,reason:'维修完成，构造回到仓库',cost};
 }
-export function growthPreview(state,uid,branch,{free=false,fusion=false}={}) {
+// Stable default order: spend reserves before removing anything on the field.
+export function fusionCandidates(state,unit) {
+  if(!unit||unit.tier>=3)return [];
+  const priority=u=>onField(u)?u.hp>0?2:1:0;
+  return state.units.filter(u=>u.uid!==unit.uid&&u.type===unit.type&&u.tier===unit.tier&&(unit.tier===1||u.branch===unit.branch))
+    .sort((a,b)=>priority(a)-priority(b));
+}
+
+export function growthPreview(state,uid,branch,{free=false,fusion=false,materialIds}={}) {
   const u=getUnit(state,uid); if(!u)return failure('未找到构造');
-  if(!canManage(state)&&!(free&&state.phase==='reward'&&state.rewardQueue?.[0]?.kind==='upgrade'))return failure('当前阶段不能升级');
-  if(u.tier>=3)return failure('已达到 T3');
+  if(!canManage(state)&&!(free&&!fusion&&state.phase==='reward'&&state.rewardQueue?.[0]?.kind==='upgrade'))return failure('当前阶段不能升级');
   const requirement=upgradeRequirement(state,u);if(!requirement.ok)return failure(requirement.reason);
   if(u.tier===1&&!['A','B'].includes(branch))return failure('请选择 A 或 B 分支');
   if(u.tier===2&&branch&&branch!==u.branch)return failure('T3 必须沿原分支成长');
-  const materials=fusion?state.units.filter(t=>t.uid!==u.uid&&t.type===u.type&&t.tier===u.tier&&(u.tier===1||t.branch===u.branch)).slice(0,2):[];
-  if(fusion&&materials.length<2)return failure("需要另外 2 座同类型、同阶、同分支构造");
-  const cost=free||fusion?0:upgradeCost(state,u),next={...u,tier:u.tier+1,branch:u.branch||branch};
-  const trial={...state,units:state.units.filter(t=>!materials.includes(t)).map(t=>t.uid===u.uid?next:t)};
-  let bandwidth=bandwidthState(trial),returnToStorage=false;
-  if(difficultyProfile(state).revision>=5&&onField(u)&&bandwidth.disabled.length){
-    if(free){next.x=null;next.z=null;returnToStorage=true;bandwidth=bandwidthState(trial);}
-    else return {...failure(`升级后带宽 ${bandwidth.used}/${bandwidth.cap}，请先腾出带宽或撤回构造`),cost,bandwidth};
+  let materials=[];
+  if(fusion){
+    const available=fusionCandidates(state,u);
+    if(available.length<2)return failure('需要另外 2 座同类型、同阶、同分支构造');
+    if(materialIds===undefined)materials=available.slice(0,2);
+    else {
+      if(!Array.isArray(materialIds)||materialIds.length!==2||materialIds[0]===materialIds[1])return failure('请选择两座不同的融合材料');
+      materials=materialIds.map(id=>available.find(t=>t.uid===id));
+      if(materials.some(t=>!t))return failure('材料已变动，请重新选择同类、同阶、同分支的构造');
+    }
   }
-  if(state.focus<cost)return {...failure(`需要 ${cost} 专注`),cost,bandwidth};
-  return {ok:true,cost,next,materials,bandwidth,returnToStorage,reason:returnToStorage?'本次免费升阶后回到仓库，释放带宽；战前可重新部署':onField(u)?`升级后带宽 ${bandwidth.used}/${bandwidth.cap}`:'升级后保留在仓库，部署时计算新带宽'};
+  const cost=free||fusion?0:upgradeCost(state,u),next={...u,tier:u.tier+1,branch:u.branch||branch};
+  const all=[u,...materials];
+  const ratio=all.reduce((sum,t)=>sum+t.hp,0)/all.reduce((sum,t)=>sum+unitStats(state,t).hp,0);
+  const trial={...state,units:state.units.filter(t=>!materials.includes(t)).map(t=>t.uid===u.uid?next:t)};
+  // A wreck does not draw bandwidth and its old site may have been reused.
+  // Check the resulting live core, including the other materials' removal.
+  next.hp=unitStats(trial,next).maxHp*ratio;
+  let returnToStorage=false;
+  if(fusion&&onField(u)&&u.hp<=0&&next.hp>0&&placementPlan(trial,next).obstacle(next.x,next.z)){
+    next.x=null;next.z=null;returnToStorage=true;
+  }
+  const bandwidth=bandwidthState(trial);
+  const plan={cost,next,materials,ratio,bandwidth,returnToStorage};
+  if(difficultyProfile(state).revision>=5&&onField(next)&&bandwidth.disabled.length){
+    if(free){next.x=null;next.z=null;plan.returnToStorage=true;plan.bandwidth=bandwidthState(trial);}
+    else return {...plan,...failure(`升级后带宽 ${bandwidth.used}/${bandwidth.cap}，请先腾出带宽或撤回构造`)};
+  }
+  if(state.focus<cost)return {...plan,...failure(`需要 ${cost} 专注`)};
+  const reason=plan.returnToStorage?(fusion?'原址已不可用，融合后回到仓库':'本次免费升阶后回到仓库，释放带宽；战前可重新部署'):
+    onField(next)?`升级后带宽 ${bandwidth.used}/${bandwidth.cap}`:'升级后保留在仓库，部署时计算新带宽';
+  return {ok:true,...plan,reason};
 }
 export function upgrade(state,uid,branch,{free=false}={}) {
   const plan=growthPreview(state,uid,branch,{free});if(!plan.ok)return plan;
-  const u=getUnit(state,uid),cost=plan.cost;
-  const ratio=u.hp/unitStats(state,u).hp;
-  state.focus-=cost;u.tier++;u.branch=u.branch||branch;if(plan.returnToStorage){u.x=null;u.z=null;}u.hp=unitStats(state,u).hp*ratio;
-  return {ok:true,reason:`已升级至 T${u.tier} · ${u.branch}${plan.returnToStorage?'，已回到仓库':''}`,cost};
+  const u=getUnit(state,uid);
+  state.focus-=plan.cost;Object.assign(u,plan.next);
+  return {ok:true,reason:`已升级至 T${u.tier} · ${u.branch}${plan.returnToStorage?'，已回到仓库':''}`,cost:plan.cost};
 }
-export function fuse(state,uid,branch) {
-  const plan=growthPreview(state,uid,branch,{fusion:true});if(!plan.ok)return plan;
-  const u=getUnit(state,uid),material=plan.materials;
-  const all=[u,...material],ratio=all.reduce((s,t)=>s+t.hp,0)/all.reduce((s,t)=>s+unitStats(state,t).hp,0);
-  state.units=state.units.filter(t=>!material.includes(t));u.tier++;u.branch=u.branch||branch;u.hp=unitStats(state,u).hp*ratio;
-  return {ok:true,reason:`融合完成，继承 ${Math.round(ratio*100)}% 耐久`,consumed:material.map(t=>t.uid)};
+export function fuse(state,uid,branch,materialIds) {
+  const plan=growthPreview(state,uid,branch,{fusion:true,materialIds});if(!plan.ok)return plan;
+  const u=getUnit(state,uid);
+  state.units=state.units.filter(t=>!plan.materials.includes(t));Object.assign(u,plan.next);
+  return {ok:true,reason:`融合完成，继承 ${Math.round(plan.ratio*100)}% 耐久${plan.returnToStorage?'，已回到仓库':''}`,consumed:plan.materials.map(t=>t.uid)};
 }
 export function setPriority(state,uid,priority) {
   const u=getUnit(state,uid);if(!u)return failure('未找到构造');

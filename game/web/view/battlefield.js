@@ -1,6 +1,7 @@
 import * as Rules from '../core/rules.js';
 import {paintTerrainSurvey,paintRampArrow} from './terrain-survey.js';
 import {enemies} from '../core/content.js';
+import {enemyCastName} from '../core/enemy-expansion.js';
 import {normalizeResolution,resolveRenderResolution} from './display-settings.js';
 import {ENTITY_ART} from './entity-art.js';
 import {EntityMotion} from './entity-motion.js';
@@ -73,7 +74,6 @@ export class Battlefield{
   clearHover(){
     const hadCell=!!this.hover;
     this.pointer=null;this.pointerClient=null;this.hover=null;this.rangeKey='';
-    this.placementNote?.(null);
     if(this.hoveredEnemy)this.updateHoveredEnemy();
     if(hadCell)this.callbacks.onHover(null);
   }
@@ -88,11 +88,21 @@ export class Battlefield{
     this.camera.width=resolution.width;this.camera.height=resolution.height;this.ctx.setTransform(this.canvas.width/this.camera.width,0,0,this.canvas.height/this.camera.height,0,0);this.ctx.imageSmoothingEnabled=false;this.updateScale();this.dirty=true;
     if(geometryChanged&&this.pointerClient){const point={x:(this.pointerClient.x-r.left)*this.camera.width/r.width,y:(this.pointerClient.y-r.top)*this.camera.height/r.height};if(this.pointer)this.pointer=point;if(this.drag)this.drag={...point};}this.updateHover();return true;}
   updateScale(){const n=this.state?.terrain?.size||41;this.camera.scale=Math.min(this.camera.width/(n*1.52),this.camera.height/(n*1.3))*this.zoomLevel;}
-  setState(state){const changed=this.state!==state;this.state=state;this.dirty=true;this.rangeKey='';if(changed){this.cameraTravel=null;this.effects=[];this.encounter=null;this.entityMotion.reset();this.entityFrames=[];this.interpolation=1;}this.updateScale();if(!state)this.paths=[];}
+  setState(state){const changed=this.state!==state;this.state=state;this.placementSites=null;this.dirty=true;this.rangeKey='';if(changed){this.cameraTravel=null;this.effects=[];this.encounter=null;this.entityMotion.reset();this.entityFrames=[];this.interpolation=1;}this.updateScale();if(!state)this.paths=[];}
   setInterpolation(value){this.interpolation=clamp(value,0,1);}
-  setEncounter(encounter){this.encounter=encounter||null;}
+  setEncounter(encounter){this.encounter=encounter||null;this.entranceRects=[];}
   setInteractive(value){this.interactive=!!value;if(!this.interactive){this.cameraTravel=null;this.keys.clear();this.cancelPointer();this.clearHover();}this.canvas.tabIndex=this.interactive?0:-1;}
-  setSelection(selection={}){if(this.selection.terrainTool!==selection.terrainTool){this.cancelPointer();this.dirty=true;}if(!!selection.unit!==!!this.selection.unit)this.dirty=true;this.selection=selection;this.rangeKey='';if(!selection.unit)this.placementNote?.(null);this.updateHover();}
+  setSelection(selection={}){
+    if(this.selection.terrainTool!==selection.terrainTool){this.cancelPointer();this.dirty=true;}
+    if(selection.unit||this.selection.unit)this.dirty=true;
+    this.selection=selection;this.rangeKey='';this.updatePlacementGuide();
+    this.updateHover();
+  }
+  updatePlacementGuide(){
+    const {unit,terrainTool,practice}=this.selection;
+    this.placementSites=unit&&!practice&&!terrainTool&&this.state?.phase==='prep'?Rules.placementGuide(this.state,unit):null;
+    this.guideRevision=this.state?.terrain?.revision;
+  }
   cameraPose(){const {x,z,yaw}=this.camera;return {x,z,yaw,zoom:this.zoomLevel};}
   paintCamera({x,z,yaw,zoom}){Object.assign(this.camera,{x,z,yaw:wrapAngle(yaw)});this.zoomLevel=zoom;this.updateScale();this.dirty=true;this.updateHover();}
   aimCamera(end,smooth,ms){
@@ -220,13 +230,14 @@ export class Battlefield{
     this.paintBackdrop(ctx);ctx.imageSmoothingEnabled=true;this.surfaceState=state;this.relief=model;
     this.tiles=this.projectTerrain(state,model);this.pickingTiles=state===this.state?this.tiles:this.projectTerrain(this.state);
     this.tileBuckets.clear();this.tileGrid=new Array(model.size**2);
+    if(this.selection.unit&&(!this.placementSites||state.terrain.revision!==this.guideRevision))this.updatePlacementGuide();
     const painted=this.realtime?.paintLandscape?.(ctx,this.camera.width,this.camera.height,model);
     if(!painted)this.drawOuterRelief(ctx,model);
     for(const t of this.tiles){
       this.tileGrid[t.z*model.size+t.x]=t;
       const b=t.box;if(b.right<0||b.left>this.camera.width||b.bottom<0||b.top>this.camera.height)continue;
       if(!painted)this.drawTile(ctx,t);
-      if(this.selection.unit&&!this.selection.terrainTool)polygon(ctx,t.q,null,'#efdec544',.55);
+      if(this.selection.unit&&!this.selection.terrainTool)this.paintDeploymentTile(ctx,t);
       if(t.ramp!=null&&t.ramp!==false&&t.ramp!==-1)this.drawRamp(ctx,t);
       for(let bx=Math.floor(b.left/48);bx<=Math.floor(b.right/48);bx++)for(let by=Math.floor(b.top/48);by<=Math.floor(b.bottom/48);by++){
         const key=bx+':'+by;if(!this.tileBuckets.has(key))this.tileBuckets.set(key,[]);this.tileBuckets.get(key).push(t);
@@ -238,6 +249,30 @@ export class Battlefield{
     if(this.selection.terrainTool)paintTerrainSurvey(this,ctx,state);
     this.updatePaths(state);this.buildRouteDecals(ctx);
     this.terrainRevision=state.terrain.revision??state.terrainRevision;this.paintVersion=this.realtime?.paintVersion;this.gpuTerrain=!!painted;this.dirty=false;
+  }
+
+  // Baked with the terrain. The pips mark selectable origins, so even an
+  // isolated, exactly-fitting plateau can be picked at the default zoom.
+  paintDeploymentTile(ctx,t){
+    const sites=this.placementSites,n=this.relief.size;
+    if(!sites){polygon(ctx,t.q,null,'#efdec544',.55);return;}
+    if(!sites.origins[t.z*n+t.x]){
+      polygon(ctx,t.q,sites.count?'#0b19221c':null,'#efdec52a',.6);return;
+    }
+    const sparse=sites.count<n*n*.22,scale=this.camera.scale;
+    let edgeTile=false;
+    polygon(ctx,t.q,sparse?'#4de7b954':'#41d4b52b','#d2fff340',.65);
+    for(const [dx,dz,edge] of TILE_EDGES){
+      const x=t.x+dx,z=t.z+dz;
+      if(x>=0&&z>=0&&x<n&&z<n&&sites.origins[z*n+x]&&this.heightAt(x,z)===t.h)continue;
+      edgeTile=true;
+      const points=[];
+      for(let i=0;i<=RELIEF_STEP;i++)points.push(t.q[(edge*RELIEF_STEP+i)%t.q.length]);
+      line(ctx,points,'#143435bd',2.6);line(ctx,points,sparse?'#98ffe2':'#a2f4d6bb',1.3);
+    }
+    if((!sparse||!edgeTile)&&scale<14)return;
+    const p=this.groundPoint(t.x+.5,t.z+.5),r=clamp(scale*.13,1.25,2.6);
+    ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.fillStyle=sparse?'#dcfff5ad':'#d2fff369';ctx.fill();
   }
 
   updatePaths(state=this.state){const terrain=state.terrain,revision=terrain.revision??state.terrainRevision??0;if(this.pathTerrain===terrain&&this.pathRevision===revision)return;this.paths=Rules.entriesOf(state).map(entry=>({entry,path:Rules.pathToCore(state,entry.x,entry.z)}));this.pathTerrain=terrain;this.pathRevision=revision;}
@@ -371,8 +406,41 @@ export class Battlefield{
     if(active&&this.hasEntranceMarkers)return;
     const names={north:'北',south:'南',east:'东',west:'西',top:'北',bottom:'南',left:'西',right:'东'},core=Rules.coreOf(this.state),center=this.p(core.x+.5,core.z+.5,0),distance=Math.max(1,Math.hypot(p.x-center.x,p.y-center.y));this.worldLabels.push({text:`${active?'▲':'◇'} ${names[entry.id]||entry.name||entry.id}${active?` ${entry.count??'?'}`:''}`,anchor:p,color,dx:(p.x-center.x)/distance,dy:(p.y-center.y)/distance});
   }
-  label(text,x,y,color=COLORS.ivory,size=12){const ctx=this.ctx;size=clamp(size,11,14);ctx.font=`${size}px Pixel, monospace`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(text).width;ctx.fillStyle='#171628ed';ctx.beginPath();ctx.roundRect(Math.round(x-w/2-4),Math.round(y-size/2-3),Math.ceil(w+8),size+6,6);ctx.fill();ctx.fillStyle=color;ctx.fillText(text,Math.round(x),Math.round(y));}
-  drawWorldLabels(){const ctx=this.ctx,occupied=[...this.entityBoxes,{left:this.camera.width-65,right:this.camera.width,top:0,bottom:65}],overlaps=(a,b)=>a.left<b.right+5&&a.right>b.left-5&&a.top<b.bottom+5&&a.bottom>b.top-5;ctx.font='12px Pixel, monospace';for(const item of this.worldLabels){const width=ctx.measureText(item.text).width+8,height=18;let placed=null;for(const distance of [24,42,64,88]){for(const [dx,dy]of [[item.dx,item.dy],[-item.dy,item.dx],[item.dy,-item.dx],[0,-1],[0,1]]){const x=clamp(item.anchor.x+dx*(distance+width*.35),width/2+12,this.camera.width-width/2-12),y=clamp(item.anchor.y+dy*(distance+height*.35),height/2+12,this.camera.height-height/2-12),box={left:x-width/2,right:x+width/2,top:y-height/2,bottom:y+height/2};if(!occupied.some(other=>overlaps(box,other))){placed={x,y,box};break;}}if(placed)break;}if(placed){line(ctx,[item.anchor,{x:placed.x,y:placed.y}],`${item.color}66`,1);this.label(item.text,placed.x,placed.y,item.color,12);occupied.push(placed.box);}}}
+  label(text,x,y,color=COLORS.ivory,size=12){const ctx=this.ctx;size=clamp(size,11,14);ctx.font=`${size}px Pixel, monospace`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(text).width;ctx.fillStyle='#10202af0';ctx.beginPath();ctx.roundRect(Math.round(x-w/2-4),Math.round(y-size/2-3),Math.ceil(w+8),size+6,6);ctx.fill();ctx.fillStyle=color;ctx.fillText(text,Math.round(x),Math.round(y));}
+  drawWorldLabels(){
+    const ctx=this.ctx,{width:w,height:h}=this.camera;
+    const occupied=[...this.entityBoxes,...(this.entranceRects||[]),{left:w-65,right:w,top:0,bottom:65}];
+    const overlaps=(a,b)=>a.left<b.right+5&&a.right>b.left-5&&a.top<b.bottom+5&&a.bottom>b.top-5;
+    ctx.font='12px Pixel, monospace';
+    // A crowded group keeps its windups, but only a few text labels. Boss
+    // surges and the unit under the pointer take precedence over normal casts.
+    let casts=0;
+    for(const item of this.worldLabels){
+      if(item.cast&&!item.priority&&casts>=4)continue;
+      if(item.anchor.x<0||item.anchor.x>w||item.anchor.y<0||item.anchor.y>h)continue;
+      const width=ctx.measureText(item.text).width+8,height=18;
+      let placed=null;
+      for(const distance of [24,42,64,88]){
+        for(const [dx,dy] of [[item.dx,item.dy],[-item.dy,item.dx],[item.dy,-item.dx],[0,-1],[0,1]]){
+          const x=clamp(item.anchor.x+dx*(distance+width*.35),width/2+12,w-width/2-12);
+          const y=clamp(item.anchor.y+dy*(distance+height*.35),height/2+12,h-height/2-12);
+          const box={left:x-width/2,right:x+width/2,top:y-height/2,bottom:y+height/2};
+          if(!occupied.some(other=>overlaps(box,other))){placed={x,y,box};break;}
+        }
+        if(placed)break;
+      }
+      if(!placed)continue;
+      const {x,y,box}=placed;
+      line(ctx,[item.anchor,placed],`${item.color}80`,1);
+      this.label(item.text,x,y,item.color,12);
+      if(item.cast){
+        casts++;
+        ctx.fillStyle=item.color;
+        ctx.fillRect(Math.round(box.left+3),Math.round(box.bottom-2),Math.round((width-6)*item.remaining),2);
+      }
+      occupied.push(box);
+    }
+  }
   drawSurgeTelegraphs(){
     const battle=this.state.battle;if(!battle)return;
     const radius=difficultyProfile(this.state).surge.range,ctx=this.ctx;
@@ -392,7 +460,7 @@ export class Battlefield{
       for(let i=0;i<=48;i++){const angle=i/48*TAU,x=origin.x+Math.cos(angle)*radius,z=origin.z+Math.sin(angle)*radius;points.push(this.p(x,z,this.heightAt(x,z)+.15));}
       ctx.setLineDash([7,4]);line(ctx,points,'#10252dec',5);line(ctx,points,COLORS.coral,2);ctx.setLineDash([]);
       const anchor=this.p(origin.x,origin.z,origin.h||0);
-      this.worldLabels.push({text:`! 频震 · ${(enemy.surgeWarningUntil-battle.time).toFixed(1)} 秒`,anchor,color:COLORS.coral,dx:0,dy:-1});
+      this.worldLabels.unshift({text:`! 频震 · ${(enemy.surgeWarningUntil-battle.time).toFixed(1)} 秒`,anchor,color:COLORS.coral,dx:0,dy:-1});
       for(const uid of enemy.surgeTargets||[]){const unit=this.state.units.find(u=>u.uid===uid);if(!unit||unit.hp<=0||!Rules.onField(unit))continue;const center=Rules.unitCenter(unit),target=this.p(center.x,center.z,this.heightAt(center.x,center.z)+.2);this.drawUnitOutline(unit,COLORS.coral);ctx.setLineDash([3,5]);line(ctx,[anchor,target],COLORS.coral,1.5);ctx.setLineDash([]);this.worldLabels.push({text:'! 频震锁定',anchor:target,color:COLORS.coral,dx:0,dy:1});}
     }
   }
@@ -485,7 +553,6 @@ export class Battlefield{
   }
   drawSelection(deployment=this.deploymentVerdict()){const ctx=this.ctx,sel=this.selection,origin=this.previewOrigin();this.updateRange(deployment);const rangeUnit=sel.unit?{...sel.unit,...origin}:this.state.units.find(u=>u.uid===sel.selectedUid);if(rangeUnit&&rangeUnit.x!=null){const center=Rules.unitCenter(rangeUnit);for(const aura of this.rangeAuras){const coverage=Rules.auraCoverage(this.state,rangeUnit,aura,{preview:!!sel.unit});for(const ally of coverage.affected){this.drawUnitOutline(ally,aura.color);}const cell=aura.cells[Math.floor(aura.cells.length/2)],anchor=cell?this.p(cell.x+.5,cell.z+.5,this.rangeHeight(cell)+.1):this.p(center.x+.5,center.z+.5,this.heightAt(center.x,center.z)+.5);this.worldLabels.push({text:`${aura.label}${aura.radius==null?' · 全场':` · ${Number(aura.radius.toFixed(1))} 格`}${coverage.active?'':' · 未生效'}`,anchor,color:aura.color,dx:-1,dy:-1});}if(this.range.length)this.worldLabels.push({text:'攻击范围',anchor:this.p(center.x+.5,center.z+.5,this.heightAt(center.x,center.z)),color:COLORS.mint,dx:1,dy:1});}
     const selected=this.state.units?.find(u=>u.uid===sel.selectedUid);if(selected&&selected.x!=null&&!sel.unit){this.drawUnitOutline(selected,COLORS.gold);}
-    this.placementNote?.(this.interactive&&!this.isDragging&&deployment&&!deployment.ok?deployment:null);
     if(!origin)return;
     if(sel.terrainTool==='ramp')paintRampArrow(this,this.ctx,origin,sel.direction,!!sel.preview?.ok);
     if(sel.unit&&deployment?.ok){const ghost={...sel.unit,x:origin.x,z:origin.z};this.drawEntityItem({kind:'unit',value:ghost,ghost:true});this.drawUnitOutline(ghost,COLORS.mint);}
@@ -552,7 +619,17 @@ export class Battlefield{
     this.drawModel(enemy.type,pose,p,size,{geometry:g,defense});
     Object.assign(box,{enemy,depth:g.depth,h:g.h});
     this.entityBoxes.push(box);this.queueOverlay(()=>{this.bar(p.x,box.top-6,Math.max(20,(box.right-box.left)*.8),enemy.hp/enemy.maxHp,COLORS.coral);if(boss)this.label(`◆ 首领 · ${['Ⅰ','Ⅱ','Ⅲ'][clamp(enemy.phase||0,0,2)]}`,p.x,box.top-17,COLORS.gold);if(enemy.pressureMarked){const x=box.left-4,y=box.top-4;polygon(ctx,[{x,y:y-3},{x:x+3,y},{x,y:y+3},{x:x-3,y}],COLORS.gold,'#10292c',.8);ctx.fillStyle='#10292c';ctx.fillRect(Math.round(x),Math.round(y)-1,1,2);if(!this.selection.reducedMotion&&Math.sin(time*.006)>0){ctx.strokeStyle=COLORS.gold;ctx.strokeRect(Math.round(x)-4,Math.round(y)-4,8,8);}}
-    if((Number.isFinite(enemy.castUntil)?enemy.castUntil:enemy.warningUntil)>(this.state.battle?.time??0)||enemy.telegraph||enemy.casting){const r=size*.52;ctx.setLineDash([2,2]);ctx.strokeStyle=COLORS.coral;ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.45,0,0,TAU);ctx.stroke();ctx.setLineDash([]);this.label('! 能力蓄力',p.x,box.top-(boss?31:17),COLORS.gold,9);}});
+    const until=Number.isFinite(enemy.castUntil)?enemy.castUntil:enemy.warningUntil;
+    const left=until-(this.state.battle?.time??0);
+    if(left>0||enemy.telegraph||enemy.casting){
+      const r=size*.52;
+      ctx.setLineDash([2,2]);ctx.strokeStyle=COLORS.coral;ctx.beginPath();
+      ctx.ellipse(p.x,p.y,r,r*.45,0,0,TAU);ctx.stroke();ctx.setLineDash([]);
+      const priority=boss||elite||enemy===this.hoveredEnemy;
+      const tag={text:'! '+enemyCastName(enemy),anchor:{x:p.x,y:box.top-(boss?28:8)},color:COLORS.gold,dx:0,dy:-1,
+        cast:true,priority,remaining:Number.isFinite(left)&&enemy.castDuration>0?clamp(left/enemy.castDuration,0,1):1};
+      if(priority)this.worldLabels.unshift(tag);else this.worldLabels.push(tag);
+    }});
   }
   drawDeath(death){const enemy=death.entity,art=ENTITY_ART[enemy.type];if(!art)return;const age=clamp((this.entityMotion.clock-death.at)/650,0,1),g=this.entityGeometry(enemy,true),size=this.modelSize(enemy,g,true),pose=this.entityMotion.sample({...enemy,hp:0},'enemy',{variants:art.variants,reducedMotion:true});
     if(!this.realtime&&art.deathPath&&enemy.air)g.h-=1.3*Math.min(1,((this.selection.reducedMotion?1:age)/.74)**2);const p=this.p(g.x,g.z,g.h);
